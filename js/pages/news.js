@@ -346,6 +346,44 @@
     CTX.font = `${weight} ${px}px Inter, system-ui, sans-serif`;
     return CTX.measureText(s).width + track * px * String(s).length;
   }
+  /* where a company's logo and words go in a map box of bw × bh (29 Nov 2026, the owner: the logo in every box, "in modo
+     da non oscurare lo scritto"). Never one over the other:
+     - tall enough: the logo above the ticker and its move (a smaller logo before the move is given up), else above the
+       ticker alone;
+     - low: the logo beside the ticker;
+     - too small for any words: the logo alone (the ticker stays in the box's label and tooltip);
+     - a company without a logo: the words alone, as before, or its monogram where no words fit.
+     o: minLogo, cap (logo px), lsK (logo per side), fontMax, kw, kh (font per width, height), minT, minM (smallest ticker and
+     move), mScale (move per ticker), mGap (padding under two lines), padW (side padding) */
+  function fitBox(bw, bh, t, mv, o) {
+    const side = Math.min(bw, bh), per = Math.max(0.1, textW(t, 10) / 10), room = bw - o.padW;
+    const has = (px) => px >= o.minLogo && hasLogo(t, px);
+    const capF = Math.min(o.fontMax, bw / o.kw, bh / o.kh, room / per);
+    const moveFits = (font, lift) => o.mScale * font >= o.minM && bh + 0.5 >= lift + 2.6 * font + o.mGap &&
+      textW(mv, o.mScale * font, 500) <= room;
+    const sizes = [1, 0.75, 0.55].map((k) => {
+      const ls = clamp(o.lsK * side * k, o.minLogo, o.cap);
+      return SOFT_MONO.has(t) && ls > 28 ? 28 : ls;                  // these logos are drawn small only (hasLogo)
+    }).filter(has);
+    for (const ls of sizes) {                                       // the logo above the ticker and its move
+      const two = Math.min(capF, (bh - ls - 4 - o.mGap) / 2.6);
+      if (two >= o.minT && moveFits(two, ls + 4)) return { mode: "stack", ls, font: two, showT: true, showM: true };
+    }
+    for (const ls of sizes) {                                       // the logo above the ticker alone
+      const one = Math.min(capF, bh - ls - 8);
+      if (one >= o.minT) return { mode: "stack", ls, font: one, showT: true, showM: false };
+    }
+    for (let rf = Math.min(o.fontMax, 13, (bh - 4) * 0.62); rf >= o.minT; rf -= 1) {   // the logo beside the ticker
+      const rl = Math.min(bh - 4, Math.round(rf * 1.45));
+      if (has(rl) && rl + 4 + per * rf + o.padW <= bw) return { mode: "row", ls: rl, font: rf, showT: true, showM: false };
+    }
+    const al = Math.min(o.cap, Math.max(0.62 * side, side - 5));      // the logo alone, 8px or more in a narrow box
+    if (al >= 8 && hasLogo(t, al)) return { mode: "logo", ls: al, font: 0, showT: false, showM: false };
+    const showT = capF >= o.minT && bh >= capF + 4;                   // no logo here: the words alone
+    if (!showT && side >= 16) return { mode: "logo", ls: Math.min(o.cap, 0.62 * side, side - 4), font: 0, showT: false, showM: false };   // or its monogram (tile)
+    return { mode: "text", ls: 0, font: capF, showT, showM: showT && moveFits(capF, 0) };
+  }
+  const logoTile = (t, px) => tile(t, px, { floor: 9, cls: `is-flat${px < 18 ? " is-mini" : ""}` });
   /* a sector's name where the whole one does not fit: a medium name, then a short one */
   const SEC_SHORT = { "Information Technology": ["Technology", "Tech"], "Communication Services": ["Communication", "Comm."],
     "Consumer Discretionary": ["Discretionary", "Discr."], "Consumer Staples": ["Staples", "Staples"], "Health Care": ["Health care", "Health"],
@@ -361,23 +399,19 @@
     h("span", { style: `background:${heat((i - 3) / 100)}` }, x)));
 
   /* the map as a picture on a plate (the focal size w × h): no caption and no sector names, the label carries the words.
-     In a big box the logo comes first (or the monogram), then the ticker, whole, at 9px or more, then its move */
+     Every box shows its company's logo where one fits, never over the words (fitBox): the ticker, whole, at 9px or more,
+     then its move */
   function mapPicture(mp, w, hgt) {
     const nodes = [];
     squarify(sectorsOf(mp).map((s) => ({ v: s.cap, s })), 0, 0, w, hgt).forEach((sr) => {
       squarify(sr.s.rows.map((r) => ({ v: r.c, r })), sr.x + 1, sr.y + 1, sr.w - 2, sr.h - 2).forEach((c) => {
         const bw = c.w - 2, bh = c.h - 2;
         if (bw <= 0.5 || bh <= 0.5) return;
-        const t = c.r.t, mv = pct(c.r.m), side = Math.min(bw, bh);
-        const showL = side >= 0.105 * w;
-        const ls = showL ? Math.min(0.34 * side, 0.07 * w, 48) : 0, lift = showL ? ls + 4 : 0;
-        let font = Math.min(bw / 4.4, bh / 3.2, 0.05 * w);
-        if (showL) font = Math.min(font, (bh - ls - 12) / 2.6);
-        font = Math.min(font, ((bw - 4) / Math.max(1, textW(t, 10))) * 10);
-        const showT = font >= 9 && bh >= lift + font + 4;
-        const showM = showT && 0.8 * font >= 9 && bh >= lift + 2.6 * font + 6 && textW(mv, 0.8 * font, 500) <= bw - 4;
-        nodes.push(h("span", { class: "nw-mp", style: `left:${px1(c.x + 1)};top:${px1(c.y + 1)};width:${px1(bw)};height:${px1(bh)};background:${heat(c.r.m)};font-size:${Math.max(1, font).toFixed(2)}px` },
-          showL ? tile(t, ls, { floor: 9, cls: "is-flat" }) : null, showT ? h("b", {}, t) : null, showM ? h("i", {}, mv) : null));
+        const t = c.r.t, mv = pct(c.r.m);
+        const f = fitBox(bw, bh, t, mv, { minLogo: 8, cap: Math.min(48, 0.07 * w), lsK: 0.34, fontMax: 0.05 * w, kw: 4.4, kh: 3.2,
+          minT: 9, minM: 9, mScale: 0.8, mGap: 6, padW: 4 });
+        nodes.push(h("span", { class: `nw-mp${f.mode === "row" ? " is-row" : ""}`, style: `left:${px1(c.x + 1)};top:${px1(c.y + 1)};width:${px1(bw)};height:${px1(bh)};background:${heat(c.r.m)};font-size:${Math.max(1, f.font).toFixed(2)}px` },
+          f.ls ? logoTile(t, f.ls) : null, f.showT ? h("b", {}, t) : null, f.showM ? h("i", {}, mv) : null));
       });
     });
     return nodes;
@@ -485,33 +519,31 @@
      opens nothing */
   const stale = (T, e) => (e && e.detail > 1) || !!(T.o.fresh && T.o.fresh());
   function tmBoxes(T, rows, x, y, w, hgt, nodes, lit) {
-    const big = T.o.phone ? 72 : 62, W = T.el.clientWidth;
+    const W = T.el.clientWidth;
     squarify(rows.map((r) => ({ v: r.c, r })), x, y, w, hgt).forEach((c) => {
       const bw = c.w - 1, bh = c.h - 1;
       if (bw <= 0.5 || bh <= 0.5) return;
-      const r = c.r, mv = pct(r.m), side = Math.min(bw, bh), on = lit.has(r.t);
-      /* the logo first (or its monogram) in every big box, then the ticker, whole, at 9px or more, then the move at 11px */
-      const showL = side >= big;
-      const ls = showL ? clamp(0.32 * side, 18, 40) : 0, lift = showL ? ls + 4 : 0;
-      let font = Math.min(bw / 4.2, bh / 3.4, 24);
-      if (showL) font = Math.min(font, (bh - ls - 12) / 2.6);
-      font = Math.min(font, ((bw - 6) / Math.max(1, textW(r.t, 10))) * 10);
-      let showT = font >= 9 && bh >= lift + font + 4;
-      const showM = showT && 0.78 * font >= 11 && bh >= lift + 2.6 * font + 8 && textW(mv, 0.78 * font, 500) <= bw - 6;
+      const r = c.r, mv = pct(r.m), on = lit.has(r.t);
+      /* its logo in every box where one fits, never over the words (fitBox): the ticker, whole, at 9px or more, the move at
+         11px or more */
+      const f = fitBox(bw, bh, r.t, mv, { minLogo: 10, cap: 40, lsK: 0.32, fontMax: 24, kw: 4.2, kh: 3.4, minT: 9, minM: 11,
+        mScale: 0.78, mGap: 8, padW: 6 });
+      let font = f.font, showT = f.showT;
+      const showM = f.showM;
       let pill = null;
       if (on && !showT) {                                     // a lit box always names its company
-        if (textW(r.t, 9) <= bw - 2 && bh >= 11) { font = 9; showT = true; }
+        if (!f.ls && textW(r.t, 9) <= bw - 2 && bh >= 11) { font = 9; showT = true; }
         else {
           const above = c.y > 18, cx = clamp(c.x + 0.5 + bw / 2, 22, Math.max(22, W - 22));
           pill = h("span", { class: `nw-tm-pill${above ? "" : " is-below"}`, "aria-hidden": "true",
             style: `left:${px1(cx)};top:${px1(above ? c.y - 2 : c.y + bh + 2)}` }, r.t);
         }
       }
-      const cls = `nw-tm-box${on ? " is-lit" : ""}${T.pick === r.t ? " is-pick" : ""}`;
+      const cls = `nw-tm-box${f.mode === "row" ? " is-row" : ""}${on ? " is-lit" : ""}${T.pick === r.t ? " is-pick" : ""}`;
       nodes.push(h("button", { type: "button", class: cls, "data-t": r.t, "aria-label": `${r.n} (${r.t}), ${mv}`,
         style: `left:${px1(c.x + 0.5)};top:${px1(c.y + 0.5)};width:${px1(bw)};height:${px1(bh)};background:${heat(r.m)};font-size:${Math.max(1, font).toFixed(1)}px`,
         onclick: (e) => { if (!stale(T, e) && T.o.onBox) T.o.onBox(r.t, e.currentTarget); } },
-      showL ? tile(r.t, ls, { cls: "is-flat" }) : null, showT ? h("b", {}, r.t) : null, showM ? h("i", {}, mv) : null));
+      f.ls ? logoTile(r.t, f.ls) : null, showT ? h("b", {}, r.t) : null, showM ? h("i", {}, mv) : null));
       if (pill) nodes.push(pill);
     });
   }

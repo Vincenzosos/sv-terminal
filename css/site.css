@@ -181,6 +181,10 @@ body[data-page="news"] a.nw-act { color: var(--cp-text-2); text-decoration: none
 .nw-lt.is-mono { box-shadow: inset 0 0 0 1px var(--cp-line-2), 0 6px 18px rgba(0, 0, 0, 0.35); }
 .nw-lt.is-inst { background: var(--nw-inst); color: var(--nw-inst-text); box-shadow: inset 0 0 0 1px var(--nw-inst-ring), 0 6px 18px rgba(0, 0, 0, 0.35); }
 .nw-lt.is-flat { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.nw-lt.is-flat.is-mini { border-radius: 24%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }   /* a small logo in a small map box */
+/* a low map box: the logo beside the ticker (fitBox in news.js) */
+.nw-mp.is-row, .nw-tm-box.is-row { flex-direction: row; gap: 0.3em; }
+.nw-mp.is-row .nw-lt, .nw-tm-box.is-row .nw-lt { margin-bottom: 0; }
 /* figures use tabular digits; running text keeps Inter's proportional ones (tabular figures also widen the hyphen) */
 .nw-eye b, .nw-pf-f, .nw-pb-l, .nw-pb-f, .nw-pm, .nw-mp, .nw-tm-box, .nw-tm-tile .m, .nw-mk-v, .nw-co-f b,
 .nw-tip .fg, .nw-legend, .nw-wr-go .tm, .nw-mv-meta span, .nw-meta span { font-variant-numeric: tabular-nums; }
