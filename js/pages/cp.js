@@ -845,8 +845,8 @@
     const label = live ? `${plural(rows.length, "position")} · valued ${dayShort(hd.as_of || s.as_of)}`
       : s.pending ? `Claude's first picks · orders ${wday(tradeDay(s.pending.decided_on))}` : "Not invested yet";
     if (!rows.length) return panel("hold", { label, dot: "wait", title }, note(`Claude's first decision is due ${wday(s.next_decision)}.`));
-    /* the holdings on the S&P 500 map of Markets Briefing (21 Nov 2026) */
-    const onMap = live && typeof Pages !== "undefined" && Pages.news ? h("a", { class: "cp-maplink", href: "#/news?map=cp",
+    /* the holdings on the S&P 500 map of Market Maps (21 Nov 2026; its own page since 29 Nov 2026) */
+    const onMap = live && typeof Pages !== "undefined" && Pages.markets ? h("a", { class: "cp-maplink", href: "#/markets?map=cp",
       onclick: () => { try { sessionStorage.setItem("sv-cp-from", "map"); } catch (_) { /* no storage: no way back to it */ } } },
     "See them on the S&P 500 map") : null;
     const head = h("div", { class: `cp-hl-h${live ? "" : " no-g"}`, "aria-hidden": "true" }, h("span", {}, "Stock"),
