@@ -12,6 +12,9 @@
      Page   the same edition as a front page (24 Nov 2026): the lede and the close, a sticky row of sections, the map
             beside the biggest moves, each section's lead story first, the week ahead, the wire. Reduced motion, no WebGL,
             or the reader's choice (this browser only; stored as "list", the view's first name).
+   29 Nov 2026, the owner on the story plates: "sembra un po vuoto, vorrei più qualità", colors "specifici al caso,
+   all'azienda, all'entità": each story's plate is a poster of that story in its entity's color (storyPoster): a company's
+   logo, move, month line and figures; a figure with what it measures and when; a text story's first fact.
    Every story and wire line keeps its source, time and link; every ticker gets its logo or a monogram; a company card says
    where the company is listed. The data: GET /api/news/digest (newsroom.py). Nodes are built with h() only. Styles:
    css/site.css. */
@@ -179,29 +182,9 @@
   const shortCo = (n) => cleanName(n).replace(/\s*\(Class [A-Z]\)$/, "").replace(/^The\s+/, "")
     .replace(/,?\s+(?:Corporation|Corp\.?|Company|Co\.|Incorporated|plc|PLC|Ltd\.?|Limited|Holdings|Group)$/i, "").trim();
 
-  /* the story's key figure, as its title (or else the first fact that has one) writes it: an amount, a percentage or a
-     range of them, or basis points; the kicker is the words before it in its own clause ("ANTHROPIC RAISES" $93.5
-     billion). A list stays whole ("NVIDIA, AMD, MICRON AND BROADCOM FALL" 12% to 14%): a comma cuts only a clause of
-     more than six words. */
+  /* a figure as a title or a fact writes it: an amount, a percentage or a range of them, or basis points */
   const FIGURE = /(?:US)?[$€£]\s?\d[\d,.]*(?:\s?(?:billion|million|trillion))?|[+−-]?\d[\d,.]*\s?%(?:\s?to\s?[+−-]?\d[\d,.]*\s?%)?|\d+\s?(?:basis points|bp)\b/i;
   const nWords = (s) => (String(s).trim() ? String(s).trim().split(/\s+/).length : 0);
-  function kickerOf(before) {
-    let s = before;
-    const strong = Math.max(s.lastIndexOf(";"), s.lastIndexOf(":"), s.lastIndexOf("("), s.lastIndexOf("—"));
-    if (strong >= 0) s = s.slice(strong + 1);
-    if (nWords(s) > 6 && s.lastIndexOf(",") >= 0) s = s.slice(s.lastIndexOf(",") + 1);
-    for (const w of [" as ", " after ", " while "]) { const k = s.lastIndexOf(w); if (k >= 0) s = s.slice(k + w.length); }
-    s = s.trim().replace(/^(?:The|A|An)\s+/, "");
-    const n = nWords(s);
-    return n >= 1 && n <= 6 && /^[A-Z0-9]/.test(s) ? s : "";
-  }
-  function keyFigure(it) {
-    for (const text of [it.title || "", ...(it.facts || [])]) {
-      const m = FIGURE.exec(text);
-      if (m) return { fig: m[0].trim().replace(/[.,]+$/, ""), kick: kickerOf(text.slice(0, m.index)) };
-    }
-    return null;
-  }
   /* a guide row's words (desktops): the whole title when it fits the row; else the title up to its key figure, or to its
      first clause break, or cut at a whole word; never an ellipsis, never a figure cut in two ("S&P 500 falls 3.7%",
      "Walmart raises its full-year sales outlook") */
@@ -250,19 +233,12 @@
     [/Office for National Statistics/, "ONS"]];
   const initials = (s) => String(s || "").split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w) && !/^(Of|The|For|And|In)$/.test(w)).map((w) => w[0]).join("").slice(0, 4);
   const shortName = (src) => { for (const [re, k] of INST) if (re.test(src || "")) return k; return initials(src); };
-  const INST_FULL = { ECB: "European Central Bank", Fed: "Federal Reserve", BoE: "Bank of England", BoJ: "Bank of Japan", ONS: "Office for National Statistics" };
-  const instName = (src) => { for (const [re, k] of INST) if (re.test(src || "")) return INST_FULL[k]; return String(src || ""); };
-  /* a poster's kicker when its story has no figure: what kind of news it is, else its section */
+  /* a poster's kicker: what kind of news it is, else its section ("Results" and "Outlook" on a company's poster only: a
+     third quarter in an economy story is no results) */
   const KINDS = [[/\bminutes\b/i, "Minutes"], [/\b(?:speech|remarks|testimony)\b/i, "Speech"], [/\brate decision\b|\b(?:holds|raises|cuts|lowers|keeps)\b[^.]*\b(?:rates?|policy)\b/i, "Rate decision"],
     [/\bstatement\b/i, "Statement"], [/\b(?:guidance|outlook|forecast)\b/i, "Outlook"], [/\b(?:results|earnings|quarter)\b/i, "Results"],
     [/\b(?:acquire|acquisition|merger|to buy|takeover)\b/i, "Deal"]];
-  const kindOf = (it) => { for (const [re, k] of KINDS) if (re.test(it.title || "")) return k; return it.sec || ""; };
-  /* a title's first clause ("Futures turned lower Tuesday"), at most about six words */
-  const firstClause = (title) => {
-    let s = bare(title).split(/[:;—]|\s(?:as|after|while|amid|despite)\s/)[0].trim();
-    if (s.length > 44) { s = s.slice(0, 45); s = s.slice(0, Math.max(s.lastIndexOf(" "), 1)); for (let k = 0; k < 3 && DANGLING.test(s); k++) s = s.replace(DANGLING, ""); }
-    return s;
-  };
+  const kindOf = (it, co) => { for (const [re, k] of KINDS) if ((co || !/^(?:Results|Outlook)$/.test(k)) && re.test(it.title || "")) return k; return it.sec || ""; };
   /* Some PNGs are upscaled favicons or wordmarks (21 Nov 2026): above 28px they blur (NVDA dithers) or cannot be read.
      Until the owner approves sharper files of 128px or more: a logo on a light ground is drawn at 28px, centered on its
      tile (still a logo, and crisp); a logo that fills its square or is a wordmark gives way to its monogram. */
@@ -695,7 +671,218 @@
     items.forEach((b) => n.set(b.source, (n.get(b.source) || 0) + 1));
     return [...n.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]).join(" and ");
   };
-  const GLOW = { central_banks: "18% 12%", economy: "86% 14%", companies: "14% 88%", markets: "88% 86%", policy: "50% 0%", what_moved: "50% 100%" };
+
+  /* ---------------------------------------------------------------- a story's poster (29 Nov 2026)
+     The owner on the 27 Nov edition: "sembra un po vuoto, vorrei più qualità", "colori specifici al caso, all'azienda,
+     all'entità". Each story's plate is a picture of that story in its entity's color, with only numbers the edition carries:
+       a company   its logo, name and ticker, the day's move (the map's close, else the last session of its own line), its
+                   line of closes with the first and last levels, up to four figures (market value and three from its
+                   filings for the map's companies; else the line's highest and lowest close), and why it matters;
+       several     each company's logo and move, the first one's line, why it matters;
+       a figure    the source's mark, the figure large with what it measures and for when in the story's own words, the
+                   value before it as a second bar when the story gives one ("from 3.1% in September"), and the context;
+       text        the outlet's mark, the first fact set as a pull quote (no quotation marks: the words are the desk's), an
+                   amount the title names with its own words.
+     The color: a company's logo color (logos.py --colors, logos/colors.json), an institution's or an outlet's official
+     color (INST_MARKS), else the section's; each lightened to 4.5:1 on the plate. It tints the glow, the top rule, the
+     kicker, the line and the bar, never a signed number (green and red only). */
+  let COLORS = {};
+  const SEC_RGB = { markets: [108, 180, 255], movers: [140, 160, 255], what_moved: [140, 160, 255], companies: [94, 200, 220],
+    central_banks: [232, 190, 96], economy: [176, 150, 255], policy: [240, 170, 90] };
+  /* [the source's name, its site icon in logos/inst/ (logos.py INST) or null, its short name, its color on the plate (the
+     official color in the comment, lightened by logos.dark_safe) or null for a black and white brand] */
+  const INST_MARKS = [
+    [/European Central Bank|\bECB\b/, "ECB", "ECB", [81, 135, 246]],                    // ECB blue rgb(0, 50, 153)
+    [/Federal Reserve/, "FED", "Fed", [68, 134, 242]],                                  // rgb(7, 42, 99), its site icon
+    [/Bank of England/, "BOE", "BoE", [88, 141, 199]],                                  // rgb(22, 43, 66)
+    [/Bank of Japan/, null, "BoJ", null],
+    [/Eurostat/, null, "Eurostat", [76, 132, 246]],                                     // EU blue rgb(0, 51, 153)
+    [/\bINSEE\b/, "INSEE", "INSEE", [169, 106, 247], "INSEE, France's statistics office"],   // rgb(168, 98, 255)
+    [/National Statistics Institute|\(INE\)/, "INE", "INE", [219, 97, 121]],            // rgb(149, 34, 57)
+    [/Office for National Statistics/, "ONS", "ONS", [16, 148, 191]],                   // rgb(8, 75, 97)
+    [/Bureau of Economic Analysis/, "BEA", "BEA", [224, 101, 27]],                      // rgb(224, 101, 27)
+    [/Bureau of Labor Statistics/, "BLS", "BLS", [237, 87, 87]],                        // rgb(230, 27, 27)
+    [/Department of Labor/, "DOL", "DOL", [14, 143, 226]],                              // rgb(11, 116, 183)
+    [/Census Bureau/, "CENSUS", "Census", [78, 138, 216]],                              // rgb(18, 46, 82)
+    [/\bCNBC\b/, "CNBC", "CNBC", [76, 132, 246]],                                       // rgb(2, 33, 95)
+    [/Bloomberg/, "BLOOMBERG", "Bloomberg", null],                                      // black and white
+    [/Reuters/, "REUTERS", "Reuters", [242, 82, 14]],                                   // rgb(221, 66, 0)
+    [/Financial Times/, null, "FT", [238, 78, 131]],                                    // claret rgb(153, 15, 61)
+    [/\bNPR\b/, "NPR", "NPR", [232, 89, 90]],                                           // rgb(224, 35, 37)
+    [/\bMLex\b/, null, "MLex", null],                                                   // its site icon is its parent's (Law360)
+  ];
+  const markOf = (src) => { const m = INST_MARKS.find(([re]) => re.test(String(src || ""))); return m ? { key: m[1], short: m[2], rgb: m[3], name: m[4] } : null; };
+  /* the source without its role: "Viatris (SEC filing)" is Viatris */
+  const srcName = (src) => String(src || "").replace(/\s*\((?:SEC filing|press release[^)]*)\)$/i, "").trim();
+  const rgbOf = (it, tks) => (tks.length ? COLORS[tks[0]] : (markOf(it.source) || {}).rgb) || SEC_RGB[it.secId] || SEC_RGB.markets;
+  const tint = (c, k = 0.3) => c.map((x) => Math.round(x + (255 - x) * k));
+  const USD = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (x) => `$${USD.format(x)}`;
+  const MONTHS_RE = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const WHEN_RE = `(?:first|second|third|fourth)\\s+quarter(?:\\s+of\\s+\\d{4})?|(?:${MONTHS_RE})(?:\\s+\\d{1,2}(?!\\d))?(?:,?\\s+\\d{4})?|\\d{4}`;
+  const PERIOD = new RegExp(`\\b(?:in|for|on)\\s+(?:the\\s+)?(${WHEN_RE})\\b`, "i");
+  const PREV = new RegExp(`\\b(?:from|after|versus|compared with)\\s+([+−-]?\\d[\\d,.]*)\\s?%(?:\\s+(?:in|for)\\s+(?:the\\s+)?(${WHEN_RE}))?`, "i");
+  const VERB = /\b(?:rises?|falls?|slows?|eases?|climbs?|jumps?|drops?|shrinks?|grows?|gains?|lifts?|holds?|cuts?|raises?|keeps?|edges?(?: up| down| higher| lower)?|accelerates?|cools?|hits?|reaches?|stays?|remains?|increases?|decreases?|declines?|expands?|contracts?|surges?|slides?|sinks?|soars?|tumbles?|plunges?|rebounds?|lowers?|trims?|boosts?|posts?|revises?|ticks? (?:up|down)|picks? up|stands?|comes? in)\b/gi;
+  const DECLINE = /\b(?:falls?|drops?|shrinks?|declines?|contracts?|slides?|sinks?|tumbles?|plunges?|cuts?|lowers?|decreases?|trims?)\b/i;
+  /* what a figure measures and for when, in the words around it (its clause): "Euro area consumers lift one-year inflation
+     expectations to 3.5% in October" measures "One-year inflation expectations", October; "French economy shrinks 0.2% in
+     third quarter" keeps its verb (a change, not a level). null when the words do not say it in a few words. */
+  function measureOf(text, m) {
+    let before = text.slice(0, m.index);
+    const strong = Math.max(before.lastIndexOf(";"), before.lastIndexOf(": "), before.lastIndexOf("—"), before.lastIndexOf(", "));
+    if (strong >= 0) before = before.slice(strong + 1);
+    for (const w of [" as ", " after ", " while ", " with "]) { const k = before.lastIndexOf(w); if (k >= 0) before = before.slice(k + w.length); }
+    before = before.trim();
+    const level = /\s(?:to|at)$/i.test(before);
+    before = before.replace(/\s+(?:to|at|by|of)$/i, "").trim();
+    const vs = [...before.matchAll(VERB)], v = vs[vs.length - 1];
+    let what = before, who = "", verb = v ? v[0] : "";
+    if (v) {
+      const head = before.slice(0, v.index).trim(), tail = before.slice(v.index + v[0].length).trim();
+      what = tail || (level ? head : before);
+      if (tail && nWords(head) <= 5) who = head;
+    }
+    what = what.replace(/^(?:the|a|an)\s+/i, "").trim();
+    const rest = text.slice(m.index + m[0].length).split(/[;—]|:\s|,\s|\s(?:after|as|while|but)\s/)[0];
+    const p = PERIOD.exec(rest);
+    const n = nWords(what);
+    return n >= 1 && n <= 9 ? { what: cap1(what), who, when: p ? p[1] : "", level, decline: DECLINE.test(verb) } : null;
+  }
+  /* the value before it, where a sentence with the figure gives one ("to 3.5% in October from 3.1% in September"), with
+     both periods; never computed */
+  function prevOf(it, fig) {
+    const re = new RegExp(`(?<![\\d.,])${fig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+    for (const text of [it.title || "", ...(it.facts || [])]) {
+      for (const sen of sentences(text)) {
+        const k = re.exec(sen);
+        if (!k) continue;
+        const rest = sen.slice(k.index + fig.length), pm = PREV.exec(rest);
+        if (!pm || !pm[2]) continue;
+        const cur = PERIOD.exec(rest.slice(0, pm.index));
+        return { v: `${pm[1]}%`, when: pm[2], cur: cur ? cur[1] : "" };
+      }
+    }
+    return null;
+  }
+  const numOf = (s) => parseFloat(String(s).replace(/[^\d.]/g, ""));
+  /* when a figure was, from the first fact that writes it, when its title does not say ("on November 27") */
+  function factWhen(it, fig) {
+    for (const f of it.facts || []) {
+      const k = f.indexOf(fig);
+      if (k < 0) continue;
+      const p = PERIOD.exec(f.slice(k + fig.length).split(/[;—]|:\s|,\s/)[0]);
+      if (p) return p[1];
+    }
+    return "";
+  }
+  const quoteEl = (it) => { const t = (it.facts || [])[0] || it.why || ""; return t ? h("span", { class: `nw-ps-quote${t.length > 170 ? " is-long" : t.length < 110 ? " is-short" : ""}` }, t) : null; };
+  /* the poster's pieces */
+  function markTile(m, src, px) {
+    const short = m ? m.short : initials(srcName(src)) || "·", text = short.length <= 6 ? short : short.slice(0, 1);
+    const fs = Math.max(9, Math.min(0.36 * px, (1.55 * px) / Math.max(2.4, text.length)));
+    const mono = h("span", { class: "nw-lt is-mono is-mark", style: `--lt:${px.toFixed(1)}px;--lf:${fs.toFixed(1)}px`, "aria-hidden": "true" }, text);
+    if (!m || !m.key) return mono;
+    const el = h("span", { class: "nw-lt nw-mk-t", style: `--lt:${px.toFixed(1)}px`, "aria-hidden": "true" });
+    const img = h("img", { src: `logos/inst/${m.key}.png`, alt: "", width: 64, height: 64, decoding: "async", draggable: "false" });
+    img.addEventListener("load", () => el.classList.add("is-in"), { once: true });
+    img.addEventListener("error", () => el.replaceWith(mono), { once: true });
+    el.append(img);
+    if (img.complete && img.naturalWidth) el.classList.add("is-in");
+    return el;
+  }
+  /* a company on the poster: its name (the source's for a filer the page does not know), the day's move, its line */
+  function coOf(t, it, one) {
+    const x = rowOf(t), r = x ? x.r : null, p = (x && (x.mp.profiles || {})[t]) || {};
+    const sp = it.spark && it.spark.ticker === t && Array.isArray(it.spark.values) ? it.spark : null;
+    let name = shortCo(nameOf(carried(t)));
+    if ((!name || name === t) && one && /\(SEC filing\)$/i.test(it.source || "")) name = shortCo(srcName(it.source));
+    const move = r && ok(r.m) ? { v: r.m, day: x.mp.as_of } : sp && ok(sp.change) ? { v: sp.change, day: sp.as_of } : null;
+    return { t, r, p, sp, move, name: name || t };
+  }
+  const moveEl = (c) => (c.move ? h("span", { class: "nw-ps-mv" }, h("b", { class: toneOf(c.move.v) }, pct(c.move.v)), h("span", {}, `${dayOf(c.move.day)} · Lang & Schwarz`)) : null);   // its quotes, 23:00 Berlin: can differ from a headline's exchange close
+  function sparkBlock(sp, who) {
+    const v = (sp && sp.values || []).filter(Number.isFinite);
+    if (v.length < 5) return null;
+    const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+    const X = (i) => ((i / (v.length - 1)) * 100).toFixed(2), Y = (y) => (8 + (1 - (y - lo) / span) * 84).toFixed(2);
+    return h("span", { class: "nw-ps-ch" },
+      h("span", { class: "nw-ps-cap" }, `${who ? `${who} · ` : ""}last ${v.length} closes, US dollars`),
+      h("span", { class: "nw-ps-plot" },
+        h("span", { class: "nw-ps-area", style: `clip-path:polygon(${v.map((y, i) => `${X(i)}% ${Y(y)}%`).join(", ")}, 100% 100%, 0% 100%)` }),
+        h("span", { class: "nw-ps-base", style: `top:${Y(v[0])}%` }),
+        h("svg", { class: "nw-ps-line", viewBox: "0 0 100 100", preserveAspectRatio: "none" }, h("polyline", { points: v.map((y, i) => `${X(i)},${Y(y)}`).join(" ") })),
+        h("span", { class: "nw-ps-dot", style: `top:${Y(v[v.length - 1])}%` })),
+      h("span", { class: "nw-ps-ax" }, h("span", {}, usd(v[0])), h("span", {}, h("b", {}, usd(v[v.length - 1])), ` · ${dayOf(sp.as_of)}`)));
+  }
+  const kfig = (v, k, cls) => h("span", { class: "nw-ps-kf" }, h("b", { class: cls || null }, v), h("span", {}, k));
+  function coFigs(c) {
+    const { r, p } = c;
+    if (r) {
+      return [kfig(money(r.c), "Market value"), ok(p.pe) && p.pe > 0 ? kfig(p.pe.toFixed(1), "Price to earnings") : null,
+        ok(p.rg) ? kfig(pct(p.rg), "Revenue growth", toneOf(p.rg)) : null, ok(p.nm) ? kfig(unsigned(p.nm, fmt.p1), "Net margin") : null].filter(Boolean);
+    }
+    const v = c.sp ? c.sp.values.filter(Number.isFinite) : [];
+    return v.length >= 5 ? [kfig(usd(Math.max(...v)), "Highest close"), kfig(usd(Math.min(...v)), "Lowest close")] : [];
+  }
+  const whyEl = (it) => { const t = it.why || (it.facts || [])[1] || ""; return t ? h("span", { class: "nw-ps-why" }, t) : null; };
+  /* which poster a story gets: its companies; else a percentage with what it measures; else words */
+  function posterKind(it) {
+    const tks = tickersOf(it);
+    if (tks.length) return { kind: tks.length === 1 ? "co" : "multi", tks };
+    const m = FIGURE.exec(it.title || "");
+    const ms = m && /%/.test(m[0]) ? measureOf(it.title, m) : null;
+    if (ms) return { kind: "fig", tks, m, ms };
+    return { kind: "text", tks, m };
+  }
+  function storyPoster(it, w) {
+    const pk = posterKind(it), tks = pk.tks, c = rgbOf(it, tks);
+    const kids = [h("span", { class: "nw-pic-glow" }), h("span", { class: "nw-ps-rule" })];
+    const filing = /\(SEC filing\)$/i.test(it.source || "");
+    const kick = filing ? "Company filing" : kindOf(it, tks.length > 0);
+    if (pk.kind === "co") {
+      const co = coOf(tks[0], it, true), figs = coFigs(co), ts = clamp(0.094 * w, 28, 48);
+      kids.push(h("span", { class: "nw-ps-head" }, tile(co.t, ts, { floor: 9 }),
+        h("span", { class: "nw-ps-who" }, h("span", { class: "nw-ps-kick" }, kick), h("b", { class: "nw-ps-nm" }, co.name),
+          h("span", { class: "nw-ps-tk" }, [co.t, (co.p.x || [])[0], co.p.sub].filter(Boolean).join(" · "))), moveEl(co)),
+      sparkBlock(co.sp) || quoteEl(it), figs.length ? h("span", { class: `nw-ps-figs is-${figs.length}` }, figs) : null, co.sp ? whyEl(it) : null);
+    } else if (pk.kind === "multi") {
+      const shown = tks.length > 4 ? tks.slice(0, 3) : tks, cos = shown.map((t) => coOf(t, it, false)), ts = clamp((shown.length > 2 ? 0.07 : 0.08) * w, 24, 40);
+      const lead = cos.find((x) => x.sp) || null;
+      kids.push(h("span", { class: "nw-ps-kick is-top" }, kick),
+        h("span", { class: `nw-ps-cos is-${shown.length + (tks.length > 4 ? 1 : 0)}` }, cos.map((x) => h("span", { class: "nw-ps-c1" }, tile(x.t, ts, { floor: 9 }),
+          h("span", { class: "nw-ps-who" }, h("b", { class: "nw-ps-nm" }, x.name), x.name !== x.t ? h("span", { class: "nw-ps-tk" }, x.t) : null), moveEl(x))),
+        tks.length > 4 ? h("span", { class: "nw-ps-c1 is-more" }, tile(null, ts, { floor: 9, more: `+${tks.length - 3}` }), h("span", { class: "nw-ps-who" }, h("b", { class: "nw-ps-nm" }, "more"))) : null),
+        (lead && sparkBlock(lead.sp, lead.name)) || quoteEl(it), lead ? whyEl(it) : null);
+    } else {
+      const mk = markOf(it.source), ts = clamp(0.084 * w, 26, 44);
+      kids.push(h("span", { class: "nw-ps-head is-src" }, markTile(mk, it.source, ts),
+        h("span", { class: "nw-ps-who" }, h("span", { class: "nw-ps-kick" }, kick), h("b", { class: "nw-ps-nm is-src" }, (mk && mk.name) || srcName(it.source))),
+        it.region ? h("span", { class: "nw-ps-rg" }, it.region) : null));
+      if (pk.kind === "fig") {
+        const fig = pk.m[0].trim().replace(/[.,]+$/, ""), ms = pk.ms;
+        const pv = !/\sto\s/.test(fig) && !/[−-]/.test(fig) ? prevOf(it, fig) : null;
+        const now = ms.when || (pv && pv.cur) || factWhen(it, fig);
+        const bars = pv && now && !/[−-]/.test(pv.v) && !(ms.decline && !ms.level) ? [[now, fig, true], [pv.when, pv.v, false]] : null;
+        const top = bars ? Math.max(...bars.map((b) => numOf(b[1]))) || 1 : 1;
+        const fs = bars ? Math.min(19, 46 / (0.6 * fig.length)) : Math.min(24, 60 / (0.6 * fig.length));
+        kids.push(h("span", { class: `nw-ps-hero${bars ? " has-bars" : ""}` },
+          h("span", { class: "nw-ps-big" }, ms.who ? h("span", { class: "nw-ps-whom" }, ms.who) : null, h("b", { style: `font-size:${fs.toFixed(2)}cqw` }, fig),
+            h("span", { class: "nw-ps-what" }, ms.what, now ? h("span", { class: "nw-ps-when" }, h("span", { class: "sep" }, " · "), now) : null)),
+          bars ? h("span", { class: "nw-ps-bars" }, bars.map(([k, v, cur]) => h("span", { class: `nw-ps-bar${cur ? " is-now" : ""}` },
+            h("span", { class: "k" }, k), h("span", { class: "t" }, h("i", { style: `width:${Math.max(4, (100 * numOf(v)) / top).toFixed(1)}%` })), h("b", {}, v)))) : null),
+        whyEl(it));
+      } else {
+        let stat = null;
+        if (pk.m) {
+          const fig = pk.m[0].trim().replace(/[.,]+$/, ""), after = (it.title || "").slice(pk.m.index + pk.m[0].length);
+          const words = after.split(/[,;:.)—]|\s(?:as|after|while|on|in|to|from|with|but|amid|despite|since|for|at|than)\s/)[0].trim();
+          stat = h("span", { class: "nw-ps-stat" }, h("b", {}, fig), nWords(words) >= 1 && nWords(words) <= 5 ? h("span", {}, words) : null);
+        }
+        kids.push(quoteEl(it) || h("span", { class: "nw-ps-quote" }, it.title), stat);
+      }
+    }
+    return h("span", { class: `nw-pic nw-pic-story is-${pk.kind}`, style: `--ec:${c.join(", ")};--ec-t:rgb(${tint(c).join(", ")})` }, kids);
+  }
 
   /* ---------------------------------------------------------------- the plates' pictures */
   function plateBody(s, G) {
@@ -745,49 +932,14 @@
           f.level ? h("span", { class: "nw-pf-f" }, f.level, h("small", { class: f.tone }, f.chg)) : chgEl(b, "nw-pf-f"));
       }));
     }
-    /* the posters (stories, the wire, coming up) share two zones: at the top left the identity (the companies' logos, an
-       institution's tile, the source company's tile) with the kicker beside it; at the bottom left the figure. The source's
-       name is never repeated inside the plate (the label's meta line says it). */
+    /* a story: its own poster (storyPoster). The wire's poster has two zones: at the top left the filers' logos; at the
+       bottom left its kicker and the count. */
     const poster = (glow, ident, beside, bottom) => h("span", { class: "nw-pic nw-pic-story" }, glow,
       h("span", { class: "nw-ps-top" }, ident ? h("span", { class: "nw-ps-id" }, ident) : null, beside || null),
       h("span", { class: "nw-ps-bot" }, bottom));
     const figure = (text) => h("span", { class: "nw-ps-fig", style: `font-size:${Math.min(22, 92 / (0.58 * String(text).length)).toFixed(2)}cqw` }, text);
-    /* a display line: one to three balanced lines, about 9 to 13cqw */
-    const display = (text, cls) => {
-      const n = String(text).length, lines = n <= 16 ? 1 : n <= 34 ? 2 : 3, cpl = Math.ceil(n / lines) + 2;
-      return h("span", { class: `nw-ps-dsp${cls ? ` ${cls}` : ""}`, style: `font-size:${Math.min(13, 160 / cpl).toFixed(2)}cqw` }, text);
-    };
     const logoRow = (tks, ts) => tks.map((t) => h("span", { class: "nw-ps-lg" }, tile(t, ts, { floor: 9 }), h("b", {}, t)));
-    if (s.kind === "story") {
-      const it = s.it, tks = tickersOf(it), kf = keyFigure(it);
-      const inst = !tks.length && (it.kind === "official" || INST.some(([re]) => re.test(it.source || "")));
-      const glow = h("span", { class: "nw-pic-glow", style: `background:radial-gradient(70% 80% at ${GLOW[it.secId] || "50% 0%"}, rgba(108, 180, 255, 0.16), rgba(108, 180, 255, 0) 70%)` });
-      const kick = kf && kf.kick ? h("span", { class: "nw-ps-kick" }, kf.kick) : null;
-      /* no figure: a typographic poster, the kind of news over a display line (the company, the institution, or the
-         title's first clause), so no plate is left with a lone logo */
-      if (!kf) {
-        const k = h("span", { class: "nw-ps-kick" }, kindOf(it));
-        if (tks.length === 1) {
-          const nm = shortCo(nameOf(carried(tks[0])));
-          return poster(glow, logoRow(tks, Math.min(0.16 * w, 48)), k, display(nm && nm !== tks[0] ? nm : firstClause(it.title)));
-        }
-        if (tks.length > 1) {
-          const ts = Math.min(0.125 * w, 48), shown = tks.length > 4 ? tks.slice(0, 3) : tks;
-          const ident = [logoRow(shown, ts), tks.length > 4 ? h("span", { class: "nw-ps-lg" }, tile(null, ts, { floor: 9, more: `+${tks.length - 3}` }), h("b", {}, "more")) : null];
-          return poster(glow, ident, null, [k, display(firstClause(it.title))]);
-        }
-        if (inst) return poster(glow, instTile(it.source, Math.min(0.16 * w, 48), { floor: 9 }), k, display(instName(it.source), "is-inst"));
-        return poster(glow, null, h("span", { class: "nw-ps-kick" }, "Reported by"),
-          h("span", { class: `nw-ps-emb is-press${String(it.source).length > 6 ? " is-long" : ""}` }, h("b", {}, it.source)));
-      }
-      if (tks.length) {
-        const one = tks.length === 1, ts = Math.min((one ? 0.16 : 0.125) * w, 48);
-        const shown = tks.length > 4 ? tks.slice(0, 3) : tks;
-        const ident = [logoRow(shown, ts), tks.length > 4 ? h("span", { class: "nw-ps-lg" }, tile(null, ts, { floor: 9, more: `+${tks.length - 3}` }), h("b", {}, "more")) : null];
-        return one ? poster(glow, ident, kick, kf ? figure(kf.fig) : null) : poster(glow, ident, null, [kick, kf ? figure(kf.fig) : null]);
-      }
-      return poster(glow, inst ? instTile(it.source, Math.min(0.16 * w, 48), { floor: 9 }) : null, kick, figure(kf.fig));
-    }
+    if (s.kind === "story") return storyPoster(s.it, w);
     if (s.kind === "movers") {
       const ts = Math.min(0.105 * w, 48);
       const mv = [...(D.moves.down || []).slice(0, 5), ...(D.moves.up || []).slice(0, 5)];
@@ -2486,7 +2638,8 @@ void main() {
       S.el = el;
       S.params = params || null;
       el.replaceChildren(loadingView());
-      const [dg, lg] = await Promise.allSettled([api("/api/news/digest"), fetch("logos/index.json").then((r) => (r.ok ? r.json() : []))]);
+      const [dg, lg, lc] = await Promise.allSettled([api("/api/news/digest"), fetch("logos/index.json").then((r) => (r.ok ? r.json() : [])),
+        fetch("logos/colors.json").then((r) => (r.ok ? r.json() : {}))]);
       /* Inter, if it comes within 300ms; otherwise the page draws now and measures again when it arrives */
       let fontsIn = false;
       try {
@@ -2500,6 +2653,11 @@ void main() {
       S.D = dg.status === "fulfilled" ? dg.value : null;
       S.failed = dg.status !== "fulfilled";
       LOGOS = new Set(lg.status === "fulfilled" && Array.isArray(lg.value) ? lg.value : []);
+      /* a logo's brand color (logos.py --colors): an [r, g, b] for the story posters; a bad entry is left out */
+      COLORS = {};
+      if (lc.status === "fulfilled" && lc.value && typeof lc.value === "object") {
+        Object.entries(lc.value).forEach(([t, c]) => { if (Array.isArray(c) && c.length === 3 && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)) COLORS[t] = c; });
+      }
       S.stories = S.D ? flatten(S.D) : [];
       S.stops = S.D && S.D.state === "live" && S.stories.length ? buildStops(S.D) : [];
       /* the same pattern as the Claude Portfolio's title ("Claude Portfolio · by <author>", publish.py) */
