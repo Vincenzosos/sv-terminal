@@ -11,6 +11,9 @@
      .nw-list   the Page (24 Nov 2026): the same edition as a front page: the lede and the close, a sticky row of the
                 sections, the map beside the biggest moves, the sections (lead story first), the week ahead, the wire.
                 Reduced motion, no WebGL, or the reader's choice.
+     lessons    29 Nov 2026, "the 5 things of the day, plus one concept": a lesson's plate (.nw-lp-), its sheet and its
+                Page article (.nw-lx-, .nw-lsn-), the concept (.nw-cp-, .nw-cx-), the question (.nw-q-, .nw-qa), "All of
+                today's news" (.nw-an-); the moves' arrows in neutral colors (up is neither good nor bad).
    Class prefixes: site-, nw-. */
 
 :root {
@@ -147,6 +150,7 @@ body[data-page="news"] a.nw-act { color: var(--cp-text-2); text-decoration: none
 .nw-act:hover, body[data-page="news"] a.nw-act:hover { color: var(--cp-text); border-bottom-color: rgba(255, 255, 255, 0.5); }
 .nw-act.is-main, body[data-page="news"] a.nw-act.is-main { color: var(--cp-text); border-bottom: 2px solid var(--cp-accent); }
 .nw-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 30px; }
+.nw-act.is-wrap { white-space: normal; text-align: left; }   /* a long action (a lesson's title) wraps */
 /* touch: the same words and rule (6px under the words), a larger hit area drawn by an invisible ::before */
 @media (pointer: coarse) {
   .nw-act { position: relative; }
@@ -323,8 +327,8 @@ body[data-page="news"] .nw-pl:focus-visible { outline: 2px solid var(--cp-accent
      is-multi  each company's logo, name and move; the first one's line; why it matters
      is-fig    the source's mark; the figure large with what and when; the value before it as a second bar; the context
      is-text   the source's mark; the first fact as a pull quote; an amount with its words */
-.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text) { justify-content: flex-start; gap: 3cqw; padding: 5.2cqw 5.6cqw 5cqw; }
-.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text) > .nw-pic-glow {
+.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text, .is-lesson, .is-concept, .is-question, .is-news) { justify-content: flex-start; gap: 3cqw; padding: 5.2cqw 5.6cqw 5cqw; }
+.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text, .is-lesson, .is-concept, .is-question, .is-news) > .nw-pic-glow {
   background: radial-gradient(85% 75% at 0% 0%, rgba(var(--ec), 0.26), rgba(var(--ec), 0) 68%),
     radial-gradient(70% 60% at 100% 100%, rgba(var(--ec), 0.09), rgba(var(--ec), 0) 72%);
 }
@@ -332,11 +336,11 @@ body[data-page="news"] .nw-pl:focus-visible { outline: 2px solid var(--cp-accent
   position: absolute; left: 0; right: 0; top: 0; height: 3px;
   background: linear-gradient(90deg, rgb(var(--ec)) 0%, rgba(var(--ec), 0.6) 45%, rgba(var(--ec), 0) 90%);
 }
-.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text) .nw-lt.is-mono { background: rgba(var(--ec), 0.14); color: var(--ec-t); box-shadow: inset 0 0 0 1px rgba(var(--ec), 0.5), 0 6px 18px rgba(0, 0, 0, 0.35); }
+.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text, .is-lesson, .is-concept, .is-question, .is-news) .nw-lt.is-mono { background: rgba(var(--ec), 0.14); color: var(--ec-t); box-shadow: inset 0 0 0 1px rgba(var(--ec), 0.5), 0 6px 18px rgba(0, 0, 0, 0.35); }
 .nw-ps-head { display: flex; align-items: center; gap: 2.8cqw; min-width: 0; flex: none; }
 .nw-ps-head > .nw-lt { flex: none; }
 .nw-ps-who { display: flex; flex-direction: column; gap: 0.7cqw; flex: 1 1 auto; min-width: 0; }
-.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text) .nw-ps-kick {
+.nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text, .is-lesson, .is-concept, .is-question, .is-news) .nw-ps-kick {
   max-width: none; font: 600 max(10px, 1.9cqw) / 1.2 var(--cp-font); letter-spacing: 0.14em; color: var(--ec-t);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -427,7 +431,7 @@ body[data-page="news"] .nw-pl:focus-visible { outline: 2px solid var(--cp-accent
 /* smaller plates (tablets, a short desk, phones): fewer figures, then no "why" (the label under the plate has the words) */
 @container (max-width: 469px) {
   .nw-ps-figs .nw-ps-kf:nth-child(n + 4) { display: none; }
-  .nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text) { gap: 2.6cqw; }
+  .nw-pic-story:is(.is-co, .is-multi, .is-fig, .is-text, .is-lesson, .is-concept, .is-question, .is-news) { gap: 2.6cqw; }
 }
 @container (max-width: 399px) {
   .nw-ps-figs .nw-ps-kf:nth-child(n + 3) { display: none; }
@@ -444,6 +448,111 @@ body[data-page="news"] .nw-pl:focus-visible { outline: 2px solid var(--cp-accent
   .nw-ps-c1 > .nw-ps-mv b { font-size: max(15px, 4.4cqw); }
   .nw-ps-c1 .nw-ps-mv span { display: none; }
   .nw-ps-c1 .nw-ps-who { flex-direction: row; align-items: baseline; gap: 2cqw; }
+}
+/* 29 Nov 2026, the five things of the day (news.js lessonPoster, conceptPoster, questionPoster, newsPoster). The owner:
+   "20+ schede è esagerato e poi solo percentuali". A lesson's plate reads as a lesson at room scale: its rank and the
+   entity's mark, the title (two lines at most), the figure against its reference side by side (and the value before it),
+   then under a hairline why it matters, what it moves (arrows in neutral colors: up is neither good nor bad) and the next
+   date. A company's lesson keeps its month line beside the figure. */
+.nw-pic-story.is-lesson { gap: 2.4cqw; }
+.nw-lp-head { align-items: flex-start; }
+.nw-lp-ids { display: flex; flex: none; }
+.nw-lp-ids.is-2 > .nw-lt + .nw-lt {
+  margin: calc(0.36 * var(--lt)) 0 0 calc(-0.3 * var(--lt)); box-shadow: 0 0 0 2px var(--nw-plate-b), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.nw-pic-story.is-lesson .nw-ps-kick { overflow: visible; color: var(--nw-plate-label); }
+.nw-lp-rank {
+  display: inline-block; margin-right: 0.45em; padding: 0.28em 0.62em; border-radius: 999px; background: rgba(var(--ec), 0.16);
+  box-shadow: inset 0 0 0 1px rgba(var(--ec), 0.55); color: var(--cp-text); font-weight: 700; letter-spacing: 0.1em; white-space: nowrap;
+}
+.nw-lp-ttl {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 0.6cqw;
+  font: 700 max(15px, 3.9cqw) / 1.16 var(--cp-font); letter-spacing: -0.02em; color: var(--cp-text); text-wrap: balance;
+}
+.nw-lp-fig { display: flex; align-items: center; gap: 4cqw; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.nw-lp-nums { display: flex; align-items: baseline; gap: 4cqw; flex: 0 1 auto; min-width: 0; }
+.nw-lf { display: flex; flex-direction: column; gap: 1.1cqw; min-width: 0; }
+.nw-lf > b {
+  display: block; font-weight: 700; line-height: 0.92; letter-spacing: -0.04em; color: var(--cp-text); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nw-lf.is-ref { padding-left: 4cqw; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+.nw-lf.is-ref > b { color: var(--nw-deck); }
+.nw-lf .vs {
+  margin-right: 0.5em; font: 600 max(9px, 1.6cqw) / 1 var(--cp-font); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--nw-plate-label); vertical-align: 0.1em;
+}
+.nw-lf .k {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 40cqw;
+  font: 600 max(10px, 1.85cqw) / 1.28 var(--cp-font); color: var(--nw-plate-label);
+}
+.nw-lf.is-now .k { color: var(--ec-t); }
+.nw-lf .p { font: 500 max(10px, 1.85cqw) / 1.25 var(--cp-font); color: var(--nw-plate-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nw-lf .p b { font-weight: 600; color: var(--cp-text); font-variant-numeric: tabular-nums; }
+.nw-lp-fig > .nw-ps-ch { flex: 1 1 0; align-self: stretch; min-width: 20cqw; }
+.nw-lp-fig.is-bare > .nw-ps-ch { flex-basis: 100%; }
+.nw-lp-what.nw-ps-quote { -webkit-line-clamp: 3; font-size: max(13px, 3.2cqw); }
+.nw-lp-why {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; padding-top: 2.2cqw;
+  border-top: 1px solid rgba(255, 255, 255, 0.09); font: 400 max(11px, 2.35cqw) / 1.42 var(--cp-font); color: var(--nw-deck); text-wrap: pretty;
+}
+.nw-lp-why b { font-weight: 600; color: var(--ec-t); }
+.nw-lp-mvs {
+  display: flex; flex-wrap: wrap; gap: 1.3cqw; flex: none; max-height: 2em; overflow: hidden; font: 500 max(10px, 1.95cqw) / 1.2 var(--cp-font);
+}
+.nw-lp-mv {
+  display: inline-flex; align-items: center; gap: 0.45em; max-width: 100%; min-width: 0; padding: 0.38em 0.8em 0.38em 0.62em; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); color: var(--cp-text);
+}
+.nw-lp-mv i { display: grid; flex: none; color: var(--ec-t); }
+.nw-lp-mv .nw-arw { display: block; width: 0.95em; height: 0.95em; }
+.nw-lp-mv span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nw-lp-next {
+  display: flex; align-items: baseline; gap: 1.4cqw; flex: none; min-width: 0; font: 500 max(10px, 1.95cqw) / 1.3 var(--cp-font);
+  color: var(--nw-plate-label); white-space: nowrap;
+}
+.nw-lp-next b { flex: none; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ec-t); }
+.nw-lp-next .d { flex: none; font-weight: 600; color: var(--cp-text); }
+.nw-lp-next .w { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* the concept: its title, its first paragraph, its worked example's title under a hairline */
+.nw-pic-story:is(.is-concept, .is-question, .is-news) { gap: 2.6cqw; }
+.nw-cp-ttl {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none;
+  font: 700 max(18px, 5.8cqw) / 1.06 var(--cp-font); letter-spacing: -0.03em; color: var(--cp-text); text-wrap: balance;
+}
+.nw-cp-ttl.is-long { font-size: max(16px, 4.6cqw); }
+.nw-cp-p {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: 0 1 auto; min-height: 0;
+  font: 400 max(12px, 2.75cqw) / 1.48 var(--cp-font); color: var(--nw-deck); text-wrap: pretty;
+}
+.nw-cp-ex, .nw-q-from { display: flex; flex-direction: column; gap: 0.9cqw; flex: none; margin-top: auto; padding-top: 2.4cqw; border-top: 1px solid rgba(255, 255, 255, 0.09); min-width: 0; }
+.nw-cp-ex .k { font: 600 max(10px, 1.75cqw) / 1.25 var(--cp-font); letter-spacing: 0.11em; text-transform: uppercase; color: var(--ec-t); }
+.nw-cp-ex .t { font: 600 max(12px, 2.8cqw) / 1.3 var(--cp-font); color: var(--cp-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the question, large, between its kicker and the lesson it belongs to */
+.nw-q-q {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: none; margin: auto 0;
+  font: 700 6.2cqw / 1.14 var(--cp-font); letter-spacing: -0.025em; color: var(--cp-text); text-wrap: balance;
+}
+.nw-q-q.is-mid { font-size: 5.4cqw; }
+.nw-q-q.is-long { font-size: 4.6cqw; }
+.nw-q-from { display: block; margin-top: 0; font: 500 max(10px, 1.95cqw) / 1.3 var(--cp-font); color: var(--nw-plate-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nw-q-from b { font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ec-t); }
+/* all of today's news: the marks of its stories, then the counts */
+.nw-an-ids { display: flex; flex-wrap: wrap; gap: 2cqw; flex: none; margin: auto 0; max-height: 22cqw; overflow: hidden; }
+.nw-an-figs { justify-content: flex-start; gap: 8cqw; }
+.nw-an-figs .nw-ps-kf b { font-size: max(20px, 6.6cqw); font-weight: 700; letter-spacing: -0.03em; }
+@container (max-width: 469px) {
+  .nw-lf .k { -webkit-line-clamp: 1; }
+  .nw-lp-fig.has-ref > .nw-ps-ch { display: none; }
+  .nw-lp-fig .nw-ps-cap { display: none; }
+}
+@container (max-width: 399px) {
+  .nw-pic-story.is-lesson { gap: 2cqw; }
+  .nw-lf .p, .nw-lp-ids.is-2 > .nw-lt + .nw-lt { display: none; }
+  .nw-lp-why { padding-top: 1.8cqw; }
+  .nw-lp-mv:nth-child(n + 3) { display: none; }
+  .nw-cp-p { -webkit-line-clamp: 3; }
+  .nw-an-figs { gap: 6cqw; }
 }
 /* the movers: the five falls over the five rises */
 .nw-pic-movers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: center; gap: 3cqw 2.4cqw; padding: 6cqw; }
@@ -554,6 +663,8 @@ body[data-page="news"] .nw-pl:focus-visible { outline: 2px solid var(--cp-accent
 .nw-words .nw-acts { margin-top: 22px; }
 .nw-figs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 0; font: 500 15px / 1.35 var(--cp-font); color: var(--cp-text-2); }
 .nw-figs .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.nw-pnote { margin: 10px 0 0; max-width: 62ch; font: 400 14px / 1.45 var(--cp-font); color: var(--cp-text-2); }
+.nw-pnote a { white-space: nowrap; }
 .nw-ttl.is-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }   /* the last resort of the fit */
 /* the guide (desktops): as many short rows as fit level with the label (every row when they fit), the current one in
    the middle (clamped at the ends), an azure rule before it; the rows fade only where the list goes on */
@@ -610,6 +721,7 @@ body[data-page="news"] .nw-next:focus-visible { outline-offset: -2px; border-rad
 .nw-stage[data-mode="phone"] .nw-meta { margin-top: 8px; font-size: 13px; }
 .nw-stage[data-mode="phone"] .nw-words .nw-acts { margin-top: 14px; column-gap: 26px; }
 .nw-stage[data-mode="phone"] .nw-figs { margin-top: 10px; font-size: 14px; column-gap: 18px; }
+.nw-stage[data-mode="phone"] .nw-pnote { margin-top: 8px; font-size: 13px; }
 .nw-stage[data-mode="phone"] .nw-legal { bottom: 12px; font-size: 11px; line-height: 1.35; }
 /* short landscape screens: the plate on the left, the label in a column on the right on an opaque ground */
 .nw-stage[data-mode="side"] .nw-words {
@@ -711,6 +823,65 @@ button.nw-chip:hover { border-color: rgba(255, 255, 255, 0.26); }
 .nw-srcline { margin: 0; font: 400 13px / 1.4 var(--cp-font); color: var(--cp-text-2); }
 .nw-srcrow .nw-acts { gap: 10px 22px; }
 .nw-srcrow .nw-act { font-size: 14px; }
+
+/* a lesson, the concept, the question (29 Nov 2026): the story's sheet, structured: the figure against its reference and
+   the value before it (a rule in the entity's color), then What happened, Why it matters, What it moves, What to watch,
+   Sources and For the Claude Portfolio; the concept's worked example as numbered steps and its terms as a glossary; the
+   question's model answer as plain text. "All of today's news": the wire's right sheet, every story a line. */
+.nw-dlg:is(.nw-d-lesson, .nw-d-concept, .nw-d-question) { width: min(760px, calc(100vw - 48px)); }
+.nw-dlg.nw-d-news { width: 560px; }
+.nw-lx-figs {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 40px; margin-top: 22px; padding: 2px 0 2px 18px;
+  border-left: 3px solid rgb(var(--ec, 108, 180, 255));
+}
+.nw-lx-f { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.nw-lx-f > b { font: 700 40px / 1 var(--cp-font); letter-spacing: -0.03em; color: var(--cp-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nw-lx-f:not(.is-now) > b { font-size: 26px; }
+.nw-lx-f.is-prev > b { color: var(--cp-text-2); }
+.nw-lx-f .vs { margin-right: 4px; font: 600 11px / 1 var(--cp-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cp-text-2); vertical-align: 0.15em; }
+.nw-lx-f .k { max-width: 32ch; font: 400 13px / 1.4 var(--cp-font); color: var(--cp-text-2); }
+.nw-lx-f.is-now .k { color: var(--ec-t, var(--cp-text-2)); }
+.nw-lx-g { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nw-lx { min-width: 0; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--cp-line); }
+.nw-lx-h { margin: 0 0 8px; font: 600 12px / 1.3 var(--cp-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cp-text-2); }
+.nw-lx > p { margin: 0; font: 400 17px / 1.6 var(--cp-font); color: var(--cp-text); text-wrap: pretty; }
+.nw-lx-mv, .nw-lx-nx, .nw-lx-src { margin: 0; padding: 0; list-style: none; }
+.nw-lx-mv li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; column-gap: 12px; padding: 7px 0; }
+.nw-lx-ar {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); color: var(--cp-text); font: 700 15px / 1 var(--cp-font);
+}
+.nw-lx-ar .nw-arw { display: block; width: 13px; height: 13px; }
+.nw-lx-mv .t b { display: block; font: 600 16px / 1.5 var(--cp-font); color: var(--cp-text); }
+.nw-lx-mv .how { display: block; margin-top: 1px; font: 400 15px / 1.5 var(--cp-font); color: var(--nw-deck); }
+.nw-lx-nx li { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; padding: 5px 0; }
+.nw-lx-nx .d { font: 600 14px / 1.6 var(--cp-font); color: var(--cp-accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nw-lx-nx .w { font: 400 16px / 1.5 var(--cp-font); color: var(--cp-text); }
+.nw-lx-src li { padding: 3px 0; font: 400 14px / 1.5 var(--cp-font); color: var(--cp-text-2); }
+.nw-lx.is-cp .nw-lx-h { color: var(--cp-accent); }
+.nw-lx.is-cp > p { font-size: 16px; color: var(--nw-deck); }
+.nw-cx-body { margin-top: 6px; }
+.nw-cx-body .nw-prose { font-size: 17px; text-wrap: pretty; }
+.nw-cx-ex { margin: 0; font: 600 17px / 1.45 var(--cp-font); color: var(--cp-text); }
+.nw-facts.nw-cx-steps { margin-top: 8px; }
+.nw-facts.nw-cx-steps li { font-size: 16px; }
+.nw-cx-terms { margin: 0; }
+.nw-cx-terms > div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 2px 20px; padding: 10px 0; border-top: 1px solid var(--cp-line); }
+.nw-cx-terms > div:first-child { border-top: 0; }
+.nw-cx-terms dt { font: 600 15px / 1.5 var(--cp-font); color: var(--cp-text); }
+.nw-cx-terms dd { margin: 0; font: 400 15px / 1.5 var(--cp-font); color: var(--nw-deck); }
+.nw-lx-h.nw-qa-h { margin: 24px 0 8px; padding-top: 16px; border-top: 1px solid var(--cp-line); }
+.nw-prose.nw-qa { margin: 0; font-size: 18px; line-height: 1.65; text-wrap: pretty; }
+.nw-an-acts { margin-top: 16px; }
+.nw-an-hs { font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+.nw-an-r { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; column-gap: 14px; padding: 12px 0; border-top: 1px solid var(--cp-line); }
+.nw-an-go {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; color: var(--cp-text);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.nw-an-go .it { font: 600 15px / 1.38 var(--cp-font); text-wrap: pretty; }
+.nw-an-go .m { font: 400 13px / 1.35 var(--cp-font); color: var(--cp-text-2); }
+.nw-an-go:hover .it { text-decoration: underline; text-decoration-color: var(--cp-accent-line); text-underline-offset: 3px; }
 
 /* the map view: the whole stage, the site bar left in sight */
 .nw-dlg.nw-d-map {
@@ -975,6 +1146,19 @@ body[data-page="news"] a.nw-wr-go:focus-visible { outline: none; }
   .nw-mk .nw-mk-v { font-size: 26px; }
 }
 
+/* phones: the lessons' sheets are bottom sheets too */
+@media (max-width: 699px) {
+  .nw-dlg:is(.nw-d-lesson, .nw-d-concept, .nw-d-question) { width: 100vw; max-width: 100vw; max-height: calc(100dvh - 8px); }
+  .nw-dlg.nw-d-news { width: 100vw; height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); }
+  .nw-lx-figs { gap: 12px 28px; padding-left: 14px; }
+  .nw-lx-f > b { font-size: 32px; }
+  .nw-lx-f:not(.is-now) > b { font-size: 22px; }
+  .nw-lx > p, .nw-cx-body .nw-prose { font-size: 16px; }
+  .nw-lx-nx li { grid-template-columns: 92px minmax(0, 1fr); }
+  .nw-cx-terms > div { grid-template-columns: minmax(0, 1fr); }
+  .nw-prose.nw-qa { font-size: 17px; }
+}
+
 /* ================================================================ the Page: the edition as a front page (24 Nov 2026)
    The masthead (the room's night) with the lede and the close, a sticky row of the sections, then the map beside the
    biggest moves, each section with its lead story first (the next two beside it on wide screens), the week ahead day by
@@ -1187,6 +1371,27 @@ body[data-page="news"] .nw-wk-e .s a:hover { color: var(--cp-text); }
   .nw-list .nw-wl.is-many { column-count: 2; column-gap: 48px; }
   .nw-list .nw-wl.is-many > li { break-inside: avoid; }
 }
+/* the lessons' edition on the Page (29 Nov 2026): under the lede, the five lessons (rank, title, the figure against its
+   reference, the companies, then What happened and Why it matters, What it moves and What to watch side by side on wide
+   screens, the sources), the concept and the question; then every story under "All of today's news" */
+.nw-l-pnote { margin: 18px 0 0; max-width: 64ch; font: 400 15px / 1.5 var(--cp-font); color: var(--cp-text-2); }
+.nw-lsn-l { margin: 0; padding: 0; list-style: none; }
+.nw-lsn-a { padding: 30px 0 34px; border-top: 1px solid var(--cp-line); scroll-margin-top: calc(var(--site-bar-h) + var(--snav-h) + 24px); }
+.nw-lsn-l > li:first-child > .nw-lsn-a { padding-top: 22px; border-top: 0; }
+.nw-lsn-k { margin: 0; font: 600 12px / 1.3 var(--cp-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cp-text-2); }
+.nw-lsn-t { margin: 12px 0 0; max-width: 30em; font: 600 30px / 1.18 var(--cp-font); letter-spacing: -0.022em; text-wrap: balance; color: var(--cp-text); }
+.nw-lsn-a .nw-chips { margin-top: 18px; }
+.nw-cxs .nw-lsn-t, .nw-qas .nw-lsn-t { margin-top: 20px; }
+.nw-cxs .nw-cx-body, .nw-qas .nw-qa { max-width: 72ch; }
+.nw-qas .nw-qa { margin-top: 14px; }
+.nw-l-news > .nw-sec:first-of-type { margin-top: 26px; }
+@media (min-width: 1024px) {
+  .nw-lsn-a .nw-lx-g, .nw-cxs .nw-lx-g { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+}
+@media (max-width: 699px) {
+  .nw-l-pnote { font-size: 14px; }
+  .nw-lsn-t { font-size: 24px; line-height: 1.22; }
+}
 /* loading, no edition, a failed load: the night fills the screen; the lede's shapes while it loads */
 .nw-list.is-quiet { padding-bottom: 0; }
 .nw-list.is-quiet .nw-hero { min-height: calc(100vh - var(--site-bar-h)); border-bottom: 0; }
@@ -1260,7 +1465,7 @@ body[data-page="news"] .nw-wk-e .s a:hover { color: var(--cp-text); }
   .nw-hint svg, .nw-sk { animation: none; }
 }
 @media (forced-colors: active) {
-  .nw-pl, .nw-tm-box, .nw-tm-tile, .nw-chip, .nw-art-chip, .nw-seg { border: 1px solid CanvasText; }
+  .nw-pl, .nw-tm-box, .nw-tm-tile, .nw-chip, .nw-art-chip, .nw-seg, .nw-lp-mv, .nw-lp-rank { border: 1px solid CanvasText; }
   .nw-snav button[aria-current="true"]::after { background: Highlight; }
   .nw-tm-box.is-lit, .nw-tm-tile.is-lit { outline: 2px solid Highlight; }
 }
