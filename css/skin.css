@@ -1,0 +1,173 @@
+/* SV Terminal's skin (every page), 1 Dec 2026: "Night Desk". The owner: "migliora di tanto il sito ... il design di
+   tutto il sito". One layer over the three pages' own sheets (app.css, css/cp.css, css/site.css): it is linked last and
+   wins by order, so each rule here has at least the weight of the rule it restyles (hence the "html body" in front of
+   many). What it sets, for every page:
+     type      Geist for words and numbers, Geist Mono for the small labels (eyebrows, table heads, dates, tickers): the
+               "terminal" in SV Terminal. Inter stays behind them as the fallback. No serif, dark only, the SV azure as
+               the one accent, green and red only for signed numbers, colors written as rgb() (no hex), as before.
+     ground    one ink for the three pages (the Markets Briefing's blue-black), the same night at the top of each.
+     the bar   56px, glass over the page: the brand, the three pages as one pill switch in the middle, the byline at the
+               right (site.js); under it the tape, one quiet line with the last close of the markets board (site.js).
+     pieces    the buttons, the switches, the chips, the dialogs and the footers, one look on every page.
+   Then one part per page: Markets Briefing (.nw-), Market Maps (.mk-), the Claude Portfolio (.cp-).
+   Class prefixes of its own: site-, sk-. */
+
+/* ================================================================ tokens */
+:root {
+  --sk-font: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sk-mono: "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --cp-font: var(--sk-font);
+  --cp-mono: var(--sk-mono);
+  --font-sans: var(--sk-font);
+  --font-mono: var(--sk-mono);
+  /* the ground: one ink, one panel, one raised surface on the three pages */
+  --sk-ink: rgb(6, 8, 14);
+  --sk-panel: rgb(12, 15, 23);
+  --sk-raised: rgb(19, 23, 33);
+  --sk-line: rgba(255, 255, 255, 0.07);
+  --sk-line-2: rgba(255, 255, 255, 0.12);
+  --sk-glass: rgba(6, 8, 14, 0.72);
+  /* the small label: Geist Mono, capitals, spaced */
+  --sk-label: 500 11px / 1.3 var(--sk-mono);
+  --sk-track: 0.09em;
+  --site-bar-h: 56px;
+  --site-tape-h: 0px;
+}
+html.has-tape { --site-tape-h: 31px; }
+html { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+
+/* ================================================================ the site bar: glass, the pages as one switch */
+html body[data-page] .site-bar {
+  position: sticky; top: 0; z-index: 60; border-bottom: 1px solid var(--sk-line); background: var(--sk-glass);
+  -webkit-backdrop-filter: saturate(150%) blur(16px); backdrop-filter: saturate(150%) blur(16px);
+}
+/* the Claude Portfolio at the top of the page: no ground of its own over the sky, the glass once the page has scrolled */
+html body[data-page="cp"] .site-bar:not(.is-stuck) {
+  border-bottom-color: transparent; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html body[data-page] .site-bar.is-stuck { border-bottom-color: var(--sk-line); background: var(--sk-glass); }
+html body .site-bar-in {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 55px;
+  font: 500 13.5px / 20px var(--cp-font);
+}
+html body .site-bar .site-home { justify-self: start; gap: 10px; font: 600 15px / 20px var(--cp-font); letter-spacing: -0.012em; }
+html body .site-bar .site-mark { width: 24px; height: 24px; }
+html body .site-links {
+  justify-self: center; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px var(--sk-line);
+}
+html body .site-bar .site-links a {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 15px; border-radius: 999px; color: var(--cp-text-2);
+  font: 500 13.5px / 1 var(--cp-font); letter-spacing: -0.005em;
+  transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+html body .site-bar .site-links a::before { inset: -10px 0; }
+html body .site-bar .site-links a:hover { color: var(--cp-text); background: rgba(255, 255, 255, 0.045); }
+html body .site-bar .site-links a[aria-current="page"] {
+  color: var(--cp-text); background: rgba(255, 255, 255, 0.10); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+html body .site-links a[aria-current="page"]::after { content: none; }
+html body .site-bar :focus-visible { outline-offset: 2px; border-radius: 999px; }
+/* the byline (site.js): Markets Briefing and Market Maps; the Claude Portfolio says it under its question */
+html body .site-by { justify-self: end; font: 400 13px / 20px var(--cp-font); color: var(--cp-text-2); white-space: nowrap; }
+html body .site-by[hidden], html body[data-page="cp"] .site-by { display: none; }
+html body .site-bar .site-by a {
+  color: var(--cp-text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 3px;
+}
+html body .site-bar .site-by a:hover { text-decoration-color: var(--cp-accent); }
+html body .site-bar .site-by a::after { content: " \2197"; color: var(--cp-text-2); font-size: 0.92em; }
+@media (max-width: 1099px) {
+  html body .site-bar-in { grid-template-columns: auto auto; justify-content: space-between; }
+  html body .site-links { justify-self: end; }
+  html body .site-by { display: none; }
+}
+@media (max-width: 559px) {
+  html body .site-bar .site-links a { padding: 0 12px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  html body .site-bar .site-links a { padding: 0 9px; font-size: 12px; }
+}
+
+/* ================================================================ the tape: the last close of the markets board (site.js) */
+html body .site-tape {
+  position: relative; z-index: 59; height: 31px; border-bottom: 1px solid var(--sk-line); background: rgba(9, 12, 20, 0.55);
+  font: 500 11px / 30px var(--sk-mono); letter-spacing: 0.02em; color: var(--cp-text-2);
+}
+html body .site-tape[hidden] { display: none; }
+html body .site-tape .site-tape-a {
+  display: flex; align-items: stretch; height: 30px; padding: 0 40px; overflow: hidden; color: inherit; text-decoration: none;
+}
+.site-tape-h {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; padding-right: 18px; border-right: 1px solid var(--sk-line);
+  letter-spacing: var(--sk-track); text-transform: uppercase; white-space: nowrap;
+}
+.site-tape-h i { width: 6px; height: 6px; border-radius: 50%; background: var(--cp-accent); box-shadow: 0 0 0 3px rgba(108, 180, 255, 0.16); }
+.site-tape-h b { font-weight: 600; color: var(--cp-text); }
+.site-tape-w {
+  position: relative; flex: 1; min-width: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgb(0, 0, 0) 22px, rgb(0, 0, 0) calc(100% - var(--tape-fade, 44px)), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgb(0, 0, 0) 22px, rgb(0, 0, 0) calc(100% - var(--tape-fade, 44px)), rgba(0, 0, 0, 0) 100%);
+}
+.site-tape:not(.is-run) .site-tape-w { overflow-x: auto; scrollbar-width: none; }
+.site-tape:not(.is-run) .site-tape-w::-webkit-scrollbar { display: none; }
+.site-tape-t { display: flex; width: max-content; }
+.site-tape-l { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+.site-tape:not(.is-run) .site-tape-l[aria-hidden] { display: none; }
+.site-tape-i { position: relative; display: inline-flex; align-items: baseline; gap: 8px; padding: 0 20px; white-space: nowrap; }
+.site-tape-i::after { content: ""; position: absolute; right: 0; top: 11px; width: 1px; height: 9px; background: var(--sk-line-2); }
+.site-tape-i .k { letter-spacing: 0.07em; text-transform: uppercase; }
+.site-tape-i .lv, .site-tape-i .c { color: var(--cp-text); font-variant-numeric: tabular-nums; }
+.site-tape-i .c.up { color: var(--cp-up); }
+.site-tape-i .c.down { color: var(--cp-down); }
+.site-tape-i .d { color: var(--cp-text-3); }
+.site-tape.is-run .site-tape-t { animation: site-tape var(--tape-s, 60s) linear infinite; }
+.site-tape.is-run:hover .site-tape-t, .site-tape.is-run:focus-within .site-tape-t { animation-play-state: paused; }
+.site-tape .site-tape-a:hover .site-tape-h b { color: var(--cp-accent); }
+html body .site-tape .site-tape-a:focus-visible { outline-offset: -2px; }
+@keyframes site-tape { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .site-tape.is-run .site-tape-t { animation: none; } }
+@media (max-width: 1199px) { html body .site-tape .site-tape-a { padding: 0 32px; } }
+@media (max-width: 699px) {
+  html body .site-tape .site-tape-a { padding: 0 20px; }
+  .site-tape-h { gap: 7px; padding-right: 12px; letter-spacing: 0.06em; }
+  .site-tape-h .wd { display: none; }
+  .site-tape-i { padding: 0 14px; }
+}
+/* the room never scrolls: its stage starts under the bar and the tape */
+html.has-tape .nw-stage { inset: calc(var(--site-bar-h) + var(--site-tape-h)) 0 0 0; }
+/* on a phone (either way up) and in a short window the room needs its height: no tape there, the stage starts under the bar
+   (the Page and the other pages keep the tape) */
+@media (max-width: 699px), (max-height: 639px) {
+  html.nw-room body .site-tape { display: none; }
+  html.nw-room.has-tape { --site-tape-h: 0px; }
+}
+
+/* ================================================================ pieces shared by the pages */
+/* the small label: an eyebrow, a dialog's eyebrow */
+html body .nw-eye, html body .nw-dlg-eye { font: var(--sk-label); letter-spacing: var(--sk-track); text-transform: uppercase; }
+html body .nw-eye b, html body .nw-dlg-eye b { font-weight: 600; }
+/* an action is a pill: the main one light on the night, the others glass */
+html body[data-page] .nw-act {
+  min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--sk-line-2); color: var(--cp-text); font: 500 14px / 1.2 var(--cp-font); letter-spacing: -0.005em;
+  text-decoration: none; transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+html body[data-page] .nw-act:hover { background: rgba(255, 255, 255, 0.10); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); color: var(--cp-text); }
+html body[data-page] .nw-act.is-main {
+  border: 0; background: rgb(240, 243, 248); box-shadow: 0 8px 28px rgba(108, 180, 255, 0.20); color: rgb(8, 10, 16); font-weight: 600;
+}
+html body[data-page] .nw-act.is-main:hover { background: rgb(255, 255, 255); box-shadow: 0 8px 32px rgba(108, 180, 255, 0.32); color: rgb(8, 10, 16); }
+html body[data-page] .nw-act.is-wrap { padding: 9px 16px; border-radius: 16px; line-height: 1.3; }
+html body .nw-acts { gap: 10px; }
+@media (pointer: coarse) { html body[data-page] .nw-act { min-height: 42px; } html body .nw-act::before { inset: -4px -2px; } }
+/* Room · Page: a small switch, as the bar's */
+html body .nw-views { gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--sk-line); }
+html body .nw-views button {
+  height: 28px; padding: 0 13px; border: 0; border-radius: 999px; color: var(--cp-text-2); font: 500 12.5px / 1 var(--cp-font);
+  transition: color 160ms ease, background-color 160ms ease;
+}
+html body .nw-views button:hover { color: var(--cp-text); }
+html body .nw-views button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.10); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11); color: var(--cp-text); }
+/* the index tabs keep their azure (a choice of data), in the same pill */
+html body .nw-seg { background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--sk-line); border-color: transparent; }
+html body .nw-seg button { font: 500 13px / 1 var(--cp-font); }
