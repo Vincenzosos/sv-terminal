@@ -362,6 +362,9 @@
   const FILL_MARK = {
     buy: ["belowBar", "arrowUp", "▲", "buy"], sell: ["aboveBar", "arrowDown", "▼", "sell"], both: ["belowBar", "square", "■", "buy and sell"],
   };
+  /* 1 Dec 2026 (the Night Desk skin): the axis labels in Geist Mono, as the page's other small labels (the library
+     takes its font in its options, not from CSS); Geist and Inter stand behind it */
+  const CHART_FONT = '"Geist Mono", "Geist", "Inter", ui-monospace, system-ui, sans-serif';
   function cpChartOptions(mode, narrow = false) {
     const pct = mode === "pct";
     /* the axis as plain as its steps allow ("+5%", "−7.5%", "+0.25%" on a short range; "$96,000"): no trailing zeros, and
@@ -376,7 +379,7 @@
     return {
       layout: {
         background: { type: "solid", color: "rgba(0, 0, 0, 0)" }, textColor: css("--cp-text-2"),
-        fontFamily: "Inter, system-ui, -apple-system, sans-serif", fontSize: 12, attributionLogo: false,
+        fontFamily: CHART_FONT, fontSize: 11, attributionLogo: false,
       },
       grid: { vertLines: { visible: false }, horzLines: { color: css("--cp-grid") } },
       /* the lines fill the pane: a hair of margin here, the markers' room is the series' own (autoscaleInfoProvider in
@@ -539,6 +542,13 @@
     if (!chart) return;
     C.narrow = C.plot.clientWidth < NARROW_CHART;
     chart.applyOptions(cpChartOptions(C.mode, C.narrow));
+    /* the labels are drawn on a canvas: where Geist Mono had not arrived yet, the font is named again once it has (a
+       longer list, so the library measures and draws its labels again) */
+    if (document.fonts && document.fonts.load && !document.fonts.check('11px "Geist Mono"')) {
+      document.fonts.load('11px "Geist Mono"').then(() => {
+        if (CH === C && C.chart === chart) chart.applyOptions({ layout: { fontFamily: `${CHART_FONT}, monospace` } });
+      }).catch(() => { /* no font: the fallbacks stay */ });
+    }
     const pct = C.mode === "pct";
     const val = (x, base) => (pct ? (x / base - 1) * 100 : x);
     const ink = css("--cp-sky-ink");

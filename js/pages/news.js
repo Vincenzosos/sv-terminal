@@ -346,9 +346,13 @@
     const D = S.D, d = new Date(D.generated_at), p = isNaN(d) ? null : parts(F_LONG, d);
     return h("span", { class: `nw-pic nw-pic-story is-cover${S.secs.length > 4 ? " is-cols" : ""}` }, mixRule(),
       h("span", { class: "nw-cv-d" }, h("span", { class: "wd" }, p ? p.weekday : "Today"), h("b", {}, p ? `${p.day} ${p.month}` : "")),
-      h("span", { class: "nw-cv-l" }, S.secs.map((x) => h("span", { class: "nw-cv-r", style: ecStyle(x.rgb) }, h("i", {}),
-        h("span", { class: "n" }, SEC_SHORT[x.id] ? [h("span", { class: "is-long" }, x.name), h("span", { class: "is-short" }, SEC_SHORT[x.id])] : x.name),
-        h("b", {}, String(x.list.length))))),
+      h("span", { class: "nw-cv-l" }, S.secs.map((x) => {
+        const row = h("span", { class: "nw-cv-r", style: ecStyle(x.rgb) }, h("i", {}),
+          h("span", { class: "n" }, SEC_SHORT[x.id] ? [h("span", { class: "is-long" }, x.name), h("span", { class: "is-short" }, SEC_SHORT[x.id])] : x.name),
+          h("b", {}, String(x.list.length)));
+        /* 1 Dec 2026: with up to four sections the plate is the edition's index, each section's first headline under its row */
+        return S.secs.length > 4 || !x.list[0] ? row : h("span", { class: "nw-cv-g" }, row, h("span", { class: "nw-cv-h" }, bare(x.list[0].title)));
+      })),
       h("span", { class: "nw-cv-f" }, `${plural(S.stories.length, "story", "stories")} in ${plural(S.secs.length, "section", "sections")}`));
   }
   /* a section: its first three headlines (two beside a figure), the stories a lesson stands on first */
@@ -1688,7 +1692,11 @@ void main() {
      a scroll listener), then each section: its header in its color, its stories as cards (the first across the page, the
      others two by two on wide screens): the source and time, the title (it opens the story's sheet), the key figure of
      its lesson, the facts, why it matters, its companies; then the concept, the week ahead day by day and the wire. Every
-     story keeps its source, time and link; a company's chip opens its card. */
+     story keeps its source, time and link; a company's chip opens its card.
+     1 Dec 2026, "Night Desk" (css/skin-news.css): the masthead in two columns, the lede as the statement beside "In this
+     edition" (a row a section: its color, count and first headline; then the concept, the week ahead and the wire, each a
+     way to its part); a card in two parts, the story (source, time, title, facts) and its reading (the key figure, why it
+     matters, the companies, the way to its lesson), side by side on a section's first card. */
   const hm = (iso) => { const d = dateOf(iso); if (isNaN(d)) return ""; const p = parts(F_HM, d); return `${p.hour}:${p.minute}`; };
   /* the next edition: the next weekday night at 23:45 Berlin; left out once that night has passed (a late edition) */
   function nextEdition(D) {
@@ -1728,19 +1736,23 @@ void main() {
             w.source || w.url ? h("p", { class: "s" }, w.url ? extLink(w.url, w.source || host(w.url)) : w.source) : null)))));
     }));
   }
-  /* a story as a card: its mark, source (the link) and time; the title, which opens its sheet; its lesson's key figure;
-     the facts; why it matters; its companies; the way to its lesson's explanation */
+  /* a story as a card, in two parts (1 Dec 2026). The story: its mark, source (the link) and time; the title, which opens
+     its sheet (the whole card is its target); the facts. Its reading: its lesson's key figure, why it matters, its
+     companies, the way to its lesson's explanation. A section's first card sets the two side by side; a card with nothing
+     to read beside it (is-solo) is one column. */
   function storyCard(it, lead) {
     const tks = tickersOf(it), L = lessonOf(it), F = L ? figOf(L) : null;
-    return h("article", { class: `nw-card${lead ? " is-lead" : ""}`, id: `nw-${it.id}`, "aria-labelledby": `nw-${it.id}-h` },
-      h("p", { class: "nw-card-m" }, itemMark(it, 22), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source),
-        h("span", { class: "t" }, when(it.published, it.date_only))),
-      h("h3", { id: `nw-${it.id}-h`, class: "nw-card-h" }, h("button", { type: "button", class: "nw-card-go", onclick: () => openStory(it) }, it.title)),
-      F ? h("p", { class: "nw-card-fig" }, h("b", {}, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
-      (it.facts || []).length ? h("ul", { class: "nw-card-f" }, it.facts.map((f) => h("li", {}, f))) : null,
+    const side = [F ? h("p", { class: "nw-card-fig" }, h("b", {}, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
       it.why ? h("p", { class: "nw-card-why" }, h("b", {}, "Why it matters "), it.why) : null,
-      tks.length ? h("div", { class: "nw-art-co" }, tks.map((t) => companyChip(t, 22, "nw-art-chip"))) : null,
-      L ? h("p", { class: "nw-card-a" }, act({ label: "What it moves and what to watch", arrow: "→", run: () => openStory(it) })) : null);
+      tks.length || L ? h("div", { class: "nw-card-b" }, tks.length ? h("div", { class: "nw-art-co" }, tks.map((t) => companyChip(t, 22, "nw-art-chip"))) : null,
+        L ? h("p", { class: "nw-card-a" }, act({ label: "What it moves and what to watch", arrow: "→", run: () => openStory(it) })) : null) : null].filter(Boolean);
+    return h("article", { class: `nw-card${lead ? " is-lead" : ""}${F ? " has-fig" : ""}${side.length ? "" : " is-solo"}`, id: `nw-${it.id}`, "aria-labelledby": `nw-${it.id}-h` },
+      h("div", { class: "nw-card-l" },
+        h("p", { class: "nw-card-m" }, itemMark(it, 22), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source),
+          h("span", { class: "t" }, when(it.published, it.date_only))),
+        h("h3", { id: `nw-${it.id}-h`, class: "nw-card-h" }, h("button", { type: "button", class: "nw-card-go", onclick: () => openStory(it) }, it.title)),
+        (it.facts || []).length ? h("ul", { class: "nw-card-f" }, it.facts.map((f) => h("li", {}, f))) : null),
+      side.length ? h("div", { class: "nw-card-r" }, side) : null);
   }
   /* a section: its header in its color and its count, the first story across the page, the others two by two */
   function sectionBlock(x) {
@@ -1756,13 +1768,14 @@ void main() {
     return h("section", { class: "nw-ls nw-sec nw-cxs", id: "nw-l-concept", "aria-labelledby": "nw-l-concept-h", style: ecStyle(x.rgb) },
       h("h2", { id: "nw-l-concept-h", class: "nw-sec-h", tabindex: "-1" }, h("i", { "aria-hidden": "true" }), h("span", { class: "nm" }, "Concept of the day"),
         L ? h("span", { class: "nw-ls-n" }, x.name) : null),
-      h("div", { class: "nw-card is-lead is-concept" }, h("h3", { class: "nw-lsn-t" }, c.title), conceptBody(c, "h4")));
+      h("div", { class: `nw-card is-lead is-concept${c.example && (c.example.title || listOf(c.example.steps).length) ? " has-ex" : ""}` },
+        h("h3", { class: "nw-lsn-t" }, c.title), conceptBody(c, "h4")));
   }
   function listView(D) {
     const [first, ...rest] = sentences(D.lede);
     const watch = D.watch || [], wireL = D.wire || [];
     const head = (id, title, small, ...kids) => h("section", { class: "nw-ls", id, "aria-labelledby": `${id}-h` },
-      h("h2", { id: `${id}-h`, class: "nw-ls-h", tabindex: "-1" }, title, small ? h("small", {}, small) : null), kids);
+      h("h2", { id: `${id}-h`, class: "nw-ls-h", tabindex: "-1" }, h("span", { class: "nm" }, title), small ? h("small", {}, small) : null), kids);
     const cpt = conceptOf(D);
     const wk = watch.length ? head("nw-l-watch", "Week ahead", "Times in Berlin", weekAhead(watch)) : null;
     const wdays = [...new Set(wireL.map((x) => (x.time || "").slice(0, 10)))].sort();
@@ -1781,21 +1794,36 @@ void main() {
     const fillSw = () => { if (!sw.firstChild && S.mode === "list" && glOk()) sw.append(viewSwitch()); };
     if (glKnown()) fillSw();
     else (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { if (sw.isConnected) fillSw(); }, { timeout: 2500 });
+    /* "In this edition" (1 Dec 2026): a row a section (its color, its name, its count, its first headline), the day's mix
+       as a hairline of the sections' colors, then the concept, the week ahead and the wire; each row is a way to its part.
+       More than four sections: the headlines take one line (on a phone the rows go, 2 Dec 2026: the sections' row under the
+       masthead is the way to each section) */
+    const part = (id, label, value) => h("li", {}, h("button", { type: "button", onclick: () => jumpTo(id) }, h("span", { class: "n" }, label), h("span", { class: "v" }, value)));
+    const index = h("nav", { class: "nw-l-idx", "aria-labelledby": "nw-l-idx-h" },
+      h("div", { class: "nw-l-idx-h" }, h("h2", { id: "nw-l-idx-h" }, "In this edition"),
+        h("p", {}, `${plural(S.secs.length, "section", "sections")} · ${plural(S.stories.length, "story", "stories")}`)),
+      h("span", { class: "nw-l-mix", "aria-hidden": "true" }, S.secs.map((x) => h("i", { style: `flex:${x.list.length};background:rgb(${x.rgb.join(", ")})` }))),
+      h("ul", { class: `nw-l-secs${S.secs.length > 4 ? " is-many" : ""}`, "aria-label": "Today's sections" }, S.secs.map((x) => h("li", {}, h("button", { type: "button", style: ecStyle(x.rgb),
+        "aria-label": `${x.name}, ${plural(x.list.length, "story", "stories")}: ${bare(x.list[0].title)}`, onclick: () => jumpTo(`nw-l-${x.id}`) },
+      h("i", { "aria-hidden": "true" }), h("span", { class: "n" }, x.name), h("b", { "aria-hidden": "true" }, String(x.list.length)), h("span", { class: "t" }, x.list[0].title))))),
+      cpt || wk || wire ? h("ul", { class: "nw-l-more", "aria-label": "Also in this edition" }, cpt ? part("nw-l-concept", "Concept of the day", cpt.title) : null,
+        wk ? part("nw-l-watch", "Week ahead", plural(watch.length, "date", "dates")) : null,
+        wire ? part("nw-l-wire", "The wire", plural(wireL.length, "release or filing", "releases and filings")) : null) : null);
+    const ed = edition(D);
     return h("div", { class: `nw-list${snav ? " has-snav" : ""}` },
-      h("header", { class: "nw-hero" }, h("div", { class: "nw-stars", "aria-hidden": "true" }), h("div", { class: "nw-wrap" },
+      h("header", { class: "nw-hero" }, h("div", { class: "nw-wrap" },
         h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing")), sw),
-        h("div", { class: "nw-l-dateline" }, h("p", { class: "nw-l-ed" }, h("span", { class: "is-long" }, edition(D)), h("span", { class: "is-short" }, edition(D, true))),
-          deskLine(D)),
-        h("div", { class: "nw-l-lead" }, h("p", { class: "nw-l-eye" }, "Today"),
-          h("p", { class: `nw-l-lede${lede.length > 120 ? " is-long" : ""}` }, lede),
-          first && rest.length ? h("p", { class: "nw-l-deck" }, rest.join(" ")) : null,
-          S.lessons.length && D.portfolio_note ? h("p", { class: "nw-l-pnote" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null),
-        h("ul", { class: "nw-l-secs", "aria-label": "Today's sections" }, S.secs.map((x) => h("li", {}, h("button", { type: "button", style: ecStyle(x.rgb),
-          "aria-label": `${x.name}, ${plural(x.list.length, "story", "stories")}`, onclick: () => jumpTo(`nw-l-${x.id}`) },
-        h("i", { "aria-hidden": "true" }), h("span", { class: "n" }, x.name), h("b", { "aria-hidden": "true" }, String(x.list.length)))))))),
+        h("div", { class: "nw-l-grid" },
+          h("div", { class: "nw-l-lead" },
+            ed ? h("p", { class: "nw-l-ed" }, h("span", { class: "is-long" }, ed), h("span", { class: "is-short" }, edition(D, true))) : null,
+            h("p", { class: `nw-l-lede${lede.length > 200 ? " is-long is-xl" : lede.length > 120 ? " is-long" : ""}` }, lede),
+            first && rest.length ? h("p", { class: "nw-l-deck" }, rest.join(" ")) : null,
+            S.lessons.length && D.portfolio_note ? h("p", { class: "nw-l-pnote" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null,
+            deskLine(D, "nw-desks nw-l-desks")),
+          index))),
       snav,
       h("div", { class: "nw-wrap nw-front" }, S.secs.map(sectionBlock), cpt ? conceptBlock(cpt) : null, wk, wire,
-        h("footer", { class: "nw-l-foot" }, h("p", {}, LEGAL, " · ", aboutBtn()))));
+        h("footer", { class: "nw-l-foot" }, h("p", { class: "nw-l-foot-l" }, LEGAL), h("p", { class: "nw-l-foot-r" }, aboutBtn()))));
   }
   /* a section from the row: scrolled to under the bars, its heading focused (no second scroll) */
   function jumpTo(id) {

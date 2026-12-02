@@ -67,7 +67,12 @@
     const common = commonOf(board);
     const shown = board.filter((b) => !b.as_of || !common || bdays(b.as_of, common) <= 3);
     const items = () => shown.map((b) => item(b, common)).filter(Boolean);
-    if (!common || items().length < 3) { DONE = false; return; }       // no board in this snapshot: the bar stays as it is
+    if (!common || items().length < 3) {                               // no board in this snapshot: the line is given back
+      DONE = false; el.hidden = true;
+      document.documentElement.classList.remove("has-tape");
+      window.dispatchEvent(new Event("resize"));
+      return;
+    }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const track = h("div", { class: "site-tape-t" }, h("ul", { class: "site-tape-l" }, items()),
       still ? null : h("ul", { class: "site-tape-l", "aria-hidden": "true" }, items()));
@@ -115,6 +120,10 @@
       : h("span", {}, who.name));
     el.hidden = false;
   }
+
+  /* the tape's line is kept from the first paint (empty until its figures arrive), so nothing under it shifts later */
+  const line = document.getElementById("site-tape");
+  if (line) { line.hidden = false; document.documentElement.classList.add("has-tape"); }
 
   /* after the page's own first render, so the tape never delays it (the digest is then in the browser's cache on
      Markets Briefing and Market Maps) */

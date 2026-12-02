@@ -426,16 +426,21 @@
   /* the biggest moves: the falls, then the rises; one line each (logo, ticker and name, the move) and, when the desks
      wrote one, the reason under it, linked to its source */
   function moversBlock(mv) {
-    const row = (x) => {
+    const row = (x, top) => {
       const card = hasCard(x.ticker);
       const line = h(card ? "button" : "div", { type: card ? "button" : null, class: "nw-mvr-c", onclick: card ? () => openCompany(x.ticker) : null,
         "aria-label": card ? `${cleanName(x.name)} (${x.ticker}), ${pct(x.move)}: its card` : null },
       tile(x.ticker, 32), h("span", { class: "id" }, h("b", {}, x.ticker), h("span", { class: "nm" }, cleanName(x.name))),
       h("span", { class: `mv ${toneOf(x.move) || ""}`.trim() }, pct(x.move)));
       const why = x.why ? h("p", { class: "why" }, x.url ? extLink(x.url, x.why) : x.why) : null;
-      return h("li", { class: `nw-mvr${why ? " has-why" : ""}` }, line, why);
+      /* 1 Dec 2026: each move against the biggest of its list, a thin bar under its line (--mv, css/skin.css) */
+      const dir = ok(x.move) && x.move !== 0 ? (x.move < 0 ? " is-down" : " is-up") : "";
+      return h("li", { class: `nw-mvr${why ? " has-why" : ""}${dir}`, style: dir && top > 0 ? `--mv:${Math.min(1, Math.abs(x.move) / top).toFixed(3)}` : null }, line, why);
     };
-    const group = (title, list) => (list.length ? h("div", { class: "nw-mvg" }, h("h3", { class: "nw-mvg-h" }, title), h("ul", { class: "nw-mvl" }, list.slice(0, 5).map(row))) : null);
+    const group = (title, list) => {
+      const five = list.slice(0, 5), top = Math.max(0, ...five.map((x) => Math.abs(x.move) || 0));
+      return list.length ? h("div", { class: "nw-mvg" }, h("h3", { class: "nw-mvg-h" }, title), h("ul", { class: "nw-mvl" }, five.map((x) => row(x, top)))) : null;
+    };
     return [group("Falls", mv.down || []), group("Rises", mv.up || [])];
   }
   /* "All the figures": groups in a grid, each figure with its day and source when they differ from its group's */
