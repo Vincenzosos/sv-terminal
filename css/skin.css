@@ -1845,3 +1845,9 @@ body[data-page="cp"] .cp-dlg-fp { font-size: 12.5px; }
   body[data-page="cp"] .cp-dash::before, body[data-page="cp"] .cp-panel:not(.p-port, .p-perf) { border: 1px solid CanvasText; }
   body[data-page="cp"] .cp-duel-c.is-g .cp-duel-s > span { border: 1px solid CanvasText; }
 }
+
+/* ======== last touches (2 Dec 2026) ======== */
+/* "Today" with five to seven sections (two columns of plain rows): the rows share the plate's height under the day, so
+   no band stays empty between them */
+html body .nw-pl .nw-pic-story.is-cover.is-cols .nw-cv-l { flex: 1 1 auto; align-content: stretch; grid-auto-rows: minmax(min-content, 1fr); margin-top: 4.5cqw; }
+html body .nw-pl .nw-pic-story.is-cover.is-cols .nw-cv-r { align-items: center; }
