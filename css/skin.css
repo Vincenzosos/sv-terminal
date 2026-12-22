@@ -355,6 +355,11 @@ html body .nw-skroom .nw-skr-pl { border-radius: 2px; background: var(--paper); 
 .bf-deck { max-width: 44em; margin-top: 18px !important; font-size: 19px; line-height: 1.5; color: var(--nw-deck); }
 .bf-note { max-width: 50em; margin-top: 14px !important; color: var(--cp-text-2); }
 body .bf-note a, body .bf .nw-link { color: var(--cp-text) !important; text-decoration-color: var(--cp-line-2) !important; }
+.bf-also { margin-top: 24px !important; max-width: 50em; }
+.bf-also li { border-top: 1px solid var(--hair); }
+.bf-also button { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 16px; align-items: baseline; width: 100%; padding: 9px 0; border: 0; background: none; color: var(--cp-text); font: 500 17px / 1.35 var(--f); text-align: left; cursor: pointer; }
+.bf-also b { font: 700 condensed 20px / 1.2 var(--f); color: rgb(var(--ec)); }
+.bf-also button:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .bf-watch h2 { font: 700 condensed 22px / 1.1 var(--f); }
 .bf-wk { margin-top: 8px !important; }
 .bf-wk li { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--hair); font-size: 15px; line-height: 1.4; }
@@ -439,6 +444,7 @@ html body .bf .nw-wr-go .it, html body .bf .nw-wr-go .tm { font: 400 15px / 1.35
   .bf-front { margin-top: 12px; padding-bottom: 28px; }
   .bf-front::before { margin-bottom: 14px; }
   .bf-lede { font-size: 33px; }
+  .bf-also button { grid-template-columns: 92px minmax(0, 1fr); gap: 0 12px; font-size: 16px; }
   .bf-deck { font-size: 17.5px; }
   .bf-sec { margin-top: 36px; }
   .bf-st { grid-template-columns: minmax(0, 1fr); gap: 16px 0; padding: 16px 0 22px; }
@@ -534,3 +540,436 @@ html body[data-page="cp"] .cp-steps .n { color: var(--cp-text); font: 700 conden
 html body[data-page="cp"] .cp-note { padding-left: 0; font-size: 16.5px; line-height: 1.55; }
 html body[data-page="cp"] .cp-note::before { content: none; }
 @media (max-width: 699px) { html body .nw-lx-f > b { font-size: 52px; } }
+
+/* ================================================================ the Claude Portfolio, the second pass (22 Dec 2026: a review's findings) */
+/* The Claude Portfolio (#/cp), corrected (22 Dec 2026, second pass). After skin.css; every rule starts at
+   html body[data-page="cp"], the weight of the skin's own. Text in three sizes: 16px (Claude's words, names), 15px (the page), 14px
+   (heads, notes, sources); figures and titles have their own. No box shadow and no gradient anywhere on the page. */
+
+/* ================================================================ the scoreboard: four equal columns under the heavy rule
+   Claude, the ETF, the gap, the worst fall; two by two on phones. One figure size in % and in $: the largest that lets
+   "$100,997.59", eleven characters, into a column (4.7em condensed), measured on the scoreboard's own width (cqw). So
+   the columns never move, whatever the chart's readout writes in them. */
+html body[data-page="cp"] .cp-duel {
+  --cols: 4; --in: 24px; --cp-duel: clamp(27px, calc((100cqw / var(--cols) - var(--in) - 6px) / 4.7), 70px);
+  container-type: inline-size; width: 100%; margin-top: 12px; padding-top: 12px;
+}
+html body[data-page="cp"] .cp-duel-when { overflow: hidden; text-align: left; white-space: nowrap; }
+html body[data-page="cp"] .cp-duel-row {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: none; align-items: stretch; gap: 0; margin-top: 12px;
+}
+html body[data-page="cp"] .cp-duel-row::before { content: none; }
+html body[data-page="cp"] .cp-duel-row > .cp-duel-c { display: block; grid-area: auto; order: 0; min-width: 0; margin: 0; padding: 0 0 0 var(--in); border-left: 1px solid var(--hair); }
+html body[data-page="cp"] .cp-duel-row > .cp-duel-c:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+html body[data-page="cp"] .cp-duel-n { margin-top: 6px; }
+html body[data-page="cp"] .cp-duel-c.is-g .cp-duel-n small { font-size: max(15px, 0.4em); }
+html body[data-page="cp"] .cp-duel .cp-duel-c .cp-duel-s { margin-top: 6px; }
+/* the gap from the same start for both; the line keeps its room while the pointer reads an older session */
+html body[data-page="cp"] .cp-duel-l { min-height: 1.3em; font: 400 15px / 1.3 var(--f); font-variant-numeric: tabular-nums; color: var(--cp-text-2); white-space: nowrap; }
+html body[data-page="cp"] .cp-duel-l [title] { cursor: help; }
+@media (max-width: 1199px) {
+  html body[data-page="cp"] .cp-duel { --in: 16px; }
+  html body[data-page="cp"] :is(.cp-duel .cp-duel-c .cp-duel-s, .cp-duel .cp-duel-l) { font-size: 14px; font-stretch: 92%; }
+}
+@media (max-width: 767px) {
+  html body[data-page="cp"] .cp-duel { --cols: 2; }
+  html body[data-page="cp"] .cp-duel-row > .cp-duel-c:nth-child(odd) { padding-left: 0; border-left: 0; }
+  html body[data-page="cp"] .cp-duel-row > .cp-duel-c:nth-child(-n + 2) { padding-bottom: 14px; }
+  html body[data-page="cp"] .cp-duel-row > .cp-duel-c:nth-child(n + 3) { padding-top: 12px; border-top: 1px solid var(--hair); }
+}
+
+@media (max-width: 359px) {
+  html body[data-page="cp"] :is(.cp-duel .cp-duel-c .cp-duel-s, .cp-duel .cp-duel-l) { font-stretch: 80%; }
+}
+
+/* ================================================================ the chart and the line under it */
+/* the plot as tall as the first screen leaves it, under a scoreboard two lines taller */
+:root { --cp-plot: clamp(260px, calc(100vh - 596px), 520px); }
+@media (max-width: 1439px) { :root { --cp-plot: clamp(240px, calc(100vh - 580px), 460px); } }
+@media (max-width: 1199px) { :root { --cp-plot: clamp(240px, calc(100vh - 560px), 380px); } }
+@media (max-width: 767px) { :root { --cp-plot: 260px; } }
+html body[data-page="cp"] .cp-keys .k-hint { display: inline; }
+/* while it loads: the same line, unseen, so the sections below are where they will be; and the room of the answer under the
+   question (one line on a wide screen, then two, three on a phone) */
+html body[data-page="cp"] .cp-pf.is-skel { visibility: hidden; }
+html body[data-page="cp"] .cp-status:empty { display: inline-flex; min-height: 1.4em; }
+html body[data-page="cp"] .cp-skel.p-perf { min-height: 0; }
+@media (max-width: 1259px) { html body[data-page="cp"] .cp-ans:empty { min-height: 2.6em; } }
+@media (max-width: 411px) { html body[data-page="cp"] .cp-ans:empty { min-height: 3.9em; } }
+/* phones and touch screens: every switch a 40px square to the finger, the word itself as before (the rule under the chosen
+   one is the text's own underline, so it stays as wide as the word) */
+@media (max-width: 767px), (pointer: coarse) {
+  html body[data-page="cp"] .cp-pf .cp-tools { margin: -6px 0 -6px -9px; gap: 0; }
+  html body[data-page="cp"] .cp-seg { gap: 0; }
+  html body[data-page="cp"] .cp-seg button { min-width: 40px; height: 40px; padding: 0; border: 0; text-align: center; text-decoration: none; }
+  html body[data-page="cp"] .cp-seg button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+}
+
+/* ================================================================ Holdings: the points against the ETF at every width */
+html body[data-page="cp"] :is(button.cp-hrow:hover, button.cp-hrow[aria-expanded="true"]) { background: rgba(255, 255, 255, 0.025); }
+html body[data-page="cp"] :is(.cp-hrow, .cp-hl-cash) :is(.w, .g, .vs) { font-size: 15px; }
+html body[data-page="cp"] :is(.cp-ahead p, .cp-hdet, .cp-vsetf, .cp-hdet .k) { font-size: 15px; }
+html body[data-page="cp"] .cp-hdet .k { font-weight: 600; color: var(--cp-text); }
+html body[data-page="cp"] .cp-conv { height: auto; padding: 0; border: 0; font: 400 15px / 1.4 var(--f); color: var(--cp-text-2); }
+@media (min-width: 768px) { html body[data-page="cp"] .cp-hdet { padding-left: 48px; } }   /* under the name */
+/* tablets: the computer's row, its bar and its last column */
+@media (min-width: 768px) and (max-width: 1199px) {
+  html body[data-page="cp"] :is(.cp-hl-h, .cp-hrow, .cp-hl-cash):not(.no-g) { grid-template-columns: 36px minmax(170px, 1.15fr) minmax(56px, 1fr) 54px 62px 80px 12px; gap: 12px; }
+  html body[data-page="cp"] .cp-hl.no-g .cp-hrow { grid-template-columns: 36px minmax(0, 1fr) 64px 12px; }
+  html body[data-page="cp"] :is(.cp-hrow, .cp-hl-h, .cp-hl-cash) .gb { display: block; }
+  html body[data-page="cp"] :is(.cp-hrow, .cp-hl-h) .vs { display: block; text-align: right; color: var(--cp-text-2); }
+  html body[data-page="cp"] .cp-hrow .gb { position: relative; align-self: stretch; margin: -10px 0; }
+  .cp-hrow .gb::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--cp-line-2); }
+  .cp-hrow .gb i { position: absolute; top: 50%; height: 14px; margin-top: -7px; width: calc(var(--k) * 50%); }
+  .cp-hrow .gb i.up { left: calc(50% + 1px); background: var(--cp-up); }
+  .cp-hrow .gb i.dn { right: 50%; background: var(--cp-down); }
+}
+/* phones: the points under the gain, as their two heads */
+@media (max-width: 767px) {
+  html body[data-page="cp"] :is(.cp-hl-h, .cp-hrow, .cp-hl-cash):not(.no-g) { grid-template-columns: 34px minmax(0, 1fr) 48px 66px 10px; gap: 0 10px; }
+  html body[data-page="cp"] .cp-hl.no-g .cp-hrow { grid-template-columns: 34px minmax(0, 1fr) 50px 10px; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow { align-content: center; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow > :is(.cp-tk, .cp-nm, .w, .cp-chev) { grid-row: 1 / 3; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow > .cp-tk { grid-column: 1; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow > .cp-nm { grid-column: 2; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow > .w { grid-column: 3; }
+  html body[data-page="cp"] .cp-hl:not(.no-g) .cp-hrow > .cp-chev { grid-column: 5; }
+  html body[data-page="cp"] :is(.cp-hl:not(.no-g) .cp-hrow, .cp-hl-h) > .g { grid-area: 1 / 4; align-self: end; }
+  html body[data-page="cp"] :is(.cp-hrow, .cp-hl-h) > .vs { display: block; grid-area: 2 / 4; align-self: start; text-align: right; white-space: nowrap; color: var(--cp-text-2); }
+  html body[data-page="cp"] .cp-hrow > .vs { font-size: 14px; line-height: 1.3; }
+  html body[data-page="cp"] .cp-hrow > .vs:empty { display: none; }
+  html body[data-page="cp"] .cp-hrow > .g:has(+ .vs:empty) { grid-row: 1 / 3; align-self: center; }
+  html body[data-page="cp"] .cp-hl-h { align-items: start; }
+}
+
+/* ================================================================ Risk */
+html body[data-page="cp"] .cp-rk tr.g th { padding: 16px 0 8px; border-bottom: 1px solid var(--cp-line-2); font: 500 14px / 1.3 var(--f); color: var(--cp-text-2); text-align: left; cursor: auto; }
+html body[data-page="cp"] .cp-quote.cp-rq blockquote { font-size: 15px; }
+html body[data-page="cp"] .cp-how-b dl { gap: 12px; }
+html body[data-page="cp"] .cp-how-b :is(dt, .fx) { color: var(--cp-text); }
+html body[data-page="cp"] .cp-how-b .fx { overflow-wrap: anywhere; }
+html body[data-page="cp"] .cp-how-b :is(dd, p) { text-wrap: pretty; }
+/* Allocation's head: "S&P 500" was 2px wider than its column, so both heads stood right of their figures */
+html body[data-page="cp"] .cp-secs-h :is(.k-c, .k-i)::before { width: 8px; margin-right: 5px; }
+
+/* ================================================================ Decisions */
+html body[data-page="cp"] .cp-quote:not(.cp-rq) blockquote { font-size: 20px; line-height: 1.42; letter-spacing: -0.006em; }
+@media (min-width: 1200px) { html body[data-page="cp"] .cp-dash { grid-template-rows: auto auto auto 1fr; } }
+html body[data-page="cp"] .cp-quote figcaption { font-size: 14px; }
+html body[data-page="cp"] :is(.cp-dd, .cp-dd-h, .cp-dd-proof, .cp-sc-x) { font-size: 15px; line-height: 1.55; }
+html body[data-page="cp"] .cp-dd { gap: 14px; max-width: 72ch; }
+html body[data-page="cp"] .cp-note { font-size: 16px; }
+html body[data-page="cp"] .cp-callout { padding: 0; border: 0; border-radius: 0; background: none; }
+/* the method: a word that is a link */
+html body[data-page="cp"] a.cp-tag { display: inline; height: auto; padding: 0; margin: 0; border: 0; font: inherit; color: var(--cp-text); text-decoration: underline; text-decoration-color: var(--cp-line-2); text-underline-offset: 3px; vertical-align: baseline; }
+html body[data-page="cp"] a.cp-tag:hover { background: none; text-decoration-color: currentColor; }
+/* what it watches: the date a column of its own, clear of the text */
+html body[data-page="cp"] .cp-dd-cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px 40px; }
+html body[data-page="cp"] .cp-dd-list { gap: 7px; }
+html body[data-page="cp"] .cp-dd-list li { grid-template-columns: 5.6em minmax(0, 1fr); gap: 18px; }
+html body[data-page="cp"] .cp-dd-list li:has(> b.d) { grid-template-columns: 3.6em minmax(0, 1fr); }
+/* no last line of one word */
+html body[data-page="cp"] :is(.cp-dd, .cp-hdet, .cp-quote, .cp-dlg-b) :is(p, li, .t, .s, blockquote) { text-wrap: pretty; }
+
+/* ================================================================ Track record: "to 18 Dec" on its own line, so the figures keep their column */
+html body[data-page="cp"] .cp-trk td.g small { display: block; }
+html body[data-page="cp"] .cp-trk-k dd b { font: 700 condensed 30px / 1.1 var(--f); letter-spacing: -0.012em; }   /* as the page's other figures */
+html body[data-page="cp"] .cp-trk-k dt { min-height: 0; }
+@media (max-width: 767px) {
+  html body[data-page="cp"] .cp-trk .sd, html body[data-page="cp"] .cp-trk thead th:nth-child(3) { display: none; }
+  html body[data-page="cp"] .cp-trk th[data-side]::after { content: attr(data-side); display: block; padding-left: 22px; font: 400 14px / 1.4 var(--f); color: var(--cp-text-2); }
+  html body[data-page="cp"] .cp-trk :is(th, td) { padding-left: 8px; }
+  html body[data-page="cp"] .cp-trk :is(th, td):first-child { padding-left: 0; }
+}
+@media (max-width: 359px) {
+  html body[data-page="cp"] .cp-trk th[data-side]::after { padding-left: 0; }
+  html body[data-page="cp"] .cp-trk-k dd b { font-size: 25px; }
+  html body[data-page="cp"] .cp-trk :is(th, td) { padding-left: 6px; }
+}
+
+/* ================================================================ the dialogs: the title and the ✕ on one line; the rules' numbers as the steps' */
+html body[data-page="cp"] .cp-dlg-t { padding-top: 3px; }
+html body[data-page="cp"] .cp-rules li { padding: 12px 0 12px 40px; }
+html body[data-page="cp"] .cp-rules li::before { content: counter(rule); top: 11px; font: 700 condensed 26px / 1 var(--f); letter-spacing: 0; color: var(--cp-text); }
+html body[data-page="cp"] .cp-dl { gap: 4px 22px; }
+
+/* ================================================================ flat: no box shadow, no moving gradient */
+html body[data-page="cp"] :is(.cp-dialog, .cp-logo, .cp-logo.is-mono, .cp-tk .cp-logo, .cp-tk .cp-logo.is-mono, .cp-tk.cash) { box-shadow: none; }
+html body[data-page="cp"] .cp-logo.is-mono:not(.one) { background: rgb(38, 41, 47); }
+html body[data-page="cp"] :is(.cp-shim, .cp-skel::after) { background: rgb(27, 28, 33); animation: none; }
+html body[data-page="cp"] .cp-skel::after { background: rgb(27, 28, 33); animation: none; }
+html body[data-page="cp"] .pub-disclaimer p { font-size: 14px; }
+
+
+/* ================================================================ Markets Briefing, the second pass (22 Dec 2026: a review's findings) */
+/* Markets Briefing (#/news), second pass of 22 Dec 2026: the page's front as the top story, the sections' row in its colors,
+   the posters that carry the picture only, the guide with every stop, the wire's marks (news.js). Linked after skin.css. */
+
+/* ================================================================ the page: the front, the top story told once */
+.bf-front { padding-bottom: 44px; }
+.bf-front::before { margin-bottom: 18px; }
+.bf-kick { color: rgb(var(--ec)); font: 700 condensed 26px / 1.1 var(--f); letter-spacing: -0.01em; }
+.bf-head { margin-top: 6px !important; font: 700 condensed clamp(46px, 4.2vw, 62px) / 1 var(--f); letter-spacing: -0.018em; text-wrap: balance; outline-offset: 6px; }
+.bf-head button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-wrap: inherit; cursor: pointer; }
+.bf-head button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.1em; }
+.bf-front .bf-src { margin-top: 14px !important; }
+.bf-run { max-width: 43em; margin-top: 16px !important; font-size: 19.5px; line-height: 1.5; color: var(--cp-text); text-wrap: pretty; }
+.bf-run + .bf-run { margin-top: 10px !important; }
+.bf-rest { margin-top: 18px; }
+.bf-rest > :first-child { margin-top: 0 !important; }
+.bf-also { max-width: none; }
+.bf-also li:last-child { border-bottom: 1px solid var(--hair); }
+.bf-also button { grid-template-columns: 128px 24px minmax(0, 1fr); align-items: center; gap: 0 14px; }
+.bf-also .t { text-wrap: balance; }
+.bf-means { display: flex; flex-direction: column; gap: 14px; }
+.bf-watch h2 { font-size: 24px; }
+.bf-means + .bf-watch { margin-top: 26px; }
+.bf-wk li[hidden] { display: none; }
+.bf-wk li:focus { outline: none; }
+.bf-watch > .nw-link { display: inline-block; margin-top: 4px; padding: 4px 0; font: 500 15px / 1.4 var(--f); }
+/* beside a taller column the other headlines take the room that is left: larger, and spread */
+@media (min-width: 1200px) {
+  .bf-a, .bf-rest { display: flex; flex-direction: column; }
+  .bf-rest { flex: 1; }
+  .bf-also { display: flex; flex: 1; flex-direction: column; }
+  .bf-also li { display: flex; flex: 1 1 auto; max-height: 104px; }
+  .bf-also:not(:has(li:nth-child(5))) button { font-size: 21px; padding: 12px 0; }
+  .bf-also:not(:has(li:nth-child(5))) b { font-size: 24px; }
+}
+@media (max-width: 1199px) {
+  .bf-front .bf-means { margin-top: 24px; }
+  .bf-front .bf-rest { margin-top: 26px; }
+  .bf-front .bf-watch { margin-top: 32px; }
+}
+/* a tablet: the figure beside what it means */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .bf-front .bf-means:has(.bf-fig) { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 12px 32px; }
+  .bf-front .bf-means:has(.bf-fig) > * { grid-column: 2; }
+  .bf-front .bf-means > .bf-fig { grid-column: 1; grid-row: 1 / span 4; }
+  .bf-front .bf-why { font-size: 17px; }
+  /* the week in columns: every date says its day */
+  .bf-front .bf-wk li.is-same { padding-top: 9px; border-top-color: var(--hair); }
+  .bf-front .bf-wk li.is-same .d .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; }
+}
+@media (max-width: 699px) {
+  .bf-kick { font-size: 23px; }
+  .bf-head { font-size: 38px; line-height: 1.02; }
+  .bf-run { font-size: 18px; }
+  .bf-also button { grid-template-columns: 92px 24px minmax(0, 1fr); gap: 0 10px; }
+}
+
+/* a section's count never leaves a word alone on its last line */
+.bf-sec-h p { text-wrap: balance; }
+
+/* the sections' row: each name in its color, the one in view underlined; the concept in paper white */
+html body .bf .nw-snav button.is-sec, html body .bf .nw-snav button.is-sec:is(:hover, [aria-current="true"]) { color: rgb(var(--ec)); }
+html body .bf .nw-snav button:hover::after { background: rgba(var(--ec, 236, 237, 239), 0.4); }
+html body .bf .nw-snav button[aria-current="true"]::after { background: rgb(var(--ec, 236, 237, 239)); }
+
+/* the wire: marks of 28px */
+html body .nw-wr { grid-template-columns: 28px minmax(0, 1fr); }
+
+/* ================================================================ the room: the posters carry the picture only */
+.po-fig.is-beside { display: flex; align-items: flex-end; gap: 3.8cqw; }
+.po-v { display: block; flex: none; }
+.po-fig b { margin-left: -0.012em; line-height: 0.8; }
+.po-q { display: block; font: 700 condensed max(14px, 5.4cqw) / 1.15 var(--f); letter-spacing: -0.01em; }
+.po-fig b .u { margin-left: 0.04em; font-size: 0.46em; letter-spacing: -0.02em; }
+.po-fk { margin-top: 3cqw; line-height: 1.25; text-wrap: pretty; }
+.po-fig.is-beside .po-fk { margin: 0; }
+.po-hs { margin-top: 3.4cqw; }
+.po-fig + .po-hs { margin-top: 3.4cqw; }
+.po-h { -webkit-line-clamp: 3; padding-top: 1.5cqw; line-height: 1.18; }
+.po-h + .po-h { margin-top: 1.5cqw; }
+.po-more { margin-top: 1.4cqw; font-size: max(11px, 3cqw); }
+/* one story: the section, its figure, what it measures, spread over the whole paper */
+.po-sec.is-solo .po-k:not(.is-big) { font-size: max(15px, 9cqw); }
+.po-fig.is-solo { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; }
+.po-fig.is-solo .po-v { margin: auto 0; }
+.po-fig.is-solo .po-fk { margin: 0; padding-top: 2cqw; border-top: max(2px, 0.6cqw) solid var(--ink); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+/* no figure: the section's name, then the other headlines or whose story it is */
+.po-k.is-big { margin: -0.02em 0 0 -0.04em; line-height: 0.88; overflow-wrap: normal; }
+.po-k.is-big + .po-hs { margin-top: auto; }
+.po-sec.is-solo .po-k.is-big { margin-block: auto; }
+.po-who { display: flex; align-items: center; gap: 2.6cqw; padding-top: 3cqw; border-top: max(2px, 0.6cqw) solid var(--ink); font: 700 condensed max(16px, 6.4cqw) / 1.02 var(--f); letter-spacing: -0.012em; }
+/* the cover's index: every headline whole (news.js sets the type) */
+.po-idx { justify-content: stretch; }
+.po-row, .po-cover.is-many .po-row { flex: 1 1 auto; }
+.po-row .t, .po-cover.is-many .po-row .t { display: block; overflow: visible; font-size: var(--t); line-height: 1.18; text-wrap: pretty; }
+.po-row .n { grid-column: 4; }
+.po-cover.is-names .po-row { grid-template-columns: max(9px, 2.2cqw) minmax(0, 1fr) auto; font-size: max(11px, 4cqw); }
+.po-cover.is-names .po-row .n { grid-column: 3; }
+.po-cover.is-names .po-row b { font-size: max(11px, var(--b)); }
+.po-c { font-size: max(15px, 8.6cqw); }
+/* the concept of the day: all paper, never a section's color */
+.po-cpt { padding-left: 5cqw; background: var(--paper); }
+
+/* ================================================================ the room: the guide shows every stop */
+html body .nw-guide { top: var(--guide-top, var(--words-top, 60%)); }
+html body .nw-guide button { height: var(--guide-row, 26px); line-height: var(--guide-row, 26px); }
+html body .nw-guide button::after { height: calc(var(--guide-row, 26px) - 8px); }
+html body .nw-stage[data-mode="phone"] .nw-edition { font-size: 14px; }
+
+/* the label: a short window and a tablet give the why the whole width; in a short window it stands closer */
+html body .nw-stage:is(.is-low, [data-mode="tablet"]) .nw-deck { max-width: 92ch; text-wrap: pretty; }
+html body .nw-stage.is-low .nw-deck { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+html body .nw-stage.is-low .nw-words .nw-acts { margin-top: 14px; }
+body .nw-stage .nw-pnote a { color: var(--cp-text) !important; text-decoration-color: var(--cp-line-2) !important; }
+body .nw-stage .nw-legal .nw-link { text-decoration-color: var(--cp-line-2) !important; }
+/* after the check: the front clears the site bar when the row jumps to it; no last line of one word; the wire's titles whole */
+.bf-front { scroll-margin-top: calc(var(--site-bar-h) + 2px); }
+.bf-why, .po-p, .bf-fig span, html body .nw-stage[data-mode="desk"] .nw-deck { text-wrap: pretty; }
+html body .nw-stage[data-mode="desk"] .nw-deck { max-width: 92ch; }
+html body .po-cover .po-row .t { line-height: 1.12; }
+@media (max-width: 699px) { html body .bf .nw-wr-go .it { display: block; overflow: visible; -webkit-line-clamp: none; } }
+@container (max-width: 419px) { html body .po-day { font-size: max(24px, 8cqw); } }
+
+
+/* ================================================================ Market Maps and the company card, the second pass (22 Dec 2026: a review's findings) */
+/* part maps: Market Maps (#/markets), the company card and "All the figures" (22 Dec 2026). Linked after skin.css. */
+
+/* ---- the line over the map; in a sector: the way back, its name, its move, its companies, on one line */
+.mm-w.is-zoom { display: flex; flex: 1 1 auto; align-items: baseline; gap: 0 18px; }
+.mm-w.is-zoom > * { flex: none; white-space: nowrap; }
+html body .mm-map .mm-w .nw-back[hidden] { display: none; }
+.mm-t .nw-up, .mm-t .nw-down { margin-left: 2px; }
+.mm-t .is-short { display: none; }
+
+/* ---- the map: square boxes, labels in the semi-condensed width (markets.js measures them in it), outlines for what is lit */
+html body .mk-page .nw-tm { background: none; }
+html body .mk-page .nw-tm-sh { height: 22px; gap: 5px; padding: 0 2px 0 4px; font: 600 semi-condensed 14px / 22px var(--f); color: rgb(206, 209, 214); }
+html body .mk-page .nw-tm-sh span:last-child { letter-spacing: 0; }
+html body .mk-page .nw-tm-sh:hover { color: var(--cp-text); }
+html body .mk-page .nw-tm-sh .n { overflow: visible; }
+html body .mk-page .nw-tm .nw-lt, html body .mk-page .nw-tm .nw-lt.is-flat.is-mini { box-shadow: none; border-radius: 2px; }
+html body .mk-page :is(.nw-tm-box, .nw-tm-tile).is-lit { box-shadow: inset 0 0 0 2px var(--cp-accent); }
+html body .mk-page .nw-tm-pill { box-sizing: border-box; height: 20px; padding: 2px 0; transform: none; border-radius: 0; text-align: center; background: rgb(11, 12, 14); box-shadow: inset 0 0 0 1px var(--cp-accent); font: 600 semi-condensed 13px / 16px var(--f); letter-spacing: 0; }
+/* the card under the pointer */
+html body .mk-page .nw-tip { gap: 10px 12px; border: 1px solid var(--cp-line-2); border-radius: 0; background: var(--cp-sheet); box-shadow: none; }
+html body .mk-page .nw-tip .nm b { font: 600 15px / 1.25 var(--f); }
+html body .mk-page .nw-tip .nm span { font: 400 14px / 1.3 var(--f); }
+html body .mk-page .nw-tip .fg b { font: 700 condensed 24px / 1 var(--f); }
+html body .mk-page .nw-tip .fg span { font: 400 14px / 1 var(--f); }
+
+/* ---- phones: a sector a tile; the smallest ones in their own row */
+html body .mk-page .nw-tm-tile { gap: 3px; padding: 10px; border-radius: 0; font-family: var(--f); }
+html body .mk-page .nw-tm-tile.is-small { gap: 3px; padding: 8px; }
+html body .mk-page .nw-tm-tile .n { flex: none; font: 600 semi-condensed 16px / 19px var(--f); }
+html body .mk-page .nw-tm-tile .m { flex: none; font: 700 condensed 24px / 1 var(--f); letter-spacing: 0; }
+html body .mk-page .nw-tm-tile.is-small .n { font-size: 14px; line-height: 17px; }
+html body .mk-page .nw-tm-tile.is-small .m { font-size: 18px; }
+html body .mk-page .nw-tm-tile.is-strip { padding: 8px 6px; }
+html body .mk-page .nw-tm-tile.is-strip .n { font-stretch: condensed; }
+html body .mk-page .nw-tm-tile .row, html body .mk-page .nw-tm-tile .row.is-more { min-height: 21px; font: 600 semi-condensed 14px / 1 var(--f); letter-spacing: 0; opacity: 1; }
+html body .mk-page .nw-tm-tile.is-small .row { gap: 5px; font-stretch: condensed; }
+html body .mk-page .nw-tm-tile .row b { letter-spacing: 0; }
+.mm-strip { position: absolute; left: 0; right: 0; height: 28px; font: 400 14px / 28px var(--f); color: var(--cp-text-2); white-space: nowrap; }
+
+/* what the lit view says: 15px, its companies in the map's own type */
+html body .mk-page .mk-lit-l { font: 400 15px / 1.45 var(--f); }
+html body .mk-page .mk-lit .nw-mv-chips, html body .mk-page .mk-lit .nw-mv-chips .k, html body .mk-page .mk-lit .nw-mv-chip { font: 500 15px / 1.35 var(--f); letter-spacing: 0; }
+
+/* ---- the moves and the close, one height */
+.mm-moves .mm-mv-l { grid-template-columns: 40px minmax(0, 1.9fr) minmax(40px, 1fr) 62px; gap: 0 14px; min-height: 64px; }
+.mm-moves .mm-mv .id b { font: 600 semi-condensed 17px / 1.25 var(--f); }
+.mm-moves .mm-mv .gauge i { height: 18px; }
+.mm-moves .mm-mv .mv { font: 700 condensed 24px / 1 var(--f); }
+.mm-moves .mm-mv .why { padding: 0 0 14px 54px; }
+.mm-mg h3 { padding-bottom: 8px; }
+.mm-ct { width: 100%; border-collapse: collapse; font: 400 16px / 1.35 var(--f); }
+.mm-ct th { padding: 7px 0; font-weight: 400; text-align: left; vertical-align: baseline; }
+.mm-ct td { padding: 7px 0; vertical-align: baseline; }
+.mm-ct thead th { padding: 0 0 8px; font-weight: 600; }
+.mm-ct thead th:not(:first-child) { font-weight: 400; font-size: 14px; color: var(--cp-text-2); }
+.mm-ct :is(th, td).lv { width: 64px; text-align: right; white-space: nowrap; }
+.mm-ct :is(th, td).c { width: 76px; text-align: right; white-space: nowrap; }
+.mm-ct td { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mm-ct .mm-c { display: table-row; border-top: 1px solid var(--hair); }
+.mm-cts { margin-top: 12px; }
+.mm-cb { margin-top: 20px; }
+.mm-cb:first-child { margin-top: 0; }
+@media (min-width: 1200px) {
+  .mm-two { align-items: stretch; }
+  .mm-moves, .mm-close, .mm-cts, .mm-cb { display: flex; flex-direction: column; }
+  /* the two lists on one set of rows, so their hairlines meet whatever each row carries */
+  .mm-mgs { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(5, minmax(min-content, 1fr)); gap: 0 40px; }
+  .mm-mg { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-width: 0; }
+  .mm-mg ul { display: grid; grid-row: 2 / -1; grid-template-rows: subgrid; }
+  .mm-cts, .mm-cb { flex: 1; }
+  .mm-mg li { display: flex; flex-direction: column; justify-content: center; }
+  .mm-cb .mm-note { margin-top: auto !important; padding-top: 16px; }
+}
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .mm-moves .mm-mv-l { grid-template-columns: 40px minmax(0, 2.2fr) minmax(40px, 1fr) 58px; gap: 0 12px; }
+  .mm-moves .mm-mv .id b { font-size: 16px; }
+  .mm-moves .mm-mv .why { padding-left: 52px; }
+}
+@media (min-width: 700px) and (max-width: 1199px) {
+  .mm-cts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+  .mm-cts > :only-child { grid-column: 1 / -1; }
+  .mm-cb { display: flex; flex-direction: column; margin-top: 0; }
+  .mm-cb .mm-ct tbody :is(th, td) { padding: 21px 0; vertical-align: middle; }
+  .mm-cb .mm-ct tbody :is(.lv, .c) { font: 700 condensed 26px / 1 var(--f); }
+  .mm-cb .mm-ct .lv { width: 90px; }
+  .mm-cb .mm-ct .c { width: 90px; }
+  .mm-cb .mm-note { margin-top: auto !important; padding: 16px 0 7px; }
+}
+@media (min-width: 700px) and (max-width: 899px) {
+  .mm-moves .mm-mv-l { grid-template-columns: 40px minmax(0, 2.6fr) minmax(36px, 1fr) 56px; gap: 0 10px; }
+  .mm-moves .mm-mv .id b { font-size: 16px; }
+  .mm-moves .mm-mv .why { padding-left: 50px; }
+  .mm-cb .mm-ct tbody :is(.lv, .c) { font-size: 24px; }
+  .mm-cb .mm-ct .lv { width: 64px; }
+  .mm-cb .mm-ct .c { width: 72px; }
+}
+
+/* ---- the company card: its figures as the site prints figures; 14px or more everywhere */
+html body .nw-co-id p { margin-top: 4px; font: 400 15px / 1.35 var(--f); }
+html body .nw-co-figs { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin-top: 6px; padding: 14px 0 4px; border-top: 3px solid var(--rule); border-bottom: 0; }
+html body .nw-co-f { gap: 6px; }
+html body .nw-co-f b { font: 700 condensed 40px / 1 var(--f); letter-spacing: -0.012em; }
+html body .nw-co-f span { font: 400 semi-condensed 14px / 1.35 var(--f); }
+html body .nw-co-f span .nw-nb { font: inherit; }
+html body .nw-co-trio { gap: 12px 16px; padding: 12px 0 0; border-top: 1px solid var(--hair); }
+html body .nw-co-trio .nw-co-f b { font-size: 30px; }
+html body .nw-dlg .nw-co-h { margin: 22px 0 0; padding-bottom: 7px; }
+html body .nw-d-company .nw-kv { grid-template-columns: 128px minmax(0, 1fr); gap: 12px; padding: 6px 0 7px; border-top: 1px solid var(--hair); border-bottom: 0; }
+html body .nw-d-company .nw-kv dt { font: 400 15px / 1.45 var(--f); }
+html body .nw-d-company .nw-kv dd { font: 400 15px / 1.45 var(--f); }
+html body .nw-co-today { margin: 0; font: 400 16px / 1.45 var(--f); }
+html body .nw-co-today li { padding: 9px 0; border-top: 1px solid var(--hair); border-bottom: 0; }
+html body .nw-d-company .nw-co-acts { margin-top: 20px; }
+html body .nw-d-company .nw-foot-note { margin-top: 16px; font: 400 14px / 1.45 var(--f); }
+
+/* ---- "All the figures" */
+html body .nw-d-markets .nw-mk-g { margin: 24px 0 0; padding: 0; border-radius: 0; }
+html body .nw-d-markets .nw-mk-h { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+html body .nw-d-markets .nw-mk-hd { font-weight: 400; color: var(--cp-text-2); }
+html body .nw-d-markets .nw-mk .nw-mk-k { font: 400 15px / 1.3 var(--f); }
+html body .nw-d-markets .nw-tag { font: 500 15px / 1.3 var(--f); }
+html body .nw-d-markets .nw-mk .nw-mk-v { margin-top: 5px; font: 700 condensed 34px / 1 var(--f); letter-spacing: -0.012em; }
+html body .nw-d-markets .nw-mk-c { font: 600 16px / 1 var(--f); letter-spacing: 0; }
+html body .nw-d-markets .nw-mk .nw-mk-d { margin-top: 5px; font: 400 14px / 1.35 var(--f); }
+html body .nw-d-markets .nw-note { font: 400 14px / 1.5 var(--f); }
+
+@media (max-width: 699px) {
+  .mm-w.is-zoom { flex: 1 1 100%; flex-wrap: wrap; gap: 0 12px; }
+  .mm-w.is-zoom .mm-t { font-size: 22px; }
+  .mm-w.is-zoom .mm-t .is-long { display: none; }
+  .mm-w.is-zoom .mm-t .is-short { display: inline; }
+  .mm-w.is-zoom .mm-sub { margin-left: auto; font: 400 semi-condensed 15px / 1.35 var(--f); }
+  html body .mm-map .mm-w .nw-back { font: 500 semi-condensed 15px / 1.35 var(--f); }
+  html body .mk-page .mk-map { height: 560px; }
+  html body .mk-page .mk-map:has(> .nw-tm.is-lit) { height: 700px; }     /* its companies are listed inside the tiles */
+  .mm-moves .mm-mv-l { grid-template-columns: 40px minmax(0, 2.2fr) minmax(36px, 1fr) 56px; gap: 0 10px; }
+  .mm-moves .mm-mv .id b { font-size: 16px; }
+  .mm-moves .mm-mv .mv { font-size: 22px; }
+  .mm-moves .mm-mv .why { padding-left: 50px; }
+  html body .nw-co-f b { font-size: 34px; }
+  html body .nw-co-trio .nw-co-f b { font-size: 28px; }
+}
+@media (max-width: 389px) {
+  .mm-w.is-zoom { gap: 0 10px; }
+  .mm-w.is-zoom .mm-t { font-size: 19px; }
+  .mm-w.is-zoom .mm-sub, html body .mm-map .mm-w.is-zoom .nw-back { font-size: 14px; }
+}

@@ -2,15 +2,17 @@
    le mappe, lasciando che lì [nel Markets Briefing] ci sia solo questo spazio delle notifiche giornaliere".
      the maps   the S&P 500's 200 largest companies and the Nasdaq 100 (tabs), each box sized by market value and colored
                 by the session's move, every box with its company's logo where one fits, never over the words (fitBox); a
-                sector's header zooms into its companies (phones: a sector is a tile), a box opens the company's card;
+                sector's header zooms into its companies (phones: a sector is a tile, the smallest ones
+                in a row of their own), a box opens the company's card;
      the moves  the session's five biggest falls and rises among the 200 largest, each with its sourced cause, lit on the
                 map on request;
-     the close  every market the edition carries: indices (their funds' moves), the US 10-year yield, the euro, gold,
-                Brent crude, bitcoin; "All the figures" with their days and sources.
+     the close  every market the edition carries: the exchange-traded products (their moves), then what has a level of
+                its own (the US 10-year yield, the euro, Brent crude); "All the figures" with their days and sources.
    ?map=ndx opens the Nasdaq 100, ?map=cp lights the Claude Portfolio's holdings (its "See them on the S&P 500 map"), ?co=
    opens a company's card; an older #/news?map= link lands here (news.js). The data: the Markets Briefing's edition (GET
    /api/news/digest, newsroom.py). The words and numbers, the logo tiles, the dialogs and a company's card are news.js's
-   kit (SVKit); the map's code moved here from news.js. Nodes are built with h() only. Styles: css/site.css (.mk-). */
+   kit (SVKit); the map's code moved here from news.js. Nodes are built with h() only. Styles: css/site.css (.mk-), css/skin.css (.mm-) and
+   css/fix-maps.css. */
 (function () {
   "use strict";
   const K = window.SVKit;
@@ -44,6 +46,8 @@
     const of = String(mp.of || "");
     return cap1(!of || /^the largest\b/i.test(of) ? `the ${mp.n} largest companies` : of.replace(/\s+by market value$/i, ""));
   };
+  /* green or red only when the figure as printed has a sign: "0.0%" stays white */
+  const tone1 = (x) => (/[1-9]/.test(pct(x)) ? toneOf(x) : null);
   /* the day most figures share; a figure of another day says its own */
   const commonOf = (items) => {
     const n = new Map();
@@ -152,16 +156,19 @@
     return { mode: "text", ls: 0, font: capF, showT, showM: showT && moveFits(capF, 0) };
   }
   const logoTile = (t, px) => tile(t, px, { floor: 9, cls: `is-flat${px < 18 ? " is-mini" : ""}` });
-  /* a sector's name where the whole one does not fit: a medium name, then a short one */
+  /* a sector's name where the whole one does not fit: a medium name, then a short one, then a shorter form. Labels on the
+     maps are set in the semi-condensed width (fix-maps.css), so they are measured in it */
   const SEC_SHORT = { "Information Technology": ["Technology", "Tech"], "Communication Services": ["Communication", "Comm."],
-    "Consumer Discretionary": ["Discretionary", "Discr."], "Consumer Staples": ["Staples", "Staples"], "Health Care": ["Health care", "Health"],
-    "Real Estate": ["Real estate", "Real est."], Materials: ["Materials", "Mat."], Utilities: ["Utilities", "Util."],
-    Industrials: ["Industrials", "Ind."], Financials: ["Financials", "Fin."], Energy: ["Energy", "Energy"] };
-  function secName(name, room, px, weight, track = 0, upper = false) {
-    const all = [name, ...(SEC_SHORT[name] || [])];
-    for (const n of all) if (textW(upper ? n.toUpperCase() : n, px, weight, track) <= room) return n;
-    return null;
+    "Consumer Discretionary": ["Discretionary", "Discr."], "Consumer Staples": ["Staples"], "Health Care": ["Health care", "Health"],
+    "Real Estate": ["Real estate", "Real est.", "Realty"], Materials: ["Materials", "Mat."], Utilities: ["Utilities", "Util."],
+    Industrials: ["Industrials", "Ind."], Financials: ["Financials", "Fin."], Energy: [] };
+  let CX = null;
+  function labelW(s, px, weight = 600, width = "semi-condensed") {
+    if (!CX) CX = document.createElement("canvas").getContext("2d");
+    CX.font = `${weight} ${width} ${px}px "Instrument Sans", system-ui, sans-serif`;
+    return CX.measureText(s).width;
   }
+  const secName = (name, room, px, width) => [name, ...(SEC_SHORT[name] || [])].find((n) => labelW(n, px, 600, width) <= room) || null;
   const px1 = (v) => `${v.toFixed(1)}px`;
   const legend = () => h("div", { class: "nw-legend", "aria-hidden": "true" }, ["−3%", "−2%", "−1%", "0%", "+1%", "+2%", "+3%"].map((x, i) =>
     h("span", { style: `background:${heat((i - 3) / 100)}` }, x)));
@@ -232,26 +239,47 @@
     const W = T.el.clientWidth, H = T.el.clientHeight;
     if (!W || !H) return;
     const nodes = [], lit = T.o.lit || new Set();
+    T.pills = [];
+    const heads = [];
     const secs = sectorsOf(T.mp);
-    T.rects = squarify(secs.map((s) => ({ v: s.cap, s })), 0, 0, W, H);
+    const ph = T.o.phone ? phoneRects(secs, W, H, lit) : null;
+    T.rects = ph ? [...ph.big, ...ph.small] : squarify(secs.map((s) => ({ v: s.cap, s })), 0, 0, W, H);
     if (T.zoom) {
       const s = secs.find((x) => x.name === T.zoom);
       if (s) tmBoxes(T, s.rows, 0, 0, W, H, nodes, lit);
-    } else if (T.o.phone) {
-      T.rects.forEach((sr) => nodes.push(tmSector(T, sr, lit)));
+    } else if (ph) {
+      ph.big.forEach((sr) => nodes.push(tmSector(T, sr, lit)));
+      if (ph.small.length) nodes.push(h("p", { class: "mm-strip", style: `top:${px1(ph.top)}` }, `The smallest ${ph.small.length > 1 ? "sectors" : "sector"}, not to scale`));
+      ph.small.forEach((sr) => nodes.push(tmSector(T, sr, lit, true)));
     } else {
       T.rects.forEach((sr) => {
-        const head = sr.w >= 80 && sr.h >= 50 ? 20 : 0;
+        /* the sector's label: its name and its move; in a narrow sector a shorter name, then the name alone (the whole
+           label is in its tooltip). A sector too small for any name has none: its boxes' tooltips say it */
+        const mv = pct(sr.s.move), space = sr.w - 2 - 6;
+        const both = secName(sr.s.name, space - 5 - labelW(mv, 14), 14), nm = both || secName(sr.s.name, space, 14);
+        const head = nm && sr.h >= 40 ? 22 : 0;
         if (head) {
-          const mv = pct(sr.s.move), room = sr.w - 2 - 10 - 6 - textW(mv, 11, 600, 0.02);
-          const nm = secName(sr.s.name, room, 11, 600, 0.06, true);
+          heads.push({ x: sr.x, y: sr.y, w: sr.w, h: head });
           nodes.push(h("button", { type: "button", class: "nw-tm-sh", "data-s": sr.s.name, style: `left:${px1(sr.x + 1)};top:${px1(sr.y)};width:${px1(sr.w - 2)}`,
+            title: nm === sr.s.name && both ? null : `${sr.s.name} ${mv}`,
             "aria-label": `${sr.s.name}, ${mv}: zoom into its companies`, onclick: (e) => { if (!stale(T, e)) zoomIn(T, sr.s.name); } },
-          nm ? h("span", { class: "n" }, nm) : null, h("span", { class: toneOf(sr.s.move) }, mv)));
+          h("span", { class: "n" }, nm), both ? h("span", { class: tone1(sr.s.move) }, mv) : null));
         }
         tmBoxes(T, sr.s.rows, sr.x + 1, sr.y + head + 1, sr.w - 2, sr.h - head - 2, nodes, lit);
       });
     }
+    /* the tickers of the lit boxes too small to hold one: over the box, else under it, at its right or at its left: the
+       first place inside the map that covers no sector's label and no other ticker */
+    const set = [];
+    T.pills.sort((a, b) => a.l - b.l).forEach((p) => {
+      const pw = labelW(p.t, 13) + 14, ph2 = 20, x0 = clamp((p.l + p.r - pw) / 2, 0, Math.max(0, W - pw)), y0 = clamp(p.y + (p.h - ph2) / 2, 0, H - ph2);
+      const free = (a) => a.x >= 0 && a.y >= 0 && a.x + pw <= W && a.y + ph2 <= H &&
+        ![...heads, ...set, ...T.pills.filter((q) => q !== p).map((q) => ({ x: q.l, y: q.y, w: q.r - q.l, h: q.h }))].some((q) => a.x < q.x + q.w && q.x < a.x + pw && a.y < q.y + q.h && q.y < a.y + ph2);
+      const over = { x: x0, y: p.y - ph2 - 2 };
+      const at = [over, { x: x0, y: p.y + p.h + 3 }, { x: p.r + 2, y: y0 }, { x: p.l - pw - 2, y: y0 }].find(free) || { x: x0, y: Math.max(0, over.y) };
+      set.push({ x: at.x, y: at.y, w: pw, h: ph2 });
+      nodes.push(h("span", { class: "nw-tm-pill", "aria-hidden": "true", style: `left:${px1(at.x)};top:${px1(at.y)};width:${px1(pw)}` }, p.t));
+    });
     /* drawn again (a resize, the header growing a line): the box or the tile that had the focus keeps it */
     const a = document.activeElement, sel = a && T.el.contains(a) && a.dataset
       ? (a.dataset.t ? `[data-t="${CSS.escape(a.dataset.t)}"]` : a.dataset.s ? `[data-s="${CSS.escape(a.dataset.s)}"]` : null) : null;
@@ -268,7 +296,6 @@
      opens nothing */
   const stale = (T, e) => (e && e.detail > 1) || !!(T.o.fresh && T.o.fresh());
   function tmBoxes(T, rows, x, y, w, hgt, nodes, lit) {
-    const W = T.el.clientWidth;
     squarify(rows.map((r) => ({ v: r.c, r })), x, y, w, hgt).forEach((c) => {
       const bw = c.w - 1, bh = c.h - 1;
       if (bw <= 0.5 || bh <= 0.5) return;
@@ -279,13 +306,10 @@
         mScale: 0.78, mGap: 8, padW: 6 });
       let font = f.font, showT = f.showT;
       const showM = f.showM;
-      let pill = null;
       if (on && !showT) {                                     // a lit box always names its company
         if (!f.ls && textW(r.t, 9) <= bw - 2 && bh >= 11) { font = 9; showT = true; }
         else {
-          const above = c.y > 18, cx = clamp(c.x + 0.5 + bw / 2, 22, Math.max(22, W - 22));
-          pill = h("span", { class: `nw-tm-pill${above ? "" : " is-below"}`, "aria-hidden": "true",
-            style: `left:${px1(cx)};top:${px1(above ? c.y - 2 : c.y + bh + 2)}` }, r.t);
+          T.pills.push({ t: r.t, l: c.x, r: c.x + bw + 1, y: c.y, h: bh });
         }
       }
       const cls = `nw-tm-box${f.mode === "row" ? " is-row" : ""}${on ? " is-lit" : ""}${T.pick === r.t ? " is-pick" : ""}`;
@@ -293,64 +317,61 @@
         style: `left:${px1(c.x + 0.5)};top:${px1(c.y + 0.5)};width:${px1(bw)};height:${px1(bh)};background:${heat(r.m)};font-size:${Math.max(1, font).toFixed(1)}px`,
         onclick: (e) => { if (!stale(T, e) && T.o.onBox) T.o.onBox(r.t, e.currentTarget); } },
       f.ls ? logoTile(r.t, f.ls) : null, showT ? h("b", {}, r.t) : null, showM ? h("i", {}, mv) : null));
-      if (pill) nodes.push(pill);
     });
   }
-  /* phones: a sector a tile, colored by its move; its name (a shorter one in a narrow tile) and its move, and the logos of
-     its three largest companies. In a lit view (the movers, the portfolio) the lit companies are listed inside their
-     tiles instead: logo, ticker, move. */
-  function tmSector(T, sr, lit) {
-    const s = sr.s, w = sr.w - 4, hh = sr.h - 4, mv = pct(s.move);
-    const held = s.rows.filter((r) => lit.has(r.t)).sort((a, b) => b.c - a.c);
-    const wide = w >= 96 && hh >= 72, pad = wide ? 10 : 6, inner = w - 2 * pad;
-    /* a tile too thin for any name across: its short name and move written upward */
-    const thin = !wide && w < 40 && hh >= 56 && !held.length;
-    /* a tile too low for two lines: its short name and move on one line, or nothing under 18px */
-    const flat = !wide && !thin && !held.length && hh < 34;
-    let name = thin ? secName(s.name, hh - 12 - textW(mv, 11, 700) - 6, 11, 600)
-      : flat ? (hh >= 18 ? secName(s.name, w - 8 - textW(mv, 11, 700) - 5, 11, 600) : null)
-        : wide ? s.name : secName(s.name, inner, 11, 600);
-    let lines = name && wide && textW(name, 12, 600) > inner ? 2 : 1;
-    if (wide && lines === 2 && hh < 2 * pad + 30 + 4 + 18 + 26) { name = secName(s.name, inner, 12, 600) || name; lines = textW(name, 12, 600) > inner ? 2 : 1; }
-    const mFont = wide ? 18 : 12;
-    let moved = !thin && !flat && w >= 40 && hh >= (name ? 34 : 18) && textW(mv, mFont) <= inner;
-    let solo = null;
-    if ((thin || flat) && !name && (thin || hh >= 16)) {
-      const len = (thin ? hh : w) - 10;
-      solo = secName(s.name, len, 11, 600) || (textW(mv, 11, 700) <= len ? mv : null);
-    }
-    let kids = null;
-    if (held.length) {
-      /* the lit companies, one line each: logo, ticker, move (the logo goes first where the line is too narrow; then the
-         sector's own move, where the lines need its room) */
-      const rowH = wide ? 25 : 22, ts = wide && w >= 140 ? 20 : 16, fs = wide ? 13 : 12;
-      const needW = (r, logo) => (logo ? ts + 6 : 0) + textW(r.t, fs, 600) + 6 + textW(pct(r.m), fs, 600);
-      const logo = held.every((r) => needW(r, true) <= inner);
-      const head = name ? (wide ? 15 * lines : 14) + 4 : 0;
-      let room = hh - 2 * pad - head - (moved ? mFont + 6 : 0);
-      if (Math.floor((room + 3) / rowH) < held.length && moved) { moved = false; room += mFont + 6; }
-      const fit = Math.max(0, Math.floor((room + 3) / rowH));
-      const show = fit >= held.length ? held : held.slice(0, Math.max(0, fit - 1));
-      const rest = held.length - show.length;
-      kids = h("span", { class: `rows${wide ? "" : " is-tight"}` }, show.map((r) => h("span", { class: "row" },
-        logo ? tile(r.t, ts, { cls: "is-flat" }) : null, h("b", {}, r.t), needW(r, false) <= inner ? h("i", {}, pct(r.m)) : null)),
-      rest && fit ? h("span", { class: "row is-more" }, `+${rest} more`) : null);
-    } else {
-      /* the logos of its largest companies under the words: 28px in a big tile, else 22px (two or three, as they fit) */
-      const free = hh - 2 * pad - (name ? (wide ? 15 * lines : 14) + 4 : 0) - (moved ? mFont + 4 : 0);
-      const ls = w >= 120 && free >= 34 ? 28 : w >= 64 && free >= 26 ? 22 : 0;
-      if (ls) {
-        const n = clamp(Math.floor((inner + 6) / (ls + 6)), 1, 3);
-        kids = h("span", { class: "ls" }, s.rows.slice().sort((a, b) => b.c - a.c).slice(0, n).map((r) => tile(r.t, ls)));
+  /* phones (22 Dec 2026, no tile without its words): the sectors as tiles, their areas in proportion; the smallest ones, too
+     small there for a name and a move, stand in a row of their own under the map, said not to be to scale */
+  const heldIn = (s, lit) => s.rows.filter((r) => lit.has(r.t)).sort((a, b) => b.c - a.c);
+  function phoneRects(secs, W, H, lit) {
+    const big = secs.slice(), small = [], LABEL = 28;
+    const holds = (r) => r.h - 2 >= 54 && !!secName(r.s.name, r.w - 18, 14) && labelW(pct(r.s.move), 18, 700, "condensed") <= r.w - 18;
+    for (;;) {
+      const lines = Math.max(0, ...small.map((s) => Math.min(3, heldIn(s, lit).length)));
+      const row = Math.max(58, lines ? 62 + 24 * lines : 0), top = small.length ? H - row - LABEL : H;
+      const rects = squarify(big.map((s) => ({ v: s.cap, s })), 0, 0, W, top);
+      if (rects.every(holds) || small.length === 5 || big.length === 1) {
+        const w = W / (small.length || 1);
+        return { big: rects, top, small: small.map((s, i) => ({ s, x: i * w, y: H - row, w, h: row })) };
       }
+      small.unshift(big.pop());                                 // sectorsOf sorts them: the last is the smallest
     }
-    return h("button", { type: "button", class: `nw-tm-tile${held.length ? " is-lit" : ""}${wide ? "" : " is-small"}${thin ? " is-thin" : ""}${flat ? " is-low" : ""}`, "data-s": s.name,
-      style: `left:${px1(sr.x + 2)};top:${px1(sr.y + 2)};width:${px1(w)};height:${px1(hh)};background:${heat(s.move)}`,
+  }
+  /* a sector's tile, colored by its move: its name (a shorter one in a narrow tile), its move and the logos of its largest
+     companies. In a lit view (the movers, the portfolio) the lit companies are listed inside their tiles instead: logo,
+     ticker, move. */
+  function tmSector(T, sr, lit, strip) {
+    const s = sr.s, w = sr.w - 2, hh = sr.h - 2, mv = pct(s.move), held = heldIn(s, lit);
+    const wide = !strip && w >= 110 && hh >= 84, pad = wide ? 10 : strip ? 6 : 8, inner = w - 2 * pad;
+    const nPx = wide ? 16 : 14, nH = wide ? 19 : 17, mPx = wide ? 24 : 18;
+    const words = wide && s.name.split(" ").every((x) => labelW(x, nPx) <= inner);     // on two lines when it needs them
+    let name = words ? s.name : secName(s.name, inner, nPx, strip ? "condensed" : undefined) || s.name;
+    let top = nH * (words && labelW(name, nPx) > inner ? 2 : 1) + 3;
+    const least = 2 * pad + mPx + 6 + 24 * held.length;
+    if (held.length && top > nH + 3 && hh < top + least) { name = secName(s.name, inner, nPx) || name; top = nH + 3; }   // one line leaves room for its companies
+    let moved = true, kids = null;
+    if (held.length) {
+      /* the lit companies, one line each (the logo goes first where the line is too narrow; then the sector's own move,
+         where the lines need its room) */
+      const width = wide ? "semi-condensed" : "condensed";
+      const needW = (r, logo) => (logo ? 24 : 0) + labelW(r.t, 14, 600, width) + 5 + labelW(pct(r.m), 14, 600, width);
+      const logo = held.every((r) => needW(r, true) <= inner);
+      let room = hh - 2 * pad - top - mPx - 6;
+      if (Math.floor((room + 3) / 24) < held.length) { moved = false; room += mPx + 6; }
+      const fit = Math.max(0, Math.floor((room + 3) / 24)), shown = fit >= held.length ? held : held.slice(0, Math.max(0, fit - 1));
+      const rest = held.length - shown.length;
+      kids = h("span", { class: "rows" }, shown.map((r) => h("span", { class: "row" },
+        logo ? tile(r.t, 18, { cls: "is-flat" }) : null, h("b", {}, r.t), needW(r, false) <= inner ? h("i", {}, pct(r.m)) : null)),
+      rest && fit ? h("span", { class: "row is-more" }, shown.length ? `+${rest} more` : plural(rest, "company", "companies")) : null);
+    } else if (!strip) {
+      const free = hh - 2 * pad - top - mPx - 8, ls = w >= 120 && free >= 28 ? 28 : free >= 22 ? 22 : 0;
+      const n = clamp(Math.floor((inner + 6) / (ls + 6)), 1, w >= 240 ? 7 : 3);
+      if (ls) kids = h("span", { class: "ls" }, s.rows.slice().sort((a, b) => b.c - a.c).slice(0, n).map((r) => tile(r.t, ls)));
+    }
+    return h("button", { type: "button", class: `nw-tm-tile${held.length ? " is-lit" : ""}${wide ? "" : " is-small"}${strip ? " is-strip" : ""}`, "data-s": s.name,
+      style: `left:${px1(sr.x + 1)};top:${px1(sr.y + 1)};width:${px1(w)};height:${px1(hh)};background:${heat(s.move)}`,
       "aria-label": `${s.name}, ${mv}${held.length ? `, lit: ${held.map((r) => `${r.n} ${pct(r.m)}`).join(", ")}` : ""}: show its ${s.rows.length} companies`,
       onclick: (e) => { if (!stale(T, e)) zoomIn(T, s.name); } },
-    thin || flat ? (name ? h("span", { class: "n" }, name, " ", h("span", { class: "m" }, mv)) : solo ? h("span", { class: "n" }, solo) : null)
-      : [name ? h("span", { class: "n" }, name) : null, moved ? h("span", { class: "m" }, mv) : null],
-    kids);
+    h("span", { class: "n" }, name, !moved && labelW(`${name}  ${mv}`, nPx) <= inner ? ` ${mv}` : null), moved ? h("span", { class: "m" }, mv) : null, kids);
   }
   /* a zoom that grows from the sector's place (FLIP, 360ms), and back */
   function flip(layer, r, W, H, inward) {
@@ -387,7 +408,7 @@
         cur = b.dataset.t;
         const r = x.r;
         tip.replaceChildren(tile(r.t, 28), h("span", { class: "nm" }, h("b", {}, r.n), h("span", {}, `${r.t}, ${r.s}`)),
-          h("span", { class: "fg" }, h("b", { class: toneOf(r.m) }, pct(r.m)), h("span", {}, `${money(r.c)} market value`)));
+          h("span", { class: "fg" }, h("b", { class: tone1(r.m) }, pct(r.m)), h("span", {}, `${money(r.c)} market value`)));
       }
       tip.hidden = false;
       const hr = hostEl.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -401,29 +422,35 @@
   }
 
   /* ================================================================ the close and the moves */
-  /* the close: every fresh figure in one table, stocks first (22 Dec 2026); one of an earlier day says its day; one more than
-     three weekdays old is left out here (named in the note) and stays in "All the figures" */
+  /* the close: every fresh figure (22 Dec 2026), first the products whose price is not their index's level (their move
+     alone), then the rates and prices that have a level of their own; one of an earlier day says its day beside its name;
+     one more than three weekdays old is left out here (named in the note) and stays in "All the figures" */
   const GROUPS = [["Stocks", ["spx", "ndx", "sx5e", "dax", "ftsemib", "nikkei"]], ["Rates and currencies", ["us10y", "eurusd"]]];
   const grouped = (board) => {
     const named = new Set(GROUPS.flatMap((g) => g[1]));
     return [...GROUPS.map(([title, keys]) => ({ title, items: board.filter((b) => keys.includes(b.key)) })),
       { title: "Commodities and crypto", items: board.filter((b) => !named.has(b.key)) }].filter((g) => g.items.length);
   };
-  const nameIn = (b) => (b.key === "us10y" ? "US 10-year Treasury yield" : labelOf(b));
+  const nameIn = (b) => (b.key === "us10y" ? "US 10-year yield" : labelOf(b));
   function closeStrip(board) {
     const shown = fresh(board), out = staleOf(board);
     const common = commonOf(shown);
-    const row = (b) => {
-      const f = tileFigures(b), other = b.as_of && b.as_of !== common;
-      return h("li", { class: "mm-c", title: `${b.what || labelOf(b)}, ${b.source}${b.as_of ? `, ${dayOf(b.as_of)}` : ""}` },
-        h("span", { class: "k" }, nameIn(b), other ? h("small", {}, ` ${dayOf(b.as_of)}`) : null), h("span", { class: "lv" }, f.level || ""), chgEl(b, "c"));
-    };
+    const table = (title, items, level) => (items.length ? h("table", { class: "mm-ct" },
+      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, title), level ? h("th", { scope: "col", class: "lv" }, "Level") : null, h("th", { scope: "col", class: "c" }, "Move"))),
+      h("tbody", {}, items.map((b) => {
+        const f = tileFigures(b), other = b.as_of && b.as_of !== common;
+        return h("tr", { class: "mm-c", title: `${b.what || labelOf(b)}, ${b.source}${b.as_of ? `, ${dayOf(b.as_of)}` : ""}` },
+          h("th", { scope: "row" }, nameIn(b), other ? [" ", h("small", { class: "nw-nb" }, dayOf(b.as_of))] : null),
+          level ? h("td", { class: "lv" }, f.level || "") : null, h("td", { class: "c" }, chgEl(b)));
+      }))) : null);
+    const rows = grouped(shown).flatMap((g) => g.items);
     return h("section", { class: "mm-close", id: "mk-close", "aria-labelledby": "mk-close-h" },
       h("div", { class: "mm-h" }, h("h2", { id: "mk-close-h", tabindex: "-1" }, "The close"), common ? h("p", {}, dayOf(common)) : null),
-      h("ul", {}, grouped(shown).flatMap((g) => g.items).map(row)),
-      h("p", { class: "mm-note" }, "A fund's move is not its index's move.",
-        out.length ? ` Left out as out of date: ${out.map((b) => `${labelOf(b)} (last quote ${dayOf(b.as_of)})`).join(", ")}.` : "", " ",
-        h("button", { type: "button", class: "nw-link", onclick: () => openMarkets() }, "All the figures and their sources")));
+      h("div", { class: "mm-cts" }, table("Exchange-traded products", rows.filter((b) => !b.show_last), false),
+        h("div", { class: "mm-cb" }, table("Rates and prices", rows.filter((b) => b.show_last), true),
+          h("p", { class: "mm-note" }, "A fund's move is not its index's move.",
+            out.length ? ` Left out as out of date: ${out.map((b) => `${labelOf(b)} (last quote ${dayOf(b.as_of)})`).join(", ")}.` : "", " ",
+            h("button", { type: "button", class: "nw-link", onclick: () => openMarkets() }, "All the figures and their sources")))));
   }
   /* the biggest moves: the falls and the rises, each a row (logo, name and ticker, the move as a bar, the move) and, when the
      desks wrote one, the reason under it, linked to its source. The bars of both lists share one scale */
@@ -434,9 +461,9 @@
       const card = hasCard(x.ticker);
       const line = h(card ? "button" : "div", { type: card ? "button" : null, class: "mm-mv-l", onclick: card ? () => openCompany(x.ticker) : null,
         "aria-label": card ? `${cleanName(x.name)} (${x.ticker}), ${pct(x.move)}: its card` : null },
-      tile(x.ticker, 32), h("span", { class: "id" }, h("b", {}, cleanName(x.name)), h("small", {}, x.ticker)),
+      tile(x.ticker, 40), h("span", { class: "id" }, h("b", {}, cleanName(x.name)), h("small", {}, x.ticker)),
       h("span", { class: "gauge", "aria-hidden": "true" }, h("i", { style: `width:${top > 0 ? ((100 * (Math.abs(x.move) || 0)) / top).toFixed(1) : 0}%` })),
-      h("span", { class: `mv ${toneOf(x.move) || ""}`.trim() }, pct(x.move)));
+      h("span", { class: `mv ${tone1(x.move) || ""}`.trim() }, pct(x.move)));
       return h("li", { class: `mm-mv${x.move < 0 ? " is-down" : ""}` }, line, x.why ? h("p", { class: "why" }, x.url ? extLink(x.url, cap1(x.why)) : cap1(x.why)) : null);
     };
     const group = (title, list) => (list.length ? h("div", { class: "mm-mg" }, h("h3", {}, title), h("ul", {}, list.map(row))) : null);
@@ -462,8 +489,8 @@
             `${b.as_of}|${b.source}` !== common ? h("p", { class: "nw-mk-d" }, `${dayOf(b.as_of)}, ${b.source}`) : null);
         })));
     });
-    show(d, eyebrow(h("b", {}, "The close"), ` ${dayOf(commonOf(board))}`), [h("h2", { id: "nw-markets-h", class: "nw-dlg-ttl" }, "All the figures"), blocks,
-      h("p", { class: "nw-note" }, FUNDS_NOTE)]);
+    show(d, eyebrow(`The close, ${dayOf(commonOf(board))}`), [h("h2", { id: "nw-markets-h", class: "nw-dlg-ttl" }, "All the figures"), blocks,
+      h("p", { class: "nw-note" }, FUNDS_NOTE, (S.D.moves || {}).source ? ` The biggest moves: ${S.D.moves.source}.` : null)]);
   }
 
   /* ================================================================ the page */
@@ -475,8 +502,8 @@
     const d = dateOf(mp.as_of), p = isNaN(d) ? null : parts(F_LONG, d);
     return p ? `${p.weekday} ${p.day} ${p.month} ${p.year} close` : "The last close";
   }
-  /* the page (22 Dec 2026): the map first, its index chosen by name; then the moves and the close side by side. The map's
-     title is on screen only when it says more than the chosen index does (lit companies, a sector) */
+  /* the page (22 Dec 2026): the map first, its index chosen by name; then the moves and the close side by side, one height.
+     The map's title is on screen only when it says more than the chosen index does (lit companies, a sector) */
   function pageView(D) {
     const keys = mapKeys(), mp = mapOf("spx");
     M.keys = keys;
@@ -485,17 +512,19 @@
     M.extra = h("div", { class: "mk-lit", hidden: true });
     M.holder = h("div", { class: "nw-l-map mk-map" });
     M.back = h("button", { type: "button", class: "nw-back nw-l-back", hidden: true, onclick: () => { if (M.T && M.T.zoom) zoomOut(M.T); } }, "All sectors");
-    M.tabs = keys.length > 1 ? keys.map((k) => h("button", { type: "button", "aria-pressed": "false", onclick: () => { if (k !== M.key || M.lit) pick(k); } }, mapName(k))) : [];
+    M.tabs = keys.length > 1 ? keys.map((k) => h("button", { type: "button", "aria-pressed": "false", onclick: () => { if (k !== M.key || M.lit) pick(k); else if (M.T && M.T.zoom) zoomOut(M.T); } }, mapName(k))) : [];
+    M.w = h("div", { class: "mm-w" }, M.back, M.h2, M.sub);
     const seg = M.tabs.length ? h("div", { class: "mm-tabs", role: "group", "aria-label": "Index" }, M.tabs) : null;
     const mapSec = h("section", { class: "mm-map", id: "mk-map", "aria-labelledby": "mk-map-h" },
-      h("div", { class: "mm-bar" }, seg, h("div", { class: "mm-w" }, M.h2, M.sub), M.back), M.extra, M.holder,
+      h("div", { class: "mm-bar" }, seg, M.w), M.extra, M.holder,
       h("div", { class: "mm-foot" }, legend(), h("p", {}, MAP_SOURCE)));
     mapSec.addEventListener("keydown", (e) => { if (e.key === "Escape" && M.T && M.T.zoom && !anyDialog()) { e.preventDefault(); zoomOut(M.T); } });
     const mv = D.moves || {};
     const moves = (mv.down || []).length || (mv.up || []).length ? h("section", { class: "mm-moves", id: "mk-moves", "aria-labelledby": "mk-moves-h" },
       h("div", { class: "mm-h" }, h("h2", { id: "mk-moves-h", tabindex: "-1" }, "The biggest moves"), h("p", {}, `Among the ${(D.map || {}).n || 200} largest S&P 500 companies, ${dayOf(mv.as_of)}`)),
       h("div", { class: "mm-mgs" }, moversBlock(mv)),
-      h("p", { class: "mm-note" }, act({ label: "See them on the map", run: () => { litMoves(); toMap(); } }), mv.source ? h("span", {}, `${mv.source}.`) : null)) : null;
+      h("p", { class: "mm-note" }, act({ label: "See them on the map", run: () => { litMoves(); toMap(); } }),
+        mv.source && !MAP_SOURCE.startsWith(mv.source.replace(/\s*\(.*$/, "")) ? h("span", {}, `${mv.source}.`) : null)) : null;     // the map's source line says it
     const board = D.board || [];
     return h("div", { class: "bf mk-page" },
       h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"), h("p", { class: "bf-ed" }, closeLine(mp))),
@@ -510,21 +539,30 @@
     M.key = k;
     M.lit = lit;
     const b = boardOf(k), name = lit ? lit.title : `The ${mapName(k)} map`;
-    M.h2.replaceChildren(name);
-    M.h2.classList.toggle("sr-only", !lit);
-    M.sub.replaceChildren(`${lit ? lit.sub : `${ofText(mp)}, sized by market value, colored by ${weekday(mp.as_of)}'s move`}.`,
-      ...(!lit && b ? [" ", h("span", { class: "nw-nb" }, labelOf(b), " ", chgEl(b))] : []));
-    M.back.hidden = true;
+    /* the line over the map: what it shows; in a sector, one line: the way back, the sector, its move, its companies */
+    const head = (s) => {
+      M.back.hidden = !s;
+      M.w.classList.toggle("is-zoom", !!s);
+      M.h2.classList.toggle("sr-only", !lit && !s);
+      M.extra.hidden = !lit || !!s;
+      if (s) {
+        const on = lit ? s.rows.filter((r) => lit.set.has(r.t)).length : 0;
+        M.h2.replaceChildren(h("span", { class: "is-long" }, s.name), h("span", { class: "is-short" }, (SEC_SHORT[s.name] || [])[0] || s.name), " ",
+          h("span", { class: tone1(s.move) || null }, pct(s.move)));
+        M.sub.replaceChildren(on ? `${on} of ${s.rows.length} ${lit.word}` : plural(s.rows.length, "company", "companies"));
+        return;
+      }
+      M.h2.replaceChildren(name);
+      M.sub.replaceChildren(`${lit ? lit.sub : `${ofText(mp)}, sized by market value, colored by ${weekday(mp.as_of)}'s move`}.`,
+        ...(!lit && b ? [" ", h("span", { class: "nw-nb" }, labelOf(b), " ", chgEl(b))] : []));
+    };
+    head(null);
     M.tabs.forEach((x, i) => x.setAttribute("aria-pressed", String(M.keys[i] === k && !lit)));
-    M.extra.hidden = !lit;
     M.extra.replaceChildren(...(lit ? [lit.line || null, act({ label: "Show every company", run: () => pick(k) })].filter(Boolean) : []));
     const T = treemap(mp, { phone: narrow(), name, lit: lit ? lit.set : null, fresh: () => false,
       onBox: (t) => { T.setPick(t); openCompany(t, "map"); },
       onZoom: (zoom, from) => {
-        const s = zoom ? sectorsOf(mp).find((x) => x.name === zoom) : null;
-        M.h2.replaceChildren(name, ...(s ? [h("small", {}, s.name, " ", h("span", { class: toneOf(s.move) }, pct(s.move)))] : []));
-        M.back.hidden = !zoom;
-        M.h2.classList.toggle("sr-only", !lit && !s);
+        head(zoom ? sectorsOf(mp).find((x) => x.name === zoom) : null);
         const a = document.activeElement, lost = !a || a === document.body || !document.contains(a) || a === M.back;
         if (zoom && (lost || M.holder.contains(a))) M.back.focus({ preventScroll: true });
         else if (!zoom && lost) { const to = [...T.el.querySelectorAll("[data-s]")].find((x) => from && x.dataset.s === from) || T.el.querySelector("[tabindex='0']"); if (to) to.focus({ preventScroll: true }); }
@@ -541,8 +579,8 @@
   function litMoves() {
     const m = S.D.moves || {}, down = (m.down || []).slice(0, 5), up = (m.up || []).slice(0, 5);
     const names = (l) => h("b", {}, l.map((x) => x.ticker).join(", "));
-    pick("spx", { set: new Set([...down, ...up].map((x) => x.ticker)), title: "The biggest S&P 500 moves",
-      sub: `The five biggest falls and rises among the ${(S.D.map || {}).n || 200} largest companies, ${dayOf(m.as_of)}`,
+    pick("spx", { set: new Set([...down, ...up].map((x) => x.ticker)), word: "marked", title: "The biggest S&P 500 moves",
+      sub: `The ${down.length === 5 && up.length === 5 ? "five " : ""}biggest falls and rises among the ${(S.D.map || {}).n || 200} largest companies, ${dayOf(m.as_of)}`,
       line: h("p", { class: "mk-lit-l" }, down.length ? ["Falls ", names(down)] : null, down.length && up.length ? "; " : null, up.length ? ["Rises ", names(up)] : null) });
   }
   /* the Claude Portfolio's holdings, lit on the S&P 500 map (the Portfolio's "See them on the S&P 500 map": ?map=cp) */
@@ -553,7 +591,7 @@
     if (!mp || !M.el || S.route !== "markets") return;
     if (!held.length) { pick("spx"); return; }
     const on = held.filter((t) => mp.rows.some((r) => r.t === t)), off = held.filter((t) => !on.includes(t));
-    pick("spx", { set: new Set(on), url: "cp", title: "The Claude Portfolio's holdings",
+    pick("spx", { set: new Set(on), url: "cp", word: "held", title: "The Claude Portfolio's holdings",
       sub: `${on.length} of ${plural(held.length, "holding", "holdings")} among the ${mp.n} largest companies, colored by ${weekday(mp.as_of)}'s move`,
       line: off.length ? h("p", { class: "nw-mv-chips" }, h("span", { class: "k" }, "Also held"),
         off.map((t) => (hasCard(t) ? h("button", { type: "button", class: "nw-mv-chip", onclick: () => openCompany(t) }, tile(t, 20), t)

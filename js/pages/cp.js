@@ -289,24 +289,31 @@
      leads). The figures are the chart's readout (readout() writes them through SB): under the pointer they show that
      session, and on arrival they replay the race while the chart draws itself (race()). The cells of 15 Nov (cash,
      positions, started, valued) said again what Holdings, Allocation and Risk say: they went; the date of the figures
-     heads the scoreboard. Before the first fills: the capital and what comes first */
-  let SB = null;                                 // the scoreboard's moving parts: the date line, the figures, the gap
+     heads the scoreboard. Before the first fills: the capital and what comes first.
+     22 Dec 2026: four equal columns (fix-cp.css), Claude, the ETF, the gap and the worst fall; the first three are the
+     chart's readout */
+  let SB = null;                                 // the scoreboard's moving parts: the date line, the figures, the gap, like for like
   const verdict = (g) => (!ok(g) ? "" : Math.abs(g) < 0.005 ? "Even" : g > 0 ? "Claude ahead" : "Claude behind");
+  /* the gap in dollars, Claude's value minus the ETF's: "\u2212$1,900.40" */
+  const gapUsd = (v, b) => (ok(v) && ok(b) ? v - b : null);
+  const signedUsd = (x) => sign(x, usd);
   /* d: the session's date; since: what the returns count from (it starts with a space); r, rb: the two returns; v, b:
-     the two values; usd: the dollar figures large (the chart's $ unit) */
-  function duelSet({ d, since, r, rb, v, b, usd }) {
+     the two values; usd: the dollar figures large, the gap in dollars too (the chart's $ unit), in the same size and the
+     same columns (22 Dec 2026); latest: the last session of the whole record, the one the like-for-like gap belongs to */
+  function duelSet({ d, since, r, rb, v, b, usd, latest }) {
     if (!SB) return;
-    const g = gapPts(r, rb);
+    const g = usd ? gapUsd(v, b) : gapPts(r, rb);
     SB.when.textContent = d ? `${wday(d)},${since}` : since.trim();
     SB.cv.textContent = usd ? m$(v) : sp(r);
     SB.cs.textContent = usd ? sp(r) : m$(v);
     SB.ev.textContent = usd ? m$(b) : sp(rb);
     SB.es.textContent = usd ? sp(rb) : m$(b);
-    const [num, unit] = ptsTxt(g).split(" ");               // "−2.08 pts": the unit a size smaller
+    const [num, unit] = usd ? [signedUsd(g)] : ptsTxt(g).split(" ");     // "−2.08 pts": the unit a size smaller
     SB.gv.replaceChildren(num, unit ? h("small", {}, ` ${unit}`) : "");
     SB.gv.className = toneAt(g, fmt.n2);
     SB.gs.textContent = verdict(g);
-    SB.board.classList.toggle("is-usd", !!usd);
+    SB.gl.textContent = latest ? SB.like : "";               // its line keeps its room, so nothing moves under the pointer
+    SB.gap.title = usd ? "Claude's value minus the S&P 500 ETF's, in dollars" : "Claude's return minus the S&P 500 ETF's, in percentage points";
   }
   /* the question's answer in one sentence, under it (22 Dec 2026): who leads, by how much and after how many sessions, from
      the same figures as the scoreboard; nothing before the first fills */
@@ -326,23 +333,40 @@
     if (!s) return panel("port", { label: "Claude Portfolio · paper", dot: "bad", title }, failed(D.err.s));
     const live = s.state === "live", lim = limitsOf(s);
     if (live) {
+      /* 22 Dec 2026: the ETF's return counts from the first valuation, Claude's from its fills, just before it. The gap from
+         the same start for both stands under the verdict, for the latest session, once the API gives the pair */
+      const st = (D.cv && D.cv.stats) || {};
+      const like = gapPts(st.return_from_first_mark, st.bench_return_from_first_mark);
       SB = { when: h("span", {}), cv: h("span", {}), cs: h("span", {}), ev: h("span", {}), es: h("span", {}), gv: h("span", {}),
-        gs: h("span", {}) };
+        gs: h("span", {}), gl: h("span", {}), like: ok(like) ? `like for like, ${ptsTxt(like)}` : "" };
+      if (ok(like)) {
+        SB.gl.title = `Both returns counted from the first valuation${st.first_mark ? ` (${dayShort(st.first_mark)})` : ""}: Claude ` +
+          `${sp(st.return_from_first_mark)}, the ETF ${sp(st.bench_return_from_first_mark)}; the figures above count Claude's from its ` +
+          "fills, before that valuation.";
+      }
       const side = (cls, sw, name, big, small) => h("div", { class: `cp-duel-c ${cls}` },
         h("p", { class: "cp-duel-k" }, h("i", { class: `cp-sw ${sw}`, "aria-hidden": "true" }), name),
         h("p", { class: "cp-duel-n" }, big), h("p", { class: "cp-duel-s" }, small));
-      const board = SB.board = h("div", { class: "cp-duel" },
+      SB.gap = h("div", { class: "cp-duel-c is-g" },
+        h("p", { class: "cp-duel-k" }, "Gap"), h("p", { class: "cp-duel-n" }, SB.gv), h("p", { class: "cp-duel-s" }, SB.gs),
+        h("p", { class: "cp-duel-l" }, SB.gl));
+      /* the fourth figure (22 Dec 2026), the risk next to the return: Claude's largest fall from a high, the ETF's under it.
+         It belongs to the whole record, so it stands still while the others follow the chart; white: a fall is no gain or
+         loss of its own. Nothing before the sessions the risk table asks for too */
+      const worst = ok(st.max_drawdown) && (st.sessions ?? 0) >= RISK_FROM.stats
+        ? h("div", { class: "cp-duel-c is-w", title: "Claude's largest fall from a previous high, on the daily values (max drawdown)" },
+          h("p", { class: "cp-duel-k" }, "Worst fall"), h("p", { class: "cp-duel-n" }, unsigned(st.max_drawdown, fmt.p2)),
+          h("p", { class: "cp-duel-s" }, ok(st.bench_max_drawdown) ? `S&P 500 ETF ${unsigned(st.bench_max_drawdown, fmt.p2)}` : "")) : null;
+      const board = h("div", { class: "cp-duel" },
         h("p", { class: "cp-duel-when" }, SB.when),
         h("div", { class: "cp-duel-row" },
           side("is-c", "c", "Claude", SB.cv, SB.cs),
-          h("div", { class: "cp-duel-c is-g", title: "Claude minus the S&P 500 ETF, in percentage points" },
-            h("p", { class: "cp-duel-k" }, "Gap"), h("p", { class: "cp-duel-n" }, SB.gv), h("p", { class: "cp-duel-s" }, SB.gs)),
-          side("is-e", "e", "S&P 500 ETF", SB.ev, SB.es)));
+          side("is-e", "e", "S&P 500 ETF", SB.ev, SB.es), SB.gap, worst));
       /* the latest valuation, until the chart's readout takes over. No-break spaces: on a short line the date moves down
          whole, never "since 19 / Oct" */
       const since = ` since\u00a0${dayShort(s.start).replace(/ /g, "\u00a0")}`;
       duelSet({ d: s.as_of, since: `${since}, ${usd0.format(s.capital)} each`, r: s.return, rb: s.bench_return, v: s.value,
-        b: s.bench_value });
+        b: s.bench_value, latest: true });
       return panel("port", { label: "Claude Portfolio · paper money", title }, board);
     }
     const kv = (k, v, sub) => h("div", { class: "cp-kv" }, h("dt", {}, k), h("dd", {}, h("b", {}, v), sub ? h("span", {}, sub) : null));
@@ -389,7 +413,7 @@
     return {
       layout: {
         background: { type: "solid", color: "rgba(0, 0, 0, 0)" }, textColor: css("--cp-text-2"),
-        fontFamily: CHART_FONT, fontSize: 13, attributionLogo: false,
+        fontFamily: CHART_FONT, fontSize: 14, attributionLogo: false,
       },
       grid: { vertLines: { visible: false }, horzLines: { color: css("--cp-grid") } },
       /* the lines fill the pane: a hair of margin here, the markers' room is the series' own (autoscaleInfoProvider in
@@ -453,9 +477,13 @@
     const p = V.pts[i == null ? V.pts.length - 1 : i];
     if (!p) return;
     const [d, v, b] = p;
-    const r = v / V.bv - 1, rb = ok(b) && ok(V.bb) ? b / V.bb - 1 : null;
-    duelSet({ d, since: V.all ? ` since\u00a0${dayShort(C.pts[0][0]).replace(/ /g, "\u00a0")}, ${usd0.format(C.cap)} each`
-      : ` since\u00a0${wday(V.pts[0][0]).replace(/ /g, "\u00a0")}`, r, rb, v, b, usd: C.mode === "usd" });
+    /* in dollars everything counts from the start of the record, whatever the range on the chart: the values, the returns
+       under them and the gap then agree (a month in dollars showed the month's returns beside the gap since October) */
+    const usd = C.mode === "usd", whole = V.all || usd, bv = usd ? C.cap : V.bv, bb = usd ? C.cap : V.bb;
+    const r = v / bv - 1, rb = ok(b) && ok(bb) ? b / bb - 1 : null;
+    duelSet({ d, since: whole ? ` since\u00a0${dayShort(C.pts[0][0]).replace(/ /g, "\u00a0")}, ${usd0.format(C.cap)} each`
+      : ` since\u00a0${wday(V.pts[0][0]).replace(/ /g, "\u00a0")}`, r, rb, v, b, usd,
+      latest: whole && !quiet && (i == null || i === V.pts.length - 1) });
     const ev = i != null && !quiet ? C.events.get(d) : null;
     /* the way to open it: a click under the mouse; on a touch screen a second tap on the session a tap has picked
        (C.armed), and nothing while a finger only presses (lifting it brings the latest figures back) */
@@ -578,7 +606,7 @@
     line.setData(etf.map(([d, , b]) => ({ time: d, value: val(b, V.bb) })));
     /* the gap shaded only where both lines start from the same base (in percent always, in dollars over the whole
        record): over a week in dollars the two lines are the two values, whose gap is not the scoreboard's */
-    const band = pct || V.all;
+    const band = true;                           // in dollars the gap on the scoreboard is the distance between the two lines
     if (typeof claude.attachPrimitive === "function" && band) {
       claude.attachPrimitive(gapBand(etf.map(([d, v, b]) => ({ time: d, a: val(v, V.bv), b: val(b, V.bb) }))));
     }
@@ -683,6 +711,25 @@
     };
     requestAnimationFrame(frame);
   }
+  /* the line under the chart: the switches, what the colors and marks mean, the prices' source. The loading page draws the
+     same line, unseen (22 Dec 2026), so it wraps as this one does at every width and the sections below do not move */
+  function perfFoot(tools, marks, kinds) {
+    /* the public site is a snapshot: its time, with the prices' source */
+    const st = window.BussolaStatic;
+    const built = st && st.index && st.index.built ? berlinStamp(st.index.built) : null;
+    /* the keys of the shaded gap go with it (drawChart: none over a week or a month in dollars) */
+    return h("div", { class: "cp-pf" }, tools,
+      h("p", { class: "cp-keys" },
+        h("span", { class: "kb" }, h("i", { class: "k-band up", "aria-hidden": "true" }), " ahead"),
+        h("span", { class: "kb" }, h("i", { class: "k-band down", "aria-hidden": "true" }), " behind"),
+        marks.dec ? h("span", {}, h("span", { class: "k-dec", "aria-hidden": "true" }, "●"), " decision") : null,
+        ["buy", "sell", "both"].filter((k) => kinds.has(k)).map((k) =>
+          h("span", {}, h("span", { class: "k-fill", "aria-hidden": "true" }, FILL_MARK[k][2]), ` ${FILL_MARK[k][3]}`)),
+        marks.dec || marks.fill ? h("span", { class: "k-hint" }, matchMedia("(pointer: coarse)").matches
+          ? "Tap a mark twice to open its decision" : "Click a mark to open its decision") : null),
+      h("p", { class: "cp-src" }, `Lang & Schwarz indicative prices${built ? `, snapshot ${built}` : ""}. Chart: `,
+        extLink("https://www.tradingview.com/", "TradingView")));
+  }
   function perfPanel(D) {
     const s = D.s, cv = D.cv;
     const pts = (cv && cv.points) || [];
@@ -745,41 +792,25 @@
     const table = h("div", { class: "sr-only" }, h("table", {}, h("caption", {}, "Value after each session"),
       h("thead", {}, h("tr", {}, ["Date", "Claude Portfolio", "S&P 500 ETF"].map((x) => h("th", { scope: "col" }, x)))),
       h("tbody", {}, [...pts].reverse().map(([d, v, b]) => h("tr", {}, h("td", {}, day(d)), h("td", {}, m$(v)), h("td", {}, m$(b)))))));
-    /* the public site is a snapshot: its time, with the prices' source */
-    const st = window.BussolaStatic;
-    const built = st && st.index && st.index.built ? berlinStamp(st.index.built) : null;
-    /* the keys of the shaded gap go with it (drawChart: none over a week or a month in dollars) */
-    const foot = h("div", { class: "cp-pf" }, tools,
-      h("p", { class: "cp-keys" },
-        h("span", { class: "kb" }, h("i", { class: "k-band up", "aria-hidden": "true" }), " ahead"),
-        h("span", { class: "kb" }, h("i", { class: "k-band down", "aria-hidden": "true" }), " behind"),
-        marks.dec ? h("span", {}, h("span", { class: "k-dec", "aria-hidden": "true" }, "●"), " decision") : null,
-        ["buy", "sell", "both"].filter((k) => kinds.has(k)).map((k) =>
-          h("span", {}, h("span", { class: "k-fill", "aria-hidden": "true" }, FILL_MARK[k][2]), ` ${FILL_MARK[k][3]}`)),
-        marks.dec || marks.fill ? h("span", { class: "k-hint" }, matchMedia("(pointer: coarse)").matches ? "tap one twice to open it"
-          : "click one to open it") : null),
-      h("p", { class: "cp-src" }, `Lang & Schwarz indicative prices${built ? `, snapshot ${built}` : ""}. Chart: `,
-        extLink("https://www.tradingview.com/", "TradingView")));
+    const foot = perfFoot(tools, marks, kinds);
     CH.foot = foot;
     return panel("perf", { label, title }, h("div", { class: "cp-plot-w" }, plot, evNote), table, foot);
   }
 
   /* ---------------------------------------------------------------- Holdings */
-  /* Claude's conviction in a name (from the decision of 18 Nov 2026): a small label with a three-step meter */
+  /* Claude's conviction in a name (from the decision of 18 Nov 2026), in words (22 Dec 2026: no box, no meter) */
   const CONV = { high: 3, medium: 2, low: 1 };
   function convLabel(c) {
     if (!CONV[c]) return null;
     return h("span", { class: "cp-conv", title: "How sure Claude is of this holding, in its own words: high, medium or low" },
-      h("span", { class: "bars", "aria-hidden": "true" }, [1, 2, 3].map((i) => h("i", { class: i <= CONV[c] ? "on" : null }))),
       `${c[0].toUpperCase()}${c.slice(1)} conviction`);
   }
-  /* "Since bought 19 Oct: +4.2% · ETF +1.1%": the holding's gain (the Gain column) and the S&P 500 ETF over the same days,
+  /* "Since bought 19 Oct: +4.2%, ETF +1.1%": the holding's gain (the Gain column) and the S&P 500 ETF over the same days,
      the same dollars on the days of its buys (cp_api since_bought) */
   function sinceLine(sb) {
     if (!sb || !ok(sb.return) || !sb.from) return null;
     return h("p", { class: "cp-vsetf" }, `Since bought ${dayShort(sb.from)}${sb.buys > 1 ? ` (${sb.buys} buys)` : ""}: `,
-      h("b", { class: toneAt(sb.return, fmt.p1) || null }, sp1(sb.return)), h("span", { class: "cp-sep", "aria-hidden": "true" }, " · "),
-      "ETF ", h("b", { class: toneAt(sb.etf, fmt.p1) || null }, sp1(sb.etf)));
+      h("b", { class: toneAt(sb.return, fmt.p1) || null }, sp1(sb.return)), ", ETF ", h("b", { class: toneAt(sb.etf, fmt.p1) || null }, sp1(sb.etf)));
   }
   /* the company's logo (logos.py, logos/index.json, 21 Nov 2026) in the logo tile Markets Briefing uses too: the PNG on a
      light plate, on a dark ground until it has loaded (is-in); where there is no PNG, or it fails to load, the monogram:
@@ -896,31 +927,29 @@
      formulas and the risk-free rate used are behind "How computed". Correlation and Sortino stay off the page. */
   const RISK_FROM = { rel: 5, annual: 20, stats: 5 };
   const sg = (x) => (ok(x) ? tn(x, sp(x)) : "—");
-  /* [key, name, gate, format, own: a figure for each side (else Claude measured against the ETF), definition] */
+  /* [key, name, gate, format, own: a figure for each side (else Claude measured against the ETF), meaning, the formula
+     cp_api._risk_math and _stats compute]. The annual ones last, under a head of their own in the table */
   const RISK = [
-    ["beta", "Beta", "rel", (x) => unsigned(x, fmt.n2), false, "How much Claude's value tends to move when the ETF moves 1%."],
+    ["beta", "Beta", "rel", (x) => unsigned(x, fmt.n2), false, "How much Claude's value tends to move when the ETF moves 1%.",
+      "cov(rp, rb) / var(rb)"],
     /* a drawdown is always a fall: in white like the other measures (its minus kept); green and red only on alpha, a return */
-    ["max_drawdown", "Max drawdown", "stats", (x) => unsigned(x, fmt.p2), true, "The largest fall from a previous high, on the daily values."],
-
-    ["volatility", "Volatility", "annual", (x) => unsigned(x, fmt.p2), true, "How widely the value swings from day to day, scaled to a year."],
-    ["sharpe", "Sharpe ratio", "annual", (x) => unsigned(x, fmt.n2), true, "Return above the risk-free rate for each unit of volatility, per year."],
-    ["alpha", "Jensen's alpha", "annual", sg, false, "Return per year beyond what the ETF's moves and Claude's beta explain."],
-    ["tracking_error", "Tracking error", "annual", (x) => unsigned(x, fmt.p2), false, "How far the daily returns stray from the ETF's, scaled to a year."],
-    ["information_ratio", "Information ratio", "annual", (x) => unsigned(x, fmt.n2), false, "Return ahead of the ETF for each unit of tracking error, per year."],
+    ["max_drawdown", "Max drawdown", "stats", (x) => unsigned(x, fmt.p2), true, "The largest fall from a previous high, on the daily values.",
+      "min over t of [ value(t) / peak(t) − 1 ], peak(t) = the highest value up to and including t"],
+    ["volatility", "Volatility", "annual", (x) => unsigned(x, fmt.p2), true, "How widely the value swings from day to day, scaled to a year.",
+      "sd(r) × √252"],
+    ["sharpe", "Sharpe ratio", "annual", (x) => unsigned(x, fmt.n2), true, "Return above the risk-free rate for each unit of volatility, per year.",
+      "mean(r − rf) / sd(r − rf) × √252"],
+    ["alpha", "Jensen's alpha", "annual", sg, false, "Return per year beyond what the ETF's moves and Claude's beta explain.",
+      "252 × [ mean(rp − rf) − beta × mean(rb − rf) ]"],
+    ["tracking_error", "Tracking error", "annual", (x) => unsigned(x, fmt.p2), false, "How far the daily returns stray from the ETF's, scaled to a year.",
+      "sd(rp − rb) × √252"],
+    ["information_ratio", "Information ratio", "annual", (x) => unsigned(x, fmt.n2), false, "Return ahead of the ETF for each unit of tracking error, per year.",
+      "252 × mean(rp − rb) / tracking error"],
   ];
-  /* the formulas cp_api._risk_math and _stats compute, in the same notation */
-  const RISK_FORMULAS = [
+  /* what the formulas are written in (the risk-free rate, the third, comes with today's figure: riskPanel) */
+  const RISK_TERMS = [
     ["Daily returns", "r = value(t) / value(t − 1) − 1, for Claude (rp) and the ETF (rb), on the sessions both have"],
-    ["Risk-free rate", "rf = (1 + y)^(1/252) − 1 a day, y = the latest US 3-month Treasury bill rate (discount basis, FRED DTB3)"],
     ["sd, var, cov", "sample statistics of the daily returns (divided by n − 1)"],
-    ["Volatility", "sd(r) × √252"],
-    /* no-break spaces keep the bracket in one piece where the line wraps (phones) */
-    ["Max drawdown", "min over t of [ value(t) / peak(t) − 1 ], peak(t) = the highest value up to and including t"],
-    ["Sharpe ratio", "mean(r − rf) / sd(r − rf) × √252"],
-    ["Beta", "cov(rp, rb) / var(rb)"],
-    ["Jensen's alpha", "252 × [ mean(rp − rf) − beta × mean(rb − rf) ]"],
-    ["Tracking error", "sd(rp − rb) × √252"],
-    ["Information ratio", "252 × mean(rp − rb) / tracking error"],
   ];
   function riskPanel(D) {
     const st = (D.cv && D.cv.stats) || {}, rk = st.risk || {}, s = D.s || {};
@@ -936,20 +965,21 @@
     const na = () => h("td", { class: "na" }, h("span", { "aria-hidden": "true" }, "—"),
       h("span", { class: "sr-only" }, "not applicable: measured against the ETF"));
     const src = (key) => (key === "volatility" || key === "max_drawdown" ? [st[key], st[`bench_${key}`]] : [rk[key], rk[`bench_${key}`]]);
-    const rows = RISK.map(([key, label, gate, f, own, def]) => {
+    const line = ([key, label, gate, f, own, def]) => {
       const name = h("th", { scope: "row", title: def }, label);
       if (!shown(gate)) return h("tr", {}, name, gated(gate));
       const [a, b] = src(key);
       if (own) return h("tr", {}, name, h("td", {}, f(a)), h("td", {}, f(b)));
-      /* beta's n goes before its figure on screen (cp.css .cp-fig), so the figure lines up with the others */
-      return h("tr", {}, name, h("td", {}, gate === "rel" ? h("span", { class: "cp-fig" }, f(a), h("small", { class: "cp-n" }, ` n = ${n}`))
-        : f(a)), na());
-    });
+      return h("tr", {}, name, h("td", {}, f(a)), na());
+    };
+    /* the measures scaled to a year, said once in their head (22 Dec 2026) */
+    const yearly = (r) => r[2] === "annual";
     const tbl = h("table", { class: "cp-rk" }, h("caption", { class: "sr-only" }, "Risk and return: Claude Portfolio and the S&P 500 ETF"),
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, h("span", { class: "sr-only" }, "Measure")),
         h("th", { scope: "col" }, h("i", { class: "cp-sw c", "aria-hidden": "true" }), "Claude"),
         h("th", { scope: "col" }, h("i", { class: "cp-sw e", "aria-hidden": "true" }), "ETF"))),
-      h("tbody", {}, rows));
+      h("tbody", {}, RISK.filter((r) => !yearly(r)).map(line)),
+      h("tbody", {}, h("tr", { class: "g" }, h("th", { colspan: 3, scope: "rowgroup" }, "Annualized")), RISK.filter(yearly).map(line)));
     const caveat = sessions >= RISK_FROM.annual ? `On n = ${n} daily returns. Past results do not predict future results.`
       : n >= RISK_FROM.rel ? `Beta on n = ${n} daily returns; the annualized measures need ${RISK_FROM.annual} sessions` +
         `${toGo ? ` (${toGo} to go)` : ""}. ${plural(sessions, "session")} say${sessions === 1 ? "s" : ""} little about skill.`
@@ -962,21 +992,23 @@
         sg(st.bench_return_from_first_mark), "."] : [];
     const rf = rk.rf;
     const fred = extLink("https://fred.stlouisfed.org/series/DTB3", "FRED series DTB3");
-    const rfLine = !rf ? [] : rf.status === "unavailable" ? ["Risk-free rate unavailable, 0% used."]
-      : [`Risk-free rate for the Sharpe ratio and alpha: ${fmt.n2.format(rf.pct)}% a year (discount basis), the US ` +
-        `3‑month Treasury bill on ${rf.date ? day(rf.date) : "the latest date"} (`, fred,
-      rf.status === "cached" ? `; the copy fetched ${rf.fetched_on ? day(rf.fetched_on) : "earlier"}, as ` +
-          `${rf.refreshing ? "today's update from FRED had not arrived yet" : "FRED could not be reached"}).` : ")."];
+    const rfLine = ["rf = (1 + y)^(1/252) − 1 a day, for the Sharpe ratio and alpha; y = ",
+      ...(!rf ? ["the latest US 3‑month Treasury bill rate (discount basis, ", fred, ")"]
+        : rf.status === "unavailable" ? ["the US 3‑month Treasury bill rate (", fred, "). Risk-free rate unavailable, 0% used."]
+          : [`${fmt.n2.format(rf.pct)}% a year (discount basis), the US 3‑month Treasury bill on ` +
+            `${rf.date ? day(rf.date) : "the latest date"} (`, fred,
+          rf.status === "cached" ? `; the copy fetched ${rf.fetched_on ? day(rf.fetched_on) : "earlier"}, as ` +
+            `${rf.refreshing ? "today's update from FRED had not arrived yet" : "FRED could not be reached"}).` : ")."])];
     const how = h("details", { class: "cp-how" }, h("summary", {}, "How computed"),
       h("div", { class: "cp-how-b" },
-        h("dl", {}, RISK.map(([, label, , , , def]) => h("div", {}, h("dt", {}, label), h("dd", {}, def)))),
-        h("dl", { class: "f" }, RISK_FORMULAS.map(([t, f]) => h("div", {}, h("dt", {}, t), h("dd", {}, f)))),
+        /* one entry a measure: its name, what it says, how it is computed (22 Dec 2026: two lists named each twice) */
+        h("dl", {}, RISK.map(([, label, , , , def, fx]) => h("div", {}, h("dt", {}, label), h("dd", {}, def), h("dd", { class: "fx" }, fx)))),
+        h("dl", { class: "f" }, [...RISK_TERMS, ["Risk-free rate", rfLine]].map(([t, f]) => h("div", {}, h("dt", {}, t), h("dd", {}, f)))),
         h("p", {}, "Returns: Claude's counts from its fills at the broker's prices, after commissions; the ETF's from the first " +
           "valuation, after that session.", ...ff),
         h("p", {}, `n = ${plural(n, "daily simple return")}, each from two consecutive sessions with both values. Shown only ` +
           `when they can mean something: beta from ${RISK_FROM.rel} daily returns, the annualized measures from ` +
-          `${RISK_FROM.annual} sessions; 252 sessions make a year. Claude's values are after commissions.`),
-        rfLine.length ? h("p", {}, ...rfLine) : null));
+          `${RISK_FROM.annual} sessions; 252 sessions make a year. Claude's values are after commissions.`)));
     const start = s.start || (D.cv && D.cv.start);
     const label = sessions ? `${plural(sessions, "session")}${start ? ` since ${dayShort(start)}` : ""}` : "No sessions yet";
     /* under the measured figures (17 Nov 2026): Claude's own reading of the portfolio's risk (its latest decision that
@@ -1121,13 +1153,13 @@
     const when = wday((u.decided_at && berlinDate(u.decided_at)) || u.date);
     const box = h("div", { class: "cp-dd" });
     /* a decision made with the richer brief and answer of 17 Nov 2026 carries "method 2", one made with the brief of
-       24 Nov 2026 (the largest companies, the biggest moves, Claude's lessons) "method 3": a small mark that opens How it
-       works, whose Method changes list says what changed */
+       24 Nov 2026 (the largest companies, the biggest moves, Claude's lessons) "method 3": a link to How it works,
+       whose Method changes list says what changed */
     const method = ok(u.method) && u.method >= 2 ? h("a", { class: "cp-tag", href: HOW_HREF, "aria-haspopup": "dialog",
       title: "What changed with this method: How it works, Method changes" }, `method ${u.method}`) : null;
     box.append(h("p", { class: "cp-dd-h" }, `Decision ${k}, on the ${dayShort(u.date)} closes`,
       u.decided_at && berlinStamp(u.decided_at) ? `, decided ${berlinStamp(u.decided_at)}` : "", ok(u.searches) ? `, web searches: ${u.searches}` : "",
-      method ? [" ", method] : null));
+      method ? [", ", method] : null));
     if (u.rules_hash && s && s.rules_hash && u.rules_hash !== s.rules_hash) box.append(h("p", { class: "cp-callout" }, earlierRules(u, s)));
     box.append(u.alert ? h("blockquote", { class: "cp-note" }, `“${prose(u.alert)}”`)
       : h("p", { class: "cp-dd-x" }, u.status === "ok" ? "No note this time."
@@ -1163,7 +1195,7 @@
       : scheduled(u) ? `Orders scheduled ${wday(tradeDay(u.date))}, 20:15 Berlin` : "No orders";
     box.append(h("p", { class: "cp-dd-proof" }, h("span", {}, fill),
       u.sha256 ? h("span", {}, "SHA-256 ", fingerprint(u.sha256, `the decision of ${when}`, { long: true })) : null,
-      h("span", {}, extLink(HISTORY_URL, "version history ↗"))));
+      h("span", {}, extLink(HISTORY_URL, "version history"))));
     return box;
   }
   let DEC = null;                                // the decision rows by date, the "Show all" button, the quote's target
@@ -1250,7 +1282,7 @@
         chev(), h("span", {}, when), h("span", { class: "sr-only" }, `: decision ${k}, Claude's note`));
       const [res, rc] = resultOf(u, s);
       /* the venue in a word (the full name in its tooltip and in the panel's caption): fixed columns, rows of one height */
-      const where = u.venue ? "Interactive Brokers demo" : "Simulated";
+      const where = u.venue ? "Interactive Brokers demo" : "simulated";
       /* phones show the orders and their venue together (the venue column is hidden there): the "sm" part; a scheduled
          decision's trading day goes there too on phones (on wider screens it stands under "Scheduled"). A decision
          without orders leaves Orders and Venue empty (21 Nov 2026: a column of dashes said nothing the Result does not) */
@@ -1298,10 +1330,12 @@
     const quote = top ? h("figure", { class: "cp-quote" }, bq,
       h("figcaption", {}, `Claude, ${wday((top.decided_at && berlinDate(top.decided_at)) || top.date)}. `,
         h("button", { class: "cp-link", type: "button", onclick: () => openDecision(top.date) }, "Read the full note"))) : null;
-    /* the venue's full name once, here ("Broker" in the table) */
-    const atBroker = ups.some((u) => u.filled_on && u.venue);
-    const label = `${plural(ups.length, "decision")}, ${trades} with trades, ${plural(orders, "order")} filled` +
-      `${atBroker ? "; broker: Interactive Brokers demo" : ""}`;
+    /* where the orders were filled, counted (22 Dec 2026): the broker's name once, here ("Broker" in the table), and how many
+       fills are simulated */
+    const atBroker = ups.reduce((a, u) => a + (u.filled_on && u.venue ? u.orders || 0 : 0), 0), sim = orders - atBroker;
+    const filled = [atBroker ? `${plural(atBroker, "order")} at Interactive Brokers demo` : null,
+      sim ? (atBroker ? `${sim} simulated` : plural(sim, "simulated order")) : null].filter(Boolean).join(", ");
+    const label = `${plural(ups.length, "decision")}, ${trades} with trades${filled ? `: ${filled}` : ""}`;
     return panel("dec", { label, title }, quote, h("div", { class: "cp-dt-wrap" }, tbl), DEC.all);
   }
 
@@ -1393,10 +1427,12 @@
     /* 21 Nov 2026: the latest days of fills in the page's flow, then "Show all 18 fills" (as Decisions): no list that
        scrolls inside the page and holds the mouse wheel, no fade. A "Show all" for one or two more rows would only cost
        a click */
-    const later = days.slice(FILL_DAYS).reduce((a, d) => a + byDay.get(d).length, 0);
+    /* beside Risk on a tablet: two days more, so the two columns end together */
+    const shown = matchMedia("(min-width: 768px) and (max-width: 1199px)").matches ? FILL_DAYS + 3 : FILL_DAYS;
+    const later = days.slice(shown).reduce((a, d) => a + byDay.get(d).length, 0);
     const fold = later > 2;
     const where = (list) => (list.every((f) => f.venue) ? "Interactive Brokers demo" : list.some((f) => f.venue) ? "partly simulated" : "simulated");
-    const groups = days.map((d, i) => h("tbody", { hidden: fold && i >= FILL_DAYS },
+    const groups = days.map((d, i) => h("tbody", { hidden: fold && i >= shown },
       h("tr", { class: "g" }, h("th", { colspan: 4, scope: "rowgroup" }, wday(d),
         h("span", { title: byDay.get(d).every((f) => f.venue) ? null : "Priced at the Lang & Schwarz session end: the broker could not be reached" },
           `, ${where(byDay.get(d))}`))),
@@ -1522,11 +1558,11 @@
         row(`Rules v${v}`, s.rules_fixed_on ? h("span", { class: "cp-muted2" }, `fixed ${day(s.rules_fixed_on)} `) : null,
           fingerprint(s.rules_hash, "the rules", { long: true })),
         row("Fingerprints", btn, status),
-        row("History", extLink(HISTORY_URL, "Every version on GitHub ↗")),
+        row("History", extLink(HISTORY_URL, "Every version on GitHub")),
         /* the four files on one line, as words (21 Nov 2026: no row of gray pills) */
-        row("Data", h("span", { class: "cp-dl" }, files.map(([name, d], i) => [i ? h("span", { class: "cp-sep", "aria-hidden": "true" }, " · ") : null,
+        row("Data", h("span", { class: "cp-dl" }, files.map(([name, d]) =>
           h("button", { class: "cp-btn sm", type: "button", disabled: d ? null : true, onclick: () => download(name, d, s.as_of) },
-            `${name}.json`)])))),
+            `${name}.json`))))),
       how,
     ];
   }
@@ -1593,7 +1629,8 @@
     const row = (x) => {
       const g = effectOf(x);
       return h("tr", {}, h("td", { class: "d" }, x.date ? dayShort(x.date) : "—"),
-        h("th", { scope: "row", title: names[x.ticker] || null }, h("span", { class: "cp-fl-tk" }, logoTile(x.ticker, 18), x.ticker)),
+        h("th", { scope: "row", title: names[x.ticker] || null, "data-side": x.side === "sell" ? "Sold" : "Bought" },   // phones (fix-cp.css)
+          h("span", { class: "cp-fl-tk" }, logoTile(x.ticker, 18), x.ticker)),
         h("td", { class: "sd" }, x.side === "sell" ? "Sold" : "Bought"),
         h("td", { class: "num px" }, m$(x.price)),
         ok(x.change) ? num(x.change, sp1) : na("No valuation after this fill yet"),
@@ -1658,16 +1695,12 @@
     head.addEventListener("pointerup", end);
     head.addEventListener("pointercancel", end);
   }
-  /* each dialog's eyebrow over its title, as on Markets Briefing's sheets (21 Nov 2026): the site's part, then the key
-     word in the accent */
-  const KICK = { how: "Method", verify: "Proof", track: "Every trade", rules: "Limits", legal: "Disclaimer" };
   function makeDialog(id, title, body) {
     const d = h("dialog", { class: "cp-dialog", id: `cp-dlg-${id}`, "aria-labelledby": `cp-dlg-${id}-t` });
     const close = h("button", { class: "cp-x", type: "button", "aria-label": "Close" }, xIc());
     close.addEventListener("click", () => d.close());
     const head = h("header", { class: "cp-dlg-h" },
-      h("div", { class: "cp-dlg-t" }, KICK[id] ? h("p", { class: "cp-dlg-k", "aria-hidden": "true" }, "Claude Portfolio") : null,
-        h("h2", { id: `cp-dlg-${id}-t` }, title)), close);
+      h("div", { class: "cp-dlg-t" }, h("h2", { id: `cp-dlg-${id}-t` }, title)), close);
     /* the body takes the focus when the dialog opens (openDialog), so arrows, Page Down and Space scroll it, Tab reaches
        its links and Shift+Tab the ✕ */
     d.append(h("div", { class: "cp-dlg-in" }, head, h("div", { class: "cp-dlg-b", tabindex: "-1" }, body)),
@@ -1723,7 +1756,7 @@
       h("p", {}, h("strong", {}, "Paper money. Educational, not investment advice.")),
       h("p", {}, LEGAL),
       h("p", {}, `Benchmark: ${ss.bench_name || "S&P 500 ETF"}. Charts: TradingView Lightweight Charts. Version history: `,
-        extLink(HISTORY_URL, "GitHub ↗")),
+        extLink(HISTORY_URL, "GitHub")),
       h("p", {}, "Rules fingerprint: ", fingerprint(ss.rules_hash, "the rules", { long: true })),
     ]);
   }
@@ -1751,12 +1784,18 @@
     const bar = (w) => h("i", { class: "cp-shim", style: `width:${w}` });
     const side = (cls, sw, name, w) => h("div", { class: `cp-duel-c ${cls}` },
       h("p", { class: "cp-duel-k" }, sw ? h("i", { class: `cp-sw ${sw}` }) : null, name),
-      h("p", { class: "cp-duel-n" }, bar(w)), h("p", { class: "cp-duel-s" }, bar("6em")));
+      h("p", { class: "cp-duel-n" }, bar(w)), h("p", { class: "cp-duel-s" }, bar("6em")),
+      cls === "is-g" ? h("p", { class: "cp-duel-l" }) : null);
     const board = h("div", { class: "cp-duel", "aria-hidden": "true" }, h("p", { class: "cp-duel-when" }, bar("19em")),
-      h("div", { class: "cp-duel-row" }, side("is-c", "c", "Claude", "3.4em"), side("is-g", null, "Gap", "3.3em"),
-        side("is-e", "e", "S&P 500 ETF", "3.4em")));
+      h("div", { class: "cp-duel-row" }, side("is-c", "c", "Claude", "2.6em"), side("is-e", "e", "S&P 500 ETF", "2.6em"),
+        side("is-g", null, "Gap", "2.6em"), side("is-w", null, "Worst fall", "2.9em")));
+    const none = () => { /* not on screen yet */ };
+    const foot = perfFoot(h("div", { class: "cp-tools" }, seg("Range", [["w", "1W"], ["m", "1M"], ["all", "All"]], "all", none),
+      seg("Units", [["pct", "%"], ["usd", "$"]], "pct", none)), { dec: true, fill: true }, new Set(["buy", "sell", "both"]));
+    foot.classList.add("is-skel");
+    foot.setAttribute("aria-hidden", "true");
     return h("div", { class: "cp", "aria-busy": "true" }, h("p", { class: "sr-only", role: "status" }, "Loading the portfolio…"),
-      h("div", { class: "cp-dash" }, sk("port", board), sk("perf", h("div", { class: "cp-plot-w" }, h("div", { class: "cp-plot is-skel" }))),
+      h("div", { class: "cp-dash" }, sk("port", board), sk("perf", h("div", { class: "cp-plot-w" }, h("div", { class: "cp-plot is-skel" })), foot),
         sk("hold"), sk("dec"), h("div", { class: "cp-side" }, sk("risk"), sk("alloc"), sk("fills"))));
   }
 

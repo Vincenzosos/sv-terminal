@@ -8,7 +8,7 @@
             in one label at the bottom left, with a quiet guide on the right (desktops) or a Contents sheet (tablets,
             phones), and one legal line. The page never scrolls: one controller owns the position for the wheel, the
             trackpad, touch, a mouse drag and the keys, and an exact critically damped spring draws it.
-     Page   the same edition as a front page (24 Nov 2026): the lede and the sections with their counts, a sticky row of
+     Page   the same edition as a front page (24 Nov 2026; 22 Dec: the top story, told once, with the lede), a sticky row of
             the sections, each section with its stories, the concept, the week ahead and the wire. Reduced motion, no
             WebGL, or the reader's choice (this browser only; stored as "list", the view's first name).
    29 Nov 2026, the owner: the daily news "deve essere clean, deve essere fatta per settori tipo economia, politica, tech
@@ -129,6 +129,8 @@
   const SEC_SHORT = { policy: "Politics", energy: "Energy" };               // on a small plate
   const tint = (c, k = 0.3) => c.map((x) => Math.round(x + (255 - x) * k));
   const ecStyle = (c) => `--ec:${c.join(", ")};--ec-t:rgb(${tint(c).join(", ")})`;
+  /* the concept of the day has a look of its own everywhere: paper white, never a section's color */
+  const PAPER = [238, 237, 233];
   /* an older edition's sections were the desks' beats (Markets, What moved, Companies, Central banks, Economy, Policy and
      regulation): the server files them already (newsroom.normalize); the page's own fallback puts a company story in its
      company's section by the map's sector (technology and communication: Tech; energy, metals and mining: Energy and
@@ -192,6 +194,7 @@
     return SEC_ORDER.map((id) => Object.assign(secOf(id), { list: S.stories.filter((it) => it.secId === id), L: S.lessons.find((L) => lessonSec(L) === id) || null }))
       .filter((x) => x.list.length);
   }
+  const several = (x) => (x.list.length > 1 ? plural(x.list.length, "story", "stories") : "");   // a count only where there is more than one
   /* a section's name in its color, with its dot (eyebrows, sheets) */
   const secTag = (x, cls) => h("span", { class: `nw-stag${cls ? ` ${cls}` : ""}`, style: ecStyle(x.rgb) }, h("i", { "aria-hidden": "true" }), x.name);
   const meta = (it) => `${it.source}, ${when(it.published, it.date_only)}`;
@@ -235,14 +238,12 @@
   const stop1 = (x) => (/[.!?]["”’)]?$/.test(String(x).trim()) ? String(x).trim() : `${String(x).trim()}.`);
   /* a guide row's words (desktops): the stop's label; a concept whose name is too long for the row, "Concept of the day" */
   const GUIDE_MAX = 40, GUIDE_PX = 270;
+  const inkOf = (s) => (s.sec ? s.sec.rgb : s.kind === "concept" ? PAPER : null);       // a stop's color in the guide and the contents
   const guideLabel = (s) => (s.kind !== "concept" || s.label.length <= GUIDE_MAX || textW(s.label, 13, 500) <= GUIDE_PX ? s.label : "Concept of the day");
 
   /* ---------------------------------------------------------------- logo tiles: one component everywhere */
   let LOGOS = new Set();
-  const INST = [[/European Central Bank|\bECB\b/, "ECB"], [/Federal Reserve/, "Fed"], [/Bank of England/, "BoE"], [/Bank of Japan/, "BoJ"],
-    [/Office for National Statistics/, "ONS"]];
   const initials = (s) => String(s || "").split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w) && !/^(Of|The|For|And|In)$/.test(w)).map((w) => w[0]).join("").slice(0, 4);
-  const shortName = (src) => { for (const [re, k] of INST) if (re.test(src || "")) return k; return initials(src); };
   /* Some PNGs are upscaled favicons or wordmarks (21 Nov 2026): above 28px they blur (NVDA dithers) or cannot be read.
      Until the owner approves sharper files of 128px or more: a logo on a light ground is drawn at 28px, centered on its
      tile (still a logo, and crisp); a logo that fills its square or is a wordmark gives way to its monogram. */
@@ -253,12 +254,11 @@
   function tile(t, px, o = {}) {
     const fs = Math.max(o.floor || 11, 0.3 * px);
     const most = clamp(Math.floor((0.92 * px) / (0.7 * fs)), 1, 4);
-    const inset = !!t && SOFT_INSET.has(t) && px > 28;
+    const inset = (SOFT_INSET.has(t) || SOFT_MONO.has(t)) && px > 28;   // 22 Dec 2026: on a tile every company with a file shows its logo
     const el = h("span", { class: `nw-lt${o.cls ? ` ${o.cls}` : ""}${inset ? " is-inset" : ""}`, style: `--lt:${px.toFixed(1)}px;--lf:${fs.toFixed(1)}px`, "aria-hidden": "true" });
     const mono = (text) => { el.classList.remove("is-inset"); el.classList.add("is-mono"); el.replaceChildren(text); };
-    if (o.inst) { el.classList.add("is-inst"); el.append(o.inst); return el; }
     if (o.more) { mono(o.more); return el; }
-    if (hasLogo(t, px)) {
+    if (hasLogo(t)) {
       const img = h("img", { src: `logos/${t.replace(".", "_")}.png`, alt: "", width: 64, height: 64, decoding: "async", draggable: "false" });
       img.addEventListener("load", () => el.classList.add("is-in"), { once: true });
       img.addEventListener("error", () => mono(String(t).replace(/\..*$/, "").slice(0, most)), { once: true });
@@ -267,7 +267,8 @@
     } else mono(String(t || "").replace(/\..*$/, "").slice(0, most));
     return el;
   }
-  const instTile = (src, px, o = {}) => tile(null, px, Object.assign({}, o, { inst: shortName(src) }));
+  /* a share class without a file of its own (NWSA): the other class's logo */
+  const logoOf = (t) => (LOGOS.has(t) || !LOGOS.has(CLASS_ALIAS[t]) ? t : CLASS_ALIAS[t]);
 
   let CTX = null;
   function textW(s, px, weight = 700, track = 0) {
@@ -304,7 +305,7 @@
   const srcName = (src) => String(src || "").replace(/\s*\((?:SEC filing|press release[^)]*)\)$/i, "").trim();
   /* a source's mark: its site icon on a light tile, else its short name as a monogram */
   function markTile(m, src, px) {
-    const short = m ? m.short : initials(srcName(src)) || "·", text = short.length <= 6 ? short : short.slice(0, 1);
+    const short = m ? m.short : initials(srcName(src)) || "·", text = short.length <= (px < 26 ? 3 : 6) ? short : short.slice(0, 1);
     const fs = Math.max(9, Math.min(0.36 * px, (1.55 * px) / Math.max(2.4, text.length)));
     const mono = h("span", { class: "nw-lt is-mono is-mark", style: `--lt:${px.toFixed(1)}px;--lf:${fs.toFixed(1)}px`, "aria-hidden": "true" }, text);
     if (!m || !m.key) return mono;
@@ -339,46 +340,113 @@
   const whenSrc = (iso) => when(iso, /T00:00:00(?:\.0+)?(?:Z|\+00:00)$/.test(String(iso || "")) || /^\d{4}-\d\d-\d\d$/.test(String(iso || "")));
 
   /* ================================================================ the plates: posters (22 Dec 2026)
-     The owner: "ogni sezione deve avere un colore". A section's plate is a poster printed on its color: its name, the key
-     figure of its lesson as large as the paper takes it, what it measures, its first headline; without a figure, the name
-     itself is the picture, over its first headlines. "Today" is printed on paper: the day, then a row a section (its color,
-     its name, its first headline, its count). The concept is on paper too, with its lesson's color; all of today's news on
-     gray. Black ink on every color (7:1 or more). */
-  /* a size that fills the paper's width: condensed bold digits and letters are about 0.45em wide */
-  const fill = (t, most, room = 87) => Math.min(most, room / (0.47 * Math.max(3, String(t).length)));
+     The owner: "ogni sezione deve avere un colore". A section's plate is a poster printed on its color, and it carries the
+     picture only: the section, its figure as large as the paper takes it and what it measures, then the other stories'
+     headlines; the first story's own headline is the label's, once. The figure is the lesson's, else the one the first
+     story's title states; without any, the section's name fills the paper. "Today" is printed on paper: the day, then a row
+     a section (its color, its name, its first headline). The concept is all paper; all of today's news on gray. Black ink on
+     every color (7:1 or more). Sizes are in cqw, a hundredth of the plate's width; the paper is 90 by 57.3 inside its
+     margins. */
   const shortSec = (x) => SEC_SHORT[x.id] || x.name;
-  function coverPoster() {
-    const D = S.D, d = new Date(D.generated_at), p = isNaN(d) ? null : parts(F_LONG, d);
-    return h("span", { class: `po po-cover${S.secs.length > 4 ? " is-many" : ""}` },
-      h("span", { class: "po-day" }, p ? `${p.weekday} ${p.day} ${p.month}` : "Today"),
-      h("span", { class: "po-idx" }, S.secs.map((x) => h("span", { class: "po-row", style: ecStyle(x.rgb) }, h("i", {}), h("b", {}, shortSec(x)),
-        h("span", { class: "t" }, bare(x.list[0].title)), h("span", { class: "n" }, String(x.list.length))))));
+  /* a text's width in em, measured in its own face (about 0.47em a letter when it cannot be) */
+  function emW(s, head) {
+    try {
+      textW("", 10);                                         // the shared canvas
+      CTX.font = `${head ? "700 condensed" : "500"} 100px "Instrument Sans", system-ui, sans-serif`;
+      return 1.02 * (CTX.measureText(s).width / 100 - (head ? 0.026 * s.length : 0));
+    } catch (_) { return (head ? 0.47 : 0.52) * String(s).length; }
   }
-  /* a section: the stories a lesson stands on first */
-  function sectionPoster(x) {
-    const F = x.L ? figOf(x.L) : null, ref = refOf(F), prev = F && F.prev && F.prev.value ? F.prev : null;
-    const heads = x.list.slice(0, F ? 1 : 2), more = x.list.length - heads.length, name = shortSec(x);
+  const linesOf = (s, size, width) => Math.max(1, Math.ceil((1.05 * size * emW(s)) / width));
+  const type = (w, px, c) => Math.max((100 * px) / w, c);    // a size in cqw that never falls under px on a plate w wide
+  /* the first figure a title states, as it is written there: a percentage or an amount of money, with the words that
+     qualify it ("more than"); a figure something comes from ("from 3%") is not the story's */
+  const N_ = "\\d(?:[\\d,.]*\\d)?";
+  const STATED = new RegExp(`((?:more than|less than|over|under|nearly|almost|about|around|up to|at least|as much as|roughly)\\s+)?`
+    + `((?:US|C|A|HK)?[$€£¥]\\s?${N_}(?:\\s?(?:trillion|billion|million|bn|tn|m)\\b)?|[+\u2212-]?${N_}(?:%?\\s?[\u2013-]\\s?${N_})?\\s?%)`, "gi");
+  function statedFig(it) {
+    const t = String(it.title), m = [...t.matchAll(STATED)].find((x) => !/\bfrom\s+$/i.test(t.slice(0, x.index)));
+    if (!m) return null;
+    /* what it is about: the first company (both, when the title names two before the figure), else the source */
+    const before = t.slice(0, m.index).toLowerCase(), names = tickersOf(it).map((k) => nameOf(carried(k)));
+    const said = names.filter((n) => before.includes(n.split(/\s/)[0].toLowerCase())).slice(0, 2);
+    return { v: m[2], q: (m[1] || "").trim(), text: said.length > 1 ? said.join(" and ") : names[0] || srcName(it.source) };
+  }
+  function posterFig(x) {
+    const F = x.L ? figOf(x.L) : null;
+    if (!F) return statedFig(x.list[0]);
+    const ref = refOf(F), prev = F.prev && F.prev.value ? F.prev : null;
     const sub = ref ? `against ${ref.value}${ref.label ? `, ${ref.label}` : ""}` : prev ? `before, ${prev.value}${prev.label ? ` in ${prev.label}` : ""}` : "";
-    return h("span", { class: `po po-sec${F ? " has-fig" : ""}`, style: ecStyle(x.rgb) },
-      h("span", { class: "po-top" }, F ? h("b", { class: "po-k" }, x.name) : null, h("span", { class: "po-n" }, plural(x.list.length, "story", "stories"))),
-      F ? h("span", { class: "po-fig" }, h("b", { style: `font-size:${fill(F.value, 25).toFixed(2)}cqw` }, String(F.value)),
-        h("span", { class: "po-fk" }, [F.label, sub].filter(Boolean).join("; ")))
-        : h("b", { class: "po-k is-big", style: `font-size:${fill(name, 21).toFixed(2)}cqw` }, name),
-      h("span", { class: "po-hs" }, heads.map((it) => h("span", { class: "po-h" }, bare(it.title))),
-        more > 0 ? h("span", { class: "po-more" }, `and ${more} more`) : null));
+    return { v: String(F.value), q: "", text: [F.label, sub].filter(Boolean).join("; ") };
+  }
+  /* the figure and its words: as large as the paper leaves it, its unit ("billion") smaller on the same line; the words under
+     it, or beside it when it is short and other headlines follow */
+  function figPart(F, room, w, solo) {
+    const m = /^(.*?\d[\d,.]*)\s+([A-Za-z]{3,}.*)$/.exec(F.v), num = m ? m[1] : F.v, unit = m ? ` ${m[2]}` : "";
+    const wide = emW(num, true) + (unit ? 0.46 * emW(unit, true) : 0), q = F.q ? type(w, 14, 5.4) * 1.15 : 0;
+    /* one story: its words large, unless they take more than a line (then the figure keeps the room) */
+    let fk = solo ? type(w, 14, 4.6) : type(w, 11, 3.2);
+    if (solo && linesOf(F.text, fk, 89) > 1) fk = type(w, 12, 3.5);
+    const under = (width) => linesOf(F.text, fk, width) * fk * 1.25;
+    /* the larger of the two: beside its words (up to 52 of the 89 wide), or over them */
+    const low = Math.min(89 / wide, (room - q - under(89) - (solo ? 7 : 3)) / 0.8, 46), by = Math.min(52 / wide, (room - q) / 0.8);
+    const beside = !solo && by * 1.1 > low && under(85 - by * wide) <= room, s = beside ? by : low;
+    return h("span", { class: `po-fig${solo ? " is-solo" : beside ? " is-beside" : ""}` },
+      h("span", { class: "po-v" }, F.q ? h("span", { class: "po-q" }, `${F.q} `) : null,
+        h("b", { style: `font-size:${Math.max(8, s).toFixed(2)}cqw` }, num, unit ? h("span", { class: "u" }, unit) : null)),
+      F.text ? h("span", { class: "po-fk", style: `font-size:${fk.toFixed(2)}cqw` }, F.text) : null);
+  }
+  function coverPoster(w = 533) {
+    const D = S.D, d = new Date(D.generated_at), p = isNaN(d) ? null : parts(F_LONG, d), n = S.secs.length;
+    /* the headlines whole: their type steps down until every row fits; where it would fall under 11px, the names alone */
+    const room = 57.3 - type(w, 24, w < 420 ? 8 : 10.8) * 0.95 - 3.4, name = type(w, 13, 3.9), low = (100 * 11) / w;
+    const col = 90 - type(w, 9, 2.2) - type(w, 74, 20) - 3 * type(w, 8, 2) - 3;
+    const need = (f) => S.secs.reduce((a, x) => a + Math.max(name, linesOf(bare(x.list[0].title), f, col) * f * 1.12) + 0.7, 0);
+    let f = Math.max(low, 4);
+    while (f > low && need(f) > room) f = Math.max(low, f - 0.1);
+    const heads = need(f) <= room;
+    return h("span", { class: `po po-cover${heads ? "" : " is-names"}` },
+      h("span", { class: "po-day" }, p ? `${p.weekday} ${p.day} ${p.month}` : "Today"),
+      h("span", { class: "po-idx", style: `--t:${f.toFixed(2)}cqw;--b:${Math.min(8, (0.66 * room) / Math.max(1, n)).toFixed(2)}cqw` },
+        S.secs.map((x) => h("span", { class: "po-row", style: ecStyle(x.rgb) }, h("i", {}), h("b", {}, shortSec(x)),
+          heads ? h("span", { class: "t" }, bare(x.list[0].title)) : null, x.list.length > 1 ? h("span", { class: "n" }, String(x.list.length)) : null))));
+  }
+  /* a section: the stories a lesson stands on first; the label tells the first one */
+  function sectionPoster(x, w = 533) {
+    const F = posterFig(x), others = x.list.slice(1), name = shortSec(x), hf = type(w, 12, 3.6);
+    const tall = (k) => others.slice(0, k).reduce((a, it) => a + Math.min(3, linesOf(bare(it.title), hf, 89)) * hf * 1.18 + 3.2, 0) + (others.length > k ? type(w, 11, 3) * 1.2 + 1.4 : 0);
+    /* the others' headlines, two at most; fewer where a very small plate would leave the figure no room (its count says how many) */
+    const fk = type(w, 11, 3.2), high = (width) => linesOf(F.text, fk, width) * fk * 1.25, least = Math.max(14, F ? Math.min(high(40), high(89) + 11) : 0);
+    let k = Math.min(2, others.length);
+    while (k && 57.3 - type(w, 15, 5) - 6 - tall(k) < least) k -= 1;
+    const heads = others.slice(0, k), more = others.length - k, solo = !k, rest = tall(k);
+    const list = solo ? null : h("span", { class: "po-hs" }, heads.map((it) => h("span", { class: "po-h", style: `font-size:${hf.toFixed(2)}cqw` }, bare(it.title))),
+      more > 0 ? h("span", { class: "po-more" }, `and ${more} more`) : null);
+    if (F) {
+      const top = solo ? type(w, 15, 9) + 1 : type(w, 15, 5);
+      return h("span", { class: `po po-sec has-fig${solo ? " is-solo" : ""}`, style: ecStyle(x.rgb) },
+        h("span", { class: "po-top" }, h("b", { class: "po-k" }, x.name), several(x) ? h("span", { class: "po-n" }, several(x)) : null),
+        figPart(F, 57.3 - top - (solo ? 0 : 3.4 + rest + 2.6), w, solo), list);
+    }
+    /* no figure: the name as wide as the paper (two words on two lines when they fit), then the other headlines, or whose
+       story it is */
+    const it = x.list[0], t = tickersOf(it)[0], room = (57.3 - (solo ? 24 : rest + 5)) / 0.9, words = name.split(" ");
+    const one = Math.min(room, 89 / emW(name, true)), two = Math.min(room / words.length, 89 / Math.max(...words.map((y) => emW(y, true))));
+    return h("span", { class: `po po-sec${solo ? " is-solo" : ""}`, style: ecStyle(x.rgb) },
+      h("b", { class: "po-k is-big", style: `font-size:${Math.max(one, two).toFixed(2)}cqw` }, name),
+      list || h("span", { class: "po-who" }, itemMark(it, clamp(0.1 * w, 24, 46)), h("span", {}, t ? nameOf(carried(t)) : srcName(it.source))));
   }
   function conceptPoster(c) {
-    const L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets"), t = String(c.title);
-    return h("span", { class: "po po-cpt", style: ecStyle(x.rgb) }, h("i", { class: "po-band" }), h("span", { class: "po-top" }, h("b", { class: "po-k" }, "Concept of the day")),
-      h("b", { class: "po-ttl", style: `font-size:${(t.length > 60 ? 7.2 : t.length > 34 ? 9 : 12).toFixed(1)}cqw` }, t),
+    const t = String(c.title);
+    return h("span", { class: "po po-cpt" }, h("span", { class: "po-top" }, h("b", { class: "po-k" }, "Concept of the day")),
+      h("b", { class: "po-ttl", style: `font-size:${(t.length > 60 ? 8.4 : t.length > 34 ? 10.4 : 13.5).toFixed(1)}cqw` }, t),
       h("span", { class: "po-p" }, sentences(listOf(c.body)[0])[0] || ""));
   }
   /* "All of today's news": the marks of its stories' companies and sources, and the counts */
   function newsPoster(w) {
-    const D = S.D, ts = clamp(0.086 * w, 24, 46), seen = new Set(), marks = [];
+    const D = S.D, ts = clamp(0.086 * w, 24, 46), most = Math.min(7, Math.floor((0.92 * w) / (ts + 0.02 * w))), seen = new Set(), marks = [];
     S.stories.forEach((it) => {
       const t = tickersOf(it)[0], key = t || (markOf(it.source) || {}).short || srcName(it.source);
-      if (seen.has(key) || marks.length >= 7) return;
+      if (seen.has(key) || marks.length >= most) return;
       seen.add(key);
       marks.push(itemMark(it, ts));
     });
@@ -403,32 +471,33 @@
   const stopOfStory = (it) => S.stops.findIndex((s) => s.kind === "section" && s.sec.id === it.secId);
   const stopOfKind = (kind) => S.stops.findIndex((s) => s.kind === kind);
   function plateBody(s, G) {
-    if (s.kind === "cover") return coverPoster();
-    if (s.kind === "section") return sectionPoster(s.sec);
+    if (s.kind === "cover") return coverPoster(G.w);
+    if (s.kind === "section") return sectionPoster(s.sec, G.w);
     if (s.kind === "concept") return conceptPoster(s.c);
     return newsPoster(G.w);
   }
   /* what a screen reader hears for a plate */
   function plateLabel(s, i) {
     const n = S.stops.length, D = S.D, head = `${i + 1} of ${n}.`;
-    if (s.kind === "cover") return `${head} Today, ${edition(D)}: ${S.secs.map((x) => `${x.name}, ${plural(x.list.length, "story", "stories")}`).join("; ")}.`;
+    if (s.kind === "cover") return `${head} Today, ${edition(D)}: ${S.secs.map((x) => [x.name, several(x)].filter(Boolean).join(", ")).join("; ")}.`;
     if (s.kind === "section") {
-      const x = s.sec, F = x.L ? figOf(x.L) : null, ref = refOf(F);
-      const fig = F ? ` ${F.value}${F.label ? `, ${F.label}` : ""}${ref ? `, against ${ref.value}${ref.label ? ` (${ref.label})` : ""}` : ""}.` : "";
-      return `${head} ${x.name}, ${plural(x.list.length, "story", "stories")}.${fig} ${x.list.slice(0, F ? 2 : 3).map((it) => `${bare(it.title)}.`).join(" ")}`;
+      const x = s.sec, F = posterFig(x), fig = F ? ` ${F.q ? `${F.q} ` : ""}${F.v}${F.text ? `, ${F.text}` : ""}.` : "";
+      return `${head} ${[x.name, several(x)].filter(Boolean).join(", ")}.${fig} ${x.list.slice(0, F ? 2 : 3).map((it) => `${bare(it.title)}.`).join(" ")}`;
     }
     if (s.kind === "concept") return `${head} Concept of the day: ${s.c.title}. ${listOf(s.c.body)[0]}`;
     return `${head} All of today's news: ${plural(S.stories.length, "story", "stories")}${(D.watch || []).length ? `, ${plural(D.watch.length, "date", "dates")} ahead` : ""}${(D.wire || []).length ? `, ${plural(D.wire.length, "release or filing", "releases and filings")}` : ""}.`;
   }
   /* the label's words for a stop: eyebrow (and its section's color), title, deck, meta, actions */
   function words(i) {
-    const s = S.stops[i], D = S.D, small = G && (G.mode === "phone" || G.mode === "side");
+    const s = S.stops[i], D = S.D;
+    /* the Page as an action only where the Room / Page switch is hidden (phones, tablets) */
+    const page = G && G.mode !== "desk" ? { label: "Read as a page", run: () => toPage(null) } : null;
     switch (s.kind) {
       case "cover": {
         const [first, ...rest] = sentences(D.lede);
         return { sec: "Today", title: first || "The day in markets", deck: rest.slice(0, 2).join(" "),
           note: S.lessons.length && D.portfolio_note ? String(D.portfolio_note) : null,
-          acts: [{ label: "Step inside", main: true, run: () => go(i + 1) }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
+          acts: [{ label: "Step inside", main: true, run: () => go(i + 1) }, page] };
       }
       case "section": {
         const x = s.sec, it = x.list[0], L = lessonOf(it);
@@ -437,19 +506,14 @@
             x.list.length > 1 ? { label: `All ${x.list.length} stories`, run: () => openSection(x) } : it.url ? { label: "Source", href: it.url } : null] };
       }
       case "concept": {
-        const c = s.c, L = lessonById(c.lesson_id), body = listOf(c.body), x = L ? secOf(lessonSec(L)) : null;
-        return { sec: "Concept of the day", rgb: x ? x.rgb : null, title: c.title,
+        const c = s.c, body = listOf(c.body);
+        return { sec: "Concept of the day", rgb: PAPER, title: c.title,
           deck: body[1] || (c.example && c.example.title ? `Worked example: ${c.example.title}.` : ""),
           meta: [...new Set(srcsOf(c).map((y) => srcName(y.source || host(y.url))).filter(Boolean))].join(", "), compact: true, keepDeck: true,
           acts: [{ label: "Read the concept", main: true, run: () => openConcept(c) }] };
       }
-      default: {
-        const wire = (D.wire || []).length, watch = (D.watch || []).length;
-        return { sec: "All of today's news", title: "Every story, date and filing",
-          deck: "Each story of the edition by section, with its facts and source, then the week ahead and the wire.",
-          meta: [plural(S.stories.length, "story", "stories"), watch ? plural(watch, "date ahead", "dates ahead") : null, wire ? plural(wire, "release or filing", "releases and filings") : null].filter(Boolean).join(", "),
-          acts: [{ label: "Open the list", main: true, run: openAllNews }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
-      }
+      default:                                                 // the counts are on its poster
+        return { sec: "All of today's news", title: "The whole edition", acts: [{ label: "Open the list", main: true, run: openAllNews }, page] };
     }
   }
   /* the Page view from the room, at a section */
@@ -480,15 +544,17 @@
   function geo(W, H, N, legalH = 17) {
     const mode = W < 1200 && H < 520 && W > 1.3 * H ? "side" : W >= 1200 ? "desk" : W >= 700 ? "tablet" : "phone";
     const small = mode === "phone" || mode === "side";
-    const topHud = small ? 64 : 84;
-    const WORDS = mode === "side" ? 0 : mode === "desk" ? (H < 760 ? 200 : 226) : mode === "tablet" ? 196 : 240;
+    /* a short desktop window (1280x720): the plate takes the room above it and between it and the label */
+    const low = mode === "desk" && H < 700, under = mode === "phone" ? 48 : mode === "tablet" ? 52 : low ? 34 : 56;
+    const topHud = small ? 64 : low ? 74 : 84;
+    const WORDS = mode === "side" ? 0 : mode === "desk" ? (low ? 172 : H < 760 ? 200 : 226) : mode === "tablet" ? 196 : 240;
     /* the bottom, measured: the legal line (two or three lines on a phone) and, on phones and tablets, the next stop's line
        8px over it; a phone shorter than 560px keeps that room for the label (a swipe and the Contents walk on) */
     const legalB = mode === "phone" ? 12 : 22, next = mode === "tablet" || (mode === "phone" && H >= 560);
     const nextB = next ? Math.max(mode === "phone" ? 52 : 56, legalB + legalH + 8) : 0;
-    const Lfree = mode === "phone" ? legalB + legalH + 16 : 64;
-    const L = next ? nextB + 44 + (mode === "phone" ? 12 : 14) : Lfree, gap = small ? 20 : 24;
-    const zTop = topHud + gap, zBot = mode === "side" ? H - 24 : H - L - WORDS - gap;
+    const Lfree = mode === "phone" ? legalB + legalH + 16 : low ? 54 : 64;
+    const L = next ? nextB + 44 + (mode === "phone" ? 12 : 14) : Lfree, gap = small ? 20 : low ? 16 : 24;
+    const zTop = topHud + gap, zBot = mode === "side" ? H - 24 : H - L - WORDS - (low ? under : gap);
     const w0 = mode === "desk" ? clamp(0.37 * W, 440, 620) : mode === "tablet" ? (H > W ? clamp(0.7 * W, 400, 600) : clamp(0.56 * W, 400, 560))
       : mode === "phone" ? Math.min(0.86 * W, 340) : 0.46 * W;
     const w = Math.round(Math.max(200, Math.min(w0, 1.5 * (zBot - zTop))));
@@ -501,12 +567,12 @@
     else { R = P / (N < 14 ? 0.74 : 0.52); step = 2 * Math.asin(Math.min(1, (w + g) / (2 * R))); }
     /* never under the top row: the plate starts 12px under its 40px buttons (a small phone's plate keeps its 200px) */
     const yc = Math.max(Math.round((zTop + zBot) / 2), Math.round((mode === "tablet" ? 62 : small ? 56 : 66) + 12 + hgt / 2));
-    /* the label hangs from the plate: its top 48 / 52 / 56px under the plate's bottom, so the eyebrow sits at the same
+    /* the label hangs from the plate: its top 48 / 52 / 56px (34 in a short window) under the plate's bottom, so the eyebrow sits at the same
        height on every stop; it may grow down to the next stop's line, or to the legal line where that line is off (the
        cover, short phones) */
-    const wordsTop = Math.round(yc + hgt / 2 + (mode === "phone" ? 48 : mode === "tablet" ? 52 : 56));
+    const wordsTop = Math.round(yc + hgt / 2 + under);
     const wordsMax = Math.max(120, H - L - wordsTop), wordsFree = Math.max(wordsMax, H - Lfree - wordsTop);
-    return { W, H, N, mode, WORDS, L, gut: mode === "desk" ? 40 : mode === "tablet" ? 32 : 20, w, h: hgt, g, r: Math.round(0.026 * w),
+    return { W, H, N, mode, low, WORDS, L, gut: mode === "desk" ? 40 : mode === "tablet" ? 32 : 20, w, h: hgt, g, r: Math.round(0.026 * w),
       yc, xc: Math.round(mode === "side" ? 0.29 * W : W / 2), P, R, step, closed, zf: R - P, wordsTop, wordsMax, wordsFree, next, nextB };
   }
   const nStops = () => S.stops.length;
@@ -529,7 +595,7 @@
       h("svg", { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "aria-hidden": "true" },
         h("path", { d: "M2.5 4h11M2.5 8h11M2.5 12h11" })));
     /* the guide (desktops): short words for each stop, one tab stop (the current row), the arrow keys move inside it */
-    S.guideRows = S.stops.map((s, i) => h("button", { type: "button", tabindex: "-1", class: s.sec ? "is-sec" : null, style: s.sec ? ecStyle(s.sec.rgb) : null,
+    S.guideRows = S.stops.map((s, i) => h("button", { type: "button", tabindex: "-1", class: inkOf(s) ? "is-sec" : null, style: inkOf(s) ? ecStyle(inkOf(s)) : null,
       title: guideLabel(s) !== s.label ? s.label : null, onclick: () => go(i), onfocus: () => guideShow(i) },
     h("span", { class: "l" }, guideLabel(s))));
     S.guideList = h("ol", {}, S.guideRows.map((b) => h("li", {}, b)));
@@ -588,24 +654,35 @@
     S.stage.style.setProperty("--words-top", `${G.wordsTop}px`);
     S.stage.style.setProperty("--L", `${G.L}px`);
     if (G.mode === "side") S.stage.style.setProperty("--legal-h", `${S.legal.offsetHeight}px`);
-    /* the guide's rows: as many as fit between the label's top and the legal line, from 4 to 13 */
-    S.gRows = clamp(Math.floor((G.H - G.wordsTop - 22 - (S.legal.offsetHeight || 17) - 18) / 26), 4, 13);
-    S.stage.style.setProperty("--guide-h", `${26 * Math.min(S.gRows, nStops())}px`);
+    /* the guide: every stop when there is free height. It runs from the label's top to the stage's foot (over the legal line
+       only where that line reaches it), starts a little higher when it must, and its rows tighten from 26 to 22px before
+       any row is hidden */
+    const n = nStops(), txt = document.createRange();
+    txt.selectNodeContents(S.legal);
+    const clear = txt.getBoundingClientRect().right < S.guide.getBoundingClientRect().left - 24;
+    const foot = G.H - 22 - (clear ? 0 : (S.legal.offsetHeight || 17) + 18), up = clamp(22 * n - (foot - G.wordsTop), 0, G.wordsTop - (G.yc + G.h / 2) - 14);
+    const room = foot - G.wordsTop + up;
+    S.gRow = clamp(Math.floor(room / n), 22, 26);
+    S.gRows = clamp(Math.floor(room / S.gRow), 4, n);
+    S.stage.classList.toggle("is-low", G.low);
+    S.stage.style.setProperty("--guide-top", `${G.wordsTop - up}px`);
+    S.stage.style.setProperty("--guide-row", `${S.gRow}px`);
+    S.stage.style.setProperty("--guide-h", `${S.gRow * S.gRows}px`);
     if (!was || was.w !== G.w || was.h !== G.h) buildPlates();
     S.dirty = true;
     S.skyDirty = true;
     if (S.focal >= 0) { fillWords(S.focal); guideShow(S.focal); }
     if (S.hint.classList.contains("is-on") && !placeHint()) hideHint();
   }
-  /* the hint: centered on the plate, 16px under it; never over the label (no room: no hint) */
+  /* the hint: centered on the plate, up to 16px under it; never over the label (no room: no hint) */
   function placeHint() {
     if (!G || G.mode === "side") return false;
     const below = G.yc + G.h / 2, hh = S.hint.offsetHeight || 17, hw = S.hint.offsetWidth || 360;
     const w = S.words, apart = G.xc + hw / 2 < w.offsetLeft || G.xc - hw / 2 > w.offsetLeft + w.offsetWidth;
     const room = (apart ? G.H : w.offsetTop) - below - hh;
-    if (room < 24) return false;
+    if (room < 12) return false;
     S.hint.style.left = `${G.xc}px`;
-    S.hint.style.top = `${Math.round(below + 16)}px`;
+    S.hint.style.top = `${Math.round(below + Math.min(16, room / 2))}px`;
     return true;
   }
 
@@ -665,10 +742,10 @@
      only where rows go on */
   function guideShow(i) {
     if (!S.guideList) return;
-    const k = S.gRows || 7, mid = Math.floor((k - 1) / 2), n = S.guideRows.length, y = clamp((mid - i) * 26, Math.min(0, (k - n) * 26), 0);
+    const k = S.gRows || 7, r = S.gRow || 26, mid = Math.floor((k - 1) / 2), n = S.guideRows.length, y = clamp((mid - i) * r, Math.min(0, (k - n) * r), 0);
     S.guideList.style.transform = `translateY(${y}px)`;
     S.guide.classList.toggle("is-top", y === 0);
-    S.guide.classList.toggle("is-end", y === Math.min(0, (k - n) * 26));
+    S.guide.classList.toggle("is-end", y === Math.min(0, (k - n) * r));
   }
 
   /* ---------------------------------------------------------------- the label: one at a time, out and in */
@@ -685,7 +762,7 @@
     /* the next stop's line: off on the cover (its "Step inside" is that step) and on short phones */
     const nextOn = G.next && !cover;
     S.next.hidden = !nextOn;
-    const ttl = h("h2", { class: "nw-ttl" }, w.title);
+    const ttl = h("h2", { class: `nw-ttl${S.stops[i].kind === "concept" ? " sr-only" : ""}` }, w.title);   // the concept's poster is its title
     const deck = w.deck && G.mode !== "side" ? h("p", { class: "nw-deck" }, w.deck) : null;
     const metaEl = w.meta && (!Array.isArray(w.meta) || w.meta.length) ? h("p", { class: "nw-meta" }, w.meta) : null;
     /* the lessons' edition: one quiet line under the lede on what the day means for the Claude Portfolio */
@@ -702,19 +779,30 @@
     ttl.style.fontSize = `${fs}px`;
     S.words.classList.remove("is-out");
     /* the fit, measured without the max-height cap (a capped box would hide the overflow under it) against the real room
-       (down to the next stop's line, or to the legal line): first the deck goes (in the side column, the meta line), then
+       (down to the next stop's line, or to the legal line): first the deck goes (in the side column, the meta line; a story's why only after its source line and a smaller title), then
        the title steps down 2px at a time to its floor, then the meta line; the cover's sentence is never cut: its index
        figures go before it would be */
     const side = G.mode === "side";
     const room = side ? S.words.clientHeight : nextOn ? G.wordsMax : G.wordsFree;
     if (!side) S.words.style.maxHeight = "none";
     const tall = () => (side ? S.words.scrollHeight > room + 1 : S.words.offsetHeight > room);
-    if (tall() && deck && !w.keepDeck) deck.remove();
+    if (w.compact && deck && !w.keepDeck && tall()) {          // a story's why stays before its source line and a larger title
+      const big = fs, least = G.low ? 30 : sizes[1];
+      if (metaEl) metaEl.remove();
+      while (tall() && fs > least) { fs -= 2; ttl.style.fontSize = `${Math.max(fs, least)}px`; }
+      if (tall()) { deck.remove(); fs = big; ttl.style.fontSize = `${fs}px`; }
+    }
+    if (tall() && deck && deck.isConnected && !w.keepDeck) deck.remove();
     if ((side || cover) && tall() && metaEl) metaEl.remove();
     while (tall() && fs > sizes[2]) { fs -= 2; ttl.style.fontSize = `${Math.max(fs, sizes[2])}px`; }
     if (!side && tall() && metaEl && metaEl.isConnected) metaEl.remove();
     if (tall() && deck && deck.isConnected) deck.remove();
-    if (tall() && noteEl) noteEl.remove();                   // the portfolio's line goes after the title has stepped down
+    if (tall() && noteEl) {                                  // the portfolio's line goes, and the title takes its room back
+      noteEl.remove();
+      fs = long ? sizes[1] : sizes[0];
+      ttl.style.fontSize = `${fs}px`;
+      while (tall() && fs > sizes[2]) { fs -= 2; ttl.style.fontSize = `${Math.max(fs, sizes[2])}px`; }
+    }
     /* the last resort: the title cut to the lines that fit (never fewer than two) */
     if (!side && tall()) {
       const lh = parseFloat(getComputedStyle(ttl).lineHeight) || 1.15 * fs;
@@ -1141,7 +1229,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
   /* a poster's paper, 0 to 1 a channel: the color its lamp and its mirror on the floor take; between two stops, between the two */
-  const PAPER = [238, 237, 233], GRAY = [92, 96, 104];
+  const GRAY = [92, 96, 104];
   const paperOf = (st) => (!st ? PAPER : st.kind === "section" ? st.sec.rgb : st.kind === "news" ? GRAY : PAPER);
   function tintAt(pos) {
     const n = nStops(), i = Math.floor(pos), f = pos - i, at = (k) => paperOf(S.stops[((k % n) + n) % n]);
@@ -1542,9 +1630,9 @@ void main() {
   const conceptStory = (c) => { const L = lessonById(c.lesson_id); return L ? storyOf(L) : null; };
   function openConcept(c) {
     if (!c) return;
-    const d = surface("concept", "modal"), L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets"), it = conceptStory(c);
-    setEc(d.el, x.rgb);
-    show(d, eyebrow(h("b", {}, "Concept of the day"), L ? [" ", secTag(x)] : null), [
+    const d = surface("concept", "modal"), it = conceptStory(c);
+    setEc(d.el, PAPER);
+    show(d, eyebrow(h("b", {}, "Concept of the day")), [
       h("h2", { id: "nw-concept-h", class: "nw-st-ttl" }, c.title),
       conceptBody(c, "h3"),
       it ? h("div", { class: "nw-srcrow" }, h("div", { class: "nw-acts" },
@@ -1572,7 +1660,7 @@ void main() {
       h("h2", { id: "nw-news-h", class: "nw-dlg-ttl is-26" }, "Every story, date and filing"),
       h("p", { class: "nw-help" }, `${plural(S.stories.length, "story", "stories")} by section, then the week ahead and the wire. Each line opens its story or its source.`),
       S.secs.map((x) => h("section", { class: "nw-wg", style: ecStyle(x.rgb) }, h("h3", { class: "nw-wg-h is-sec" }, h("i", { "aria-hidden": "true" }), x.name,
-        h("span", { class: "nw-an-hs" }, ` ${x.list.length}`)), h("ul", { class: "nw-wl nw-an-l" }, x.list.map(newsRow)))),
+        x.list.length > 1 ? h("span", { class: "nw-an-hs" }, ` ${x.list.length}`) : null), h("ul", { class: "nw-wl nw-an-l" }, x.list.map(newsRow)))),
       watch.length ? h("section", { class: "nw-wg" }, h("h3", { class: "nw-wg-h" }, "Week ahead", h("span", { class: "nw-an-hs" }, " Times in Berlin")), weekAhead(watch)) : null,
       wire.length ? wireGroups(wire, "The wire: ") : null,
     ]);
@@ -1619,7 +1707,7 @@ void main() {
       stories.length || wires.length ? h("h3", { class: "nw-co-h" }, "In today's briefing") : null,
       stories.length || wires.length ? h("ul", { class: "nw-co-today" },
         stories.map((it) => h("li", {}, h("button", { type: "button", class: "nw-link", onclick: toStory(it) }, it.title))),
-        wires.map((w) => h("li", {}, h("a", { href: w.url, target: "_blank", rel: "noopener" }, w.title, " ", h("span", { "aria-hidden": "true" }, "↗"), newTab())))) : null,
+        wires.map((w) => h("li", {}, h("a", { href: w.url, target: "_blank", rel: "noopener" }, w.title, newTab())))) : null,
       h("div", { class: "nw-acts nw-co-acts" },
         cik ? act({ label: "SEC filings", main: true, href: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cik}&type=&dateb=&owner=include&count=40` }) : null,
         toMap),
@@ -1641,7 +1729,7 @@ void main() {
     const item = bank ? w.title : w.title.includes(":") ? w.title.slice(w.title.indexOf(":") + 1).trim() : w.title;
     const card = !bank && w.ticker && hasCard(w.ticker);
     const d = dateOf(w.time), tm = w.date_only || isNaN(d) ? "" : (({ hour, minute }) => `${hour}:${minute}`)(parts(F_HM, d));
-    return h("li", { class: "nw-wr" }, bank ? instTile(w.source, 32) : tile(w.ticker || initials(who), 32),
+    return h("li", { class: "nw-wr" }, bank ? markTile(markOf(w.source), w.source, 28) : tile(w.ticker ? logoOf(w.ticker) : initials(who), 28),
       card ? h("button", { type: "button", class: "nw-wr-who", onclick: () => openCompany(w.ticker) }, who) : h("span", { class: "nw-wr-who" }, who),
       h("a", { class: "nw-wr-go", href: w.url, target: "_blank", rel: "noopener" }, h("span", { class: "it" }, item), tm ? h("span", { class: "tm" }, tm) : null, newTab()));
   }
@@ -1671,9 +1759,9 @@ void main() {
   function openContents() {
     if (!S.on || S.mode !== "room") return;
     const d = surface("contents", "sheet");
-    const rows = S.stops.map((s, i) => h("li", {}, h("button", { type: "button", class: `nw-cr${s.sec ? " is-sec" : ""}`, style: s.sec ? ecStyle(s.sec.rgb) : null,
+    const rows = S.stops.map((s, i) => h("li", {}, h("button", { type: "button", class: `nw-cr${inkOf(s) ? " is-sec" : ""}`, style: inkOf(s) ? ecStyle(inkOf(s)) : null,
       "aria-current": i === S.focal ? "true" : null, onclick: () => { closeDlg(d); go(i); } },
-    h("span", { class: "l" }, s.label), s.sec ? h("span", { class: "c" }, String(s.sec.list.length)) : null)));
+    h("span", { class: "l" }, s.label), s.sec && s.sec.list.length > 1 ? h("span", { class: "c" }, String(s.sec.list.length)) : null)));
     show(d, h("h2", { id: "nw-contents-h", class: "nw-c-ttl" }, "Contents"),
       [h("ol", { class: "nw-cl" }, rows), h("div", { class: "nw-c-foot" }, viewSwitch(), aboutBtn("nw-act"))]);
     const cur = d.body.querySelector("[aria-current='true']");
@@ -1706,48 +1794,119 @@ void main() {
         h("p", { class: "w" }, w.what, w.source || w.url ? [" ", h("span", { class: "s" }, w.url ? extLink(w.url, w.source || host(w.url)) : w.source)] : null));
     }));
   }
-  /* 22 Dec 2026: the page as a paper. Three columns shared by every part: the section's name, the story, what it means. A
-     story: its mark, source (the link) and time; the title, which opens its sheet; its facts as running text. Beside it:
-     its lesson's key figure on the section's color, why it matters, its companies and the way to its lesson. */
-  function storyRow(it, lead) {
+  /* 22 Dec 2026: the page as a paper. Its front is the day's top story, told once; then a part a section: its name, the
+     story, what it means. A story: the title, which opens its sheet; its mark, source (the link) and time; its facts as
+     running text. Beside it: its lesson's key figure on the section's color, why it matters, its companies and the way to
+     its lesson. */
+  function meansOf(it) {
     const tks = tickersOf(it), L = lessonOf(it), F = L ? figOf(L) : null;
-    const side = [F ? h("p", { class: "bf-fig" }, h("b", { style: `--n:${Math.max(4, String(F.value).length)}` }, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
+    return [F ? h("p", { class: "bf-fig" }, h("b", { style: `--n:${Math.max(4, String(F.value).length)}` }, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
       it.why ? h("p", { class: "bf-why" }, h("b", {}, "Why it matters."), " ", stop1(it.why)) : null,
       tks.length ? h("p", { class: "bf-co" }, tks.map((t) => companyChip(t, 22, "bf-chip"))) : null,
       L ? h("p", { class: "bf-more" }, act({ label: "What it moves and what to watch", run: () => openStory(it) })) : null].filter(Boolean);
+  }
+  const srcLine = (it) => h("p", { class: "bf-src" }, itemMark(it, 20), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source),
+    h("span", { class: "t" }, when(it.published, it.date_only)));
+  const titleBtn = (it) => h("button", { type: "button", onclick: () => openStory(it) }, it.title);
+  function storyRow(it, lead) {
+    const side = meansOf(it);
     return h("article", { class: `bf-st${lead ? " is-lead" : ""}${side.length ? "" : " is-solo"}`, id: `nw-${it.id}`, "aria-labelledby": `nw-${it.id}-h` },
-      h("div", { class: "bf-l" },
-        h("h3", { id: `nw-${it.id}-h`, class: "bf-h" }, h("button", { type: "button", onclick: () => openStory(it) }, it.title)),
-        h("p", { class: "bf-src" }, itemMark(it, 20), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source), h("span", { class: "t" }, when(it.published, it.date_only))),
+      h("div", { class: "bf-l" }, h("h3", { id: `nw-${it.id}-h`, class: "bf-h" }, titleBtn(it)), srcLine(it),
         (it.facts || []).length ? h("p", { class: "bf-f" }, it.facts.map(stop1).join(" ")) : null),
       side.length ? h("div", { class: "bf-r" }, side) : null);
   }
   const part = (id, cls, rgb, name, small, ...kids) => h("section", { class: `bf-sec${cls ? ` ${cls}` : ""}`, id, "aria-labelledby": `${id}-h`, style: rgb ? ecStyle(rgb) : null },
     h("div", { class: "bf-sec-h" }, h("h2", { id: `${id}-h`, tabindex: "-1" }, name), small ? h("p", {}, small) : null), h("div", { class: "bf-b" }, kids));
-  const sectionBlock = (x) => part(`nw-l-${x.id}`, "is-sec", x.rgb, x.name, plural(x.list.length, "story", "stories"), x.list.map((it, i) => storyRow(it, i === 0)));
+  /* a section without the front's story; the count stays the edition's */
+  function sectionBlock(x, top) {
+    const list = x.list.filter((it) => it !== top), n = several(x);
+    if (!list.length) return null;
+    return part(`nw-l-${x.id}`, "is-sec", x.rgb, x.name, n && list.length < x.list.length ? `${n}, one of them the top story` : n, list.map((it, i) => storyRow(it, i === 0)));
+  }
+
+  /* the names and figures a text states. `every`: its dates, times and places too (is a fact already told?); else only
+     what tells one story from another */
+  const PLAIN = new Set(("A An The At On In Of For From By To As And But Or Its It This That These Those He She They We After Before While When With "
+    + "Under Over New York US USA EU CNBC Bloomberg Reuters MLex").split(" "));
+  const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const DATES = new RegExp(`\\b(?:${MONTHS})\\b(?:\\s+\\d{1,2}\\b)?(?:,?\\s+\\d{4})?|\\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\b|\\b\\d{1,2}:\\d\\d\\b`, "g");
+  function saidIn(text, every) {
+    const t = every ? String(text || "") : String(text || "").replace(DATES, " ");
+    return new Set((t.match(/[$€£¥]?\d[\d.,:]*%?|\p{Lu}[\p{L}\d&'’.-]*/gu) || []).map((x) => x.replace(/['’]s?$/, "").replace(/[.,:'’-]+$/, ""))
+      .filter((x) => x && (/\d/.test(x) || !PLAIN.has(x) || (every && x.length > 4))));
+  }
+  /* the front's story: the one that shares the most names and figures with the lede's first sentence (a tie: the better
+     ranked), else the best-ranked lesson's, else the first */
+  function topStory(D) {
+    const said = [...saidIn(sentences(D.lede)[0])], rank = (it) => (S.lessonAt.has(it) ? S.lessonAt.get(it) : 99);
+    let best = null, most = 0;
+    S.stories.forEach((it) => {
+      const has = saidIn([it.title, ...(it.facts || [])].join(" ")), n = said.filter((x) => has.has(x)).length;
+      if (n > most || (n && n === most && rank(it) < rank(best))) { best = it; most = n; }
+    });
+    return best || S.lessons.map(storyOf).find(Boolean) || S.stories[0];
+  }
+  /* the week ahead: the first five dates, the rest behind a button */
+  function weekBlock(watch) {
+    const most = matchMedia("(min-width: 700px) and (max-width: 1199px)").matches ? 6 : 5;       // six fill two columns or three
+    const list = weekAhead(watch), rows = [...list.childNodes].slice(most);
+    rows.forEach((r) => { r.hidden = true; });
+    const more = rows.length ? h("button", { type: "button", class: "nw-link", onclick: () => {
+      rows.forEach((r) => { r.hidden = false; });
+      more.remove();
+      rows[0].tabIndex = -1;
+      rows[0].focus({ preventScroll: true });
+    } }, `All ${watch.length} dates`) : null;
+    return h("aside", { class: "bf-watch", "aria-labelledby": "nw-l-watch-h" }, h("h2", { id: "nw-l-watch-h" }, "The week ahead"), list, more,
+      h("p", { class: "bf-tz" }, "Times in Berlin"));
+  }
+  /* the front: the story (its section, headline and source, the edition's lede, and a fact of its own that neither tells: a
+     fifth or more of its names, figures and dates are new);
+     beside it what it means and the week ahead; under it the other sections' first headlines. One column under 1200px, in
+     the order it reads: the story, what it means, the rest, the week. */
+  function frontBlock(D, it) {
+    const x = S.secs.find((y) => y.id === it.secId), alone = x.list.length < 2, id = alone ? `nw-l-${x.id}` : "nw-front";
+    const told = saidIn(`${it.title} ${D.lede || ""}`, true), fresh = (it.facts || []).filter((f) => { const own = [...saidIn(f, true)]; return own.filter((m) => !told.has(m)).length >= 0.2 * own.length; });
+    const also = S.secs.filter((y) => y !== x), means = meansOf(it), watch = D.watch || [];
+    const story = h("div", { class: "bf-top", id: `nw-${it.id}` }, h("p", { class: "bf-kick" }, x.name),
+      h("h2", { id: `${id}-h`, class: "bf-head", tabindex: "-1" }, titleBtn(it)), srcLine(it),
+      D.lede ? h("p", { class: "bf-run" }, String(D.lede)) : null, fresh.length ? h("p", { class: "bf-run" }, fresh.map(stop1).join(" ")) : null);
+    const aside = means.length ? h("div", { class: "bf-means" }, means) : null;
+    const rest = h("div", { class: "bf-rest" },
+      S.lessons.length && D.portfolio_note ? h("p", { class: "bf-note" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null,
+      also.length ? h("ul", { class: "bf-also", "aria-label": "Also in this edition" }, also.map((y) => h("li", { style: ecStyle(y.rgb) },
+        h("button", { type: "button", onclick: () => jumpTo(`nw-l-${y.id}`) }, h("b", {}, shortSec(y)), itemMark(y.list[0], 24), h("span", { class: "t" }, bare(y.list[0].title)))))) : null,
+      h("p", { class: "bf-note" }, "Written each weekday night by Claude from primary sources. ", aboutBtn()));
+    const week = watch.length ? weekBlock(watch) : null;
+    const el = h("section", { class: `bf-front bf-w${aside || week ? "" : " is-one"}`, id, "aria-labelledby": `${id}-h`, style: ecStyle(x.rgb) });
+    const wide = matchMedia("(min-width: 1200px)");
+    const lay = () => el.replaceChildren(...(wide.matches ? [h("div", { class: "bf-a" }, story, rest), aside || week ? h("div", { class: "bf-c" }, aside, week) : null]
+      : [story, aside, rest, week]).filter(Boolean));
+    lay();
+    listen(wide, "change", lay);
+    return el;
+  }
   /* the concept: what it is, then the worked example and the terms beside it */
   function conceptBlock(c) {
-    const L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets");
     const ex = c.example && (c.example.title || listOf(c.example.steps).length) ? c.example : null, steps = ex ? listOf(ex.steps) : [];
     const terms = (Array.isArray(c.terms) ? c.terms : []).filter((t) => t && t.term && t.means), srcs = srcsOf(c);
-    return part("nw-l-concept", "is-concept", L ? x.rgb : null, "Concept of the day", null,
+    return part("nw-l-concept", "is-concept", PAPER, "Concept of the day", null,
       h("div", { class: "bf-st is-lead" }, h("div", { class: "bf-l" }, h("h3", { class: "bf-h" }, c.title), listOf(c.body).map((t) => h("p", { class: "bf-f" }, t)),
         terms.length ? h("dl", { class: "bf-terms" }, terms.map((t) => h("div", {}, h("dt", {}, t.term), h("dd", {}, t.means)))) : null,
         srcs.length ? h("p", { class: "bf-src" }, "Source: ", srcs.map((y, i) => [i ? ", " : "", httpsOf(y.url) ? extLink(httpsOf(y.url), y.source || host(y.url)) : y.source])) : null),
       ex ? h("div", { class: "bf-r bf-ex" }, h("h4", {}, ex.title || "Worked example"), steps.length ? h("ol", {}, steps.map((t) => h("li", {}, t))) : null) : null));
   }
   function listView(D) {
-    const [first, ...rest] = sentences(D.lede);
-    const watch = D.watch || [], wireL = D.wire || [];
+    const wireL = D.wire || [], top = topStory(D);
     const cpt = conceptOf(D);
     const wdays = [...new Set(wireL.map((x) => (x.time || "").slice(0, 10)))].sort();
     const wire = wireL.length ? part("nw-l-wire", "is-wire", null, "The wire", `Every central bank release and S&P 500 current report (Form 8-K)${wdays.length === 1 ? ` of ${dayOf(wdays[0])}` : ""}, unedited. Each line opens its source.`,
       h("div", { class: "nw-wire-g" }, wireGroups(wireL))) : null;
-    /* the sections' row: each section in its color, then the concept and the wire */
-    const toc = [...S.secs.map((x) => [`nw-l-${x.id}`, x.name, x.rgb]), cpt ? ["nw-l-concept", "Concept"] : null, wire ? ["nw-l-wire", "Wire"] : null].filter(Boolean);
+    /* the sections' row: each section in its color, then the concept and the wire; a section whose only story is the front's
+       leads there (the front carries its id) */
+    const toc = [...S.secs.map((x) => [`nw-l-${x.id}`, x.name, x.rgb]), cpt ? ["nw-l-concept", "Concept", PAPER] : null, wire ? ["nw-l-wire", "Wire"] : null].filter(Boolean);
     const snav = toc.length > 1 ? h("nav", { class: "nw-snav", "aria-label": "Sections" }, h("ul", { class: "nw-snav-l bf-w" }, toc.map(([id, label, rgb]) => h("li", {},
       h("button", { type: "button", "data-to": id, class: rgb ? "is-sec" : null, style: rgb ? ecStyle(rgb) : null, onclick: () => jumpTo(id) }, label))))) : null;
-    const lede = first || "The day in markets";
     /* the Room / Page switch needs the WebGL probe: drawn now when this session knows the answer, else once the page is idle */
     const sw = h("div", { class: "bf-sw" });
     const fillSw = () => { if (!sw.firstChild && S.mode === "list" && glOk()) sw.append(viewSwitch()); };
@@ -1757,14 +1916,9 @@ void main() {
     return h("div", { class: `bf${snav ? " has-snav" : ""}` },
       h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
         ed ? h("p", { class: "bf-ed" }, h("span", { class: "is-long" }, ed), h("span", { class: "is-short" }, edition(D, true))) : null, sw),
-      h("div", { class: `bf-front bf-w${watch.length > 4 ? " is-row" : watch.length ? "" : " is-one"}` },
-        h("div", { class: "bf-lead" }, h("p", { class: "bf-lede" }, lede),
-          first && rest.length ? h("p", { class: "bf-deck" }, rest.join(" ")) : null,
-          S.lessons.length && D.portfolio_note ? h("p", { class: "bf-note" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null,
-          h("p", { class: "bf-note" }, "Written each weekday night by Claude from primary sources. ", aboutBtn())),
-        watch.length ? h("aside", { class: "bf-watch", "aria-labelledby": "nw-l-watch-h" }, h("h2", { id: "nw-l-watch-h" }, "The week ahead"), weekAhead(watch), h("p", { class: "bf-tz" }, "Times in Berlin")) : null),
+      frontBlock(D, top),
       snav,
-      h("div", { class: "bf-w" }, S.secs.map(sectionBlock), cpt ? conceptBlock(cpt) : null, wire, h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " ", aboutBtn()))));
+      h("div", { class: "bf-w" }, S.secs.map((x) => sectionBlock(x, top)), cpt ? conceptBlock(cpt) : null, wire, h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " ", aboutBtn()))));
   }
   /* a section from the row: scrolled to under the bars, its heading focused (no second scroll) */
   function jumpTo(id) {
