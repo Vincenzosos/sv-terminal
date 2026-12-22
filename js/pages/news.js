@@ -33,7 +33,7 @@
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
   const narrow = () => innerWidth < 700;
-  const LEGAL = "Facts, not investment advice · educational · paper-money site · summaries by Claude, an AI model";
+  const LEGAL = "Summaries by Claude, an AI model. Educational, not investment advice. The portfolio on this site is paper money.";
   const PREF = "sv-news-view", HINT = "sv-news-hint", AT = "sv-news-at", SEEN = "sv-news-in";
   const ONCE = { hint: false, entrance: false };          // without storage: once per page load
   function keep(where, key, v) {
@@ -98,7 +98,7 @@
     const d = new Date(D && D.generated_at);
     if (isNaN(d)) return "";
     const p = parts(short ? F_YEAR : F_LONG, d), t = parts(F_HM, d);
-    return `${p.weekday} ${p.day} ${p.month} ${p.year} · ${t.hour}:${t.minute} Berlin`;
+    return `${p.weekday} ${p.day} ${p.month} ${p.year}, ${t.hour}:${t.minute} Berlin`;
   }
   const pct = (x, f = fmt.p1) => (ok(x) ? sign(x, f) : "—");
   const toneOf = (x) => (x > 0.00005 ? "nw-up" : x < -0.00005 ? "nw-down" : null);
@@ -194,7 +194,7 @@
   }
   /* a section's name in its color, with its dot (eyebrows, sheets) */
   const secTag = (x, cls) => h("span", { class: `nw-stag${cls ? ` ${cls}` : ""}`, style: ecStyle(x.rgb) }, h("i", { "aria-hidden": "true" }), x.name);
-  const meta = (it) => `${it.source} · ${when(it.published, it.date_only)}`;
+  const meta = (it) => `${it.source}, ${when(it.published, it.date_only)}`;
   const tickersOf = (it) => (it.tickers && it.tickers.length ? it.tickers : it.spark && it.spark.ticker ? [it.spark.ticker] : []);
   const mapOf = (key) => (!S.D ? null : key === "spx" ? S.D.map || null : (S.D.maps || {})[key] || null);
   const boardOf = (key) => ((S.D && S.D.board) || []).find((b) => b.key === key) || null;
@@ -232,6 +232,7 @@
   const CLASS_ALIAS = { GOOGL: "GOOG", GOOG: "GOOGL", FOXA: "FOX", FOX: "FOXA", NWSA: "NWS", NWS: "NWSA", "BRK.B": "BRK-B", "BRK-B": "BRK.B", "BF.B": "BF-B", "BF-B": "BF.B" };
   const carried = (t) => (hasCard(t) || !CLASS_ALIAS[t] || !hasCard(CLASS_ALIAS[t]) ? t : CLASS_ALIAS[t]);
   const bare = (s) => String(s || "").trim().replace(/[.!?]+$/, "");
+  const stop1 = (x) => (/[.!?]["”’)]?$/.test(String(x).trim()) ? String(x).trim() : `${String(x).trim()}.`);
   /* a guide row's words (desktops): the stop's label; a concept whose name is too long for the row, "Concept of the day" */
   const GUIDE_MAX = 40, GUIDE_PX = 270;
   const guideLabel = (s) => (s.kind !== "concept" || s.label.length <= GUIDE_MAX || textW(s.label, 13, 500) <= GUIDE_PX ? s.label : "Concept of the day");
@@ -271,7 +272,7 @@
   let CTX = null;
   function textW(s, px, weight = 700, track = 0) {
     if (!CTX) CTX = document.createElement("canvas").getContext("2d");
-    CTX.font = `${weight} ${px}px Inter, system-ui, sans-serif`;
+    CTX.font = `${weight} ${px}px "Instrument Sans", system-ui, sans-serif`;
     return CTX.measureText(s).width + track * px * String(s).length;
   }
 
@@ -337,55 +338,44 @@
   /* a time a source gives: midnight UTC is a date only */
   const whenSrc = (iso) => when(iso, /T00:00:00(?:\.0+)?(?:Z|\+00:00)$/.test(String(iso || "")) || /^\d{4}-\d\d-\d\d$/.test(String(iso || "")));
 
-  /* ================================================================ the plates (29 Nov 2026)
-     "Today": the day and the sections with their counts, a hairline of their colors along the top; a section: its name
-     and color, its count, the key figure of its lesson, its first headlines; the concept; all of today's news. */
-  /* the day's mix: a hairline of the sections' colors, each as long as its share of the stories */
-  const mixRule = () => h("span", { class: "nw-mix", "aria-hidden": "true" }, S.secs.map((x) => h("i", { style: `flex:${x.list.length};background:rgb(${x.rgb.join(", ")})` })));
+  /* ================================================================ the plates: posters (22 Dec 2026)
+     The owner: "ogni sezione deve avere un colore". A section's plate is a poster printed on its color: its name, the key
+     figure of its lesson as large as the paper takes it, what it measures, its first headline; without a figure, the name
+     itself is the picture, over its first headlines. "Today" is printed on paper: the day, then a row a section (its color,
+     its name, its first headline, its count). The concept is on paper too, with its lesson's color; all of today's news on
+     gray. Black ink on every color (7:1 or more). */
+  /* a size that fills the paper's width: condensed bold digits and letters are about 0.45em wide */
+  const fill = (t, most, room = 87) => Math.min(most, room / (0.47 * Math.max(3, String(t).length)));
+  const shortSec = (x) => SEC_SHORT[x.id] || x.name;
   function coverPoster() {
     const D = S.D, d = new Date(D.generated_at), p = isNaN(d) ? null : parts(F_LONG, d);
-    return h("span", { class: `nw-pic nw-pic-story is-cover${S.secs.length > 4 ? " is-cols" : ""}` }, mixRule(),
-      h("span", { class: "nw-cv-d" }, h("span", { class: "wd" }, p ? p.weekday : "Today"), h("b", {}, p ? `${p.day} ${p.month}` : "")),
-      h("span", { class: "nw-cv-l" }, S.secs.map((x) => {
-        const row = h("span", { class: "nw-cv-r", style: ecStyle(x.rgb) }, h("i", {}),
-          h("span", { class: "n" }, SEC_SHORT[x.id] ? [h("span", { class: "is-long" }, x.name), h("span", { class: "is-short" }, SEC_SHORT[x.id])] : x.name),
-          h("b", {}, String(x.list.length)));
-        /* 1 Dec 2026: with up to four sections the plate is the edition's index, each section's first headline under its row */
-        return S.secs.length > 4 || !x.list[0] ? row : h("span", { class: "nw-cv-g" }, row, h("span", { class: "nw-cv-h" }, bare(x.list[0].title)));
-      })),
-      h("span", { class: "nw-cv-f" }, `${plural(S.stories.length, "story", "stories")} in ${plural(S.secs.length, "section", "sections")}`));
+    return h("span", { class: `po po-cover${S.secs.length > 4 ? " is-many" : ""}` },
+      h("span", { class: "po-day" }, p ? `${p.weekday} ${p.day} ${p.month}` : "Today"),
+      h("span", { class: "po-idx" }, S.secs.map((x) => h("span", { class: "po-row", style: ecStyle(x.rgb) }, h("i", {}), h("b", {}, shortSec(x)),
+        h("span", { class: "t" }, bare(x.list[0].title)), h("span", { class: "n" }, String(x.list.length))))));
   }
-  /* a section: its first three headlines (two beside a figure), the stories a lesson stands on first */
-  function sectionPoster(x, w) {
+  /* a section: the stories a lesson stands on first */
+  function sectionPoster(x) {
     const F = x.L ? figOf(x.L) : null, ref = refOf(F), prev = F && F.prev && F.prev.value ? F.prev : null;
-    const heads = x.list.slice(0, F ? 2 : 3), more = x.list.length - heads.length, ts = clamp(0.058 * w, 22, 32);
-    const quote = !F && heads.length < 3 ? listOf(heads[0].facts)[0] || "" : "";       // no figure and room: the first story's first fact
-    const fs = Math.min(9.4, 40 / (0.6 * Math.max(3, String(F ? F.value : "").length)));
-    const sub = ref ? ["Against ", h("b", {}, String(ref.value)), ref.label ? ` · ${ref.label}` : ""]
-      : prev ? ["Before ", h("b", {}, String(prev.value)), prev.label ? ` · ${prev.label}` : ""] : null;
-    return h("span", { class: `nw-pic nw-pic-story is-sec${F ? " has-fig" : ""}${heads.length === 1 ? " is-one" : ""}`, style: ecStyle(x.rgb) },
-      h("span", { class: "nw-pic-glow" }), h("span", { class: "nw-ps-rule" }),
-      h("span", { class: "nw-sp-h" }, h("span", { class: "nw-sp-k" }, h("i", {}), x.name), h("span", { class: "nw-sp-n" }, plural(x.list.length, "story", "stories"))),
-      F ? h("span", { class: "nw-sp-f" }, h("b", { style: `font-size:${fs.toFixed(2)}cqw` }, String(F.value)),
-        h("span", { class: "nw-sp-fk" }, F.label ? h("span", { class: "k" }, F.label) : null, sub ? h("span", { class: "p" }, sub) : null)) : null,
-      h("span", { class: "nw-sp-l" }, heads.map((it) => h("span", { class: "nw-sp-i" }, itemMark(it, ts), h("span", { class: "t" }, bare(it.title))))),
-      quote ? h("span", { class: "nw-sp-q" }, quote) : null,
-      more > 0 ? h("span", { class: "nw-sp-more" }, `+${more} more`) : null);
+    const heads = x.list.slice(0, F ? 1 : 2), more = x.list.length - heads.length, name = shortSec(x);
+    const sub = ref ? `against ${ref.value}${ref.label ? `, ${ref.label}` : ""}` : prev ? `before, ${prev.value}${prev.label ? ` in ${prev.label}` : ""}` : "";
+    return h("span", { class: `po po-sec${F ? " has-fig" : ""}`, style: ecStyle(x.rgb) },
+      h("span", { class: "po-top" }, F ? h("b", { class: "po-k" }, x.name) : null, h("span", { class: "po-n" }, plural(x.list.length, "story", "stories"))),
+      F ? h("span", { class: "po-fig" }, h("b", { style: `font-size:${fill(F.value, 25).toFixed(2)}cqw` }, String(F.value)),
+        h("span", { class: "po-fk" }, [F.label, sub].filter(Boolean).join("; ")))
+        : h("b", { class: "po-k is-big", style: `font-size:${fill(name, 21).toFixed(2)}cqw` }, name),
+      h("span", { class: "po-hs" }, heads.map((it) => h("span", { class: "po-h" }, bare(it.title))),
+        more > 0 ? h("span", { class: "po-more" }, `and ${more} more`) : null));
   }
-  /* the concept: its title, its first paragraph and its worked example's title, in its lesson's section color */
   function conceptPoster(c) {
-    const L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets");
-    const t = String(c.title), ex = c.example && c.example.title ? c.example : null;
-    return h("span", { class: "nw-pic nw-pic-story is-concept", style: ecStyle(x.rgb) }, h("span", { class: "nw-pic-glow" }), h("span", { class: "nw-ps-rule" }),
-      h("span", { class: "nw-ps-kick is-top" }, "Concept of the day", L ? ` · ${x.name}` : ""),
-      h("b", { class: `nw-cp-ttl${t.length > 44 ? " is-long" : ""}` }, t),
-      h("span", { class: "nw-cp-p" }, listOf(c.body)[0]),
-      ex ? h("span", { class: "nw-cp-ex" }, h("span", { class: "k" }, "Worked example", listOf(ex.steps).length ? ` · ${plural(listOf(ex.steps).length, "step", "steps")}` : ""),
-        h("span", { class: "t" }, ex.title)) : null);
+    const L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets"), t = String(c.title);
+    return h("span", { class: "po po-cpt", style: ecStyle(x.rgb) }, h("i", { class: "po-band" }), h("span", { class: "po-top" }, h("b", { class: "po-k" }, "Concept of the day")),
+      h("b", { class: "po-ttl", style: `font-size:${(t.length > 60 ? 7.2 : t.length > 34 ? 9 : 12).toFixed(1)}cqw` }, t),
+      h("span", { class: "po-p" }, sentences(listOf(c.body)[0])[0] || ""));
   }
-  /* "All of today's news": the marks of the stories' companies and sources, and the counts */
+  /* "All of today's news": the marks of its stories' companies and sources, and the counts */
   function newsPoster(w) {
-    const D = S.D, ts = clamp(0.074 * w, 24, 40), seen = new Set(), marks = [];
+    const D = S.D, ts = clamp(0.086 * w, 24, 46), seen = new Set(), marks = [];
     S.stories.forEach((it) => {
       const t = tickersOf(it)[0], key = t || (markOf(it.source) || {}).short || srcName(it.source);
       if (seen.has(key) || marks.length >= 7) return;
@@ -393,11 +383,11 @@
       marks.push(itemMark(it, ts));
     });
     const wire = (D.wire || []).length, watch = (D.watch || []).length;
-    return h("span", { class: "nw-pic nw-pic-story is-news" }, mixRule(),
-      h("span", { class: "nw-ps-kick is-top" }, "All of today's news"),
-      h("span", { class: "nw-an-ids" }, marks),
-      h("span", { class: "nw-ps-figs nw-an-figs" }, kfig(String(S.stories.length), S.stories.length === 1 ? "Story" : "Stories"),
-        watch ? kfig(String(watch), watch === 1 ? "Date ahead" : "Dates ahead") : null, wire ? kfig(String(wire), "Releases and filings") : null));
+    const row = (n, one, many) => h("span", { class: "po-c" }, h("b", {}, String(n)), ` ${n === 1 ? one : many}`);
+    return h("span", { class: "po po-news" }, h("span", { class: "po-top" }, h("b", { class: "po-k" }, "All of today's news")),
+      h("span", { class: "po-cs" }, row(S.stories.length, "story", "stories"), watch ? row(watch, "date ahead", "dates ahead") : null,
+        wire ? row(wire, "release or filing", "releases and filings") : null),
+      h("span", { class: "po-ids" }, marks));
   }
 
   /* ================================================================ the stops of the room */
@@ -414,7 +404,7 @@
   const stopOfKind = (kind) => S.stops.findIndex((s) => s.kind === kind);
   function plateBody(s, G) {
     if (s.kind === "cover") return coverPoster();
-    if (s.kind === "section") return sectionPoster(s.sec, G.w);
+    if (s.kind === "section") return sectionPoster(s.sec);
     if (s.kind === "concept") return conceptPoster(s.c);
     return newsPoster(G.w);
   }
@@ -436,29 +426,29 @@
     switch (s.kind) {
       case "cover": {
         const [first, ...rest] = sentences(D.lede);
-        return { sec: "Today", title: first || "The day in markets", deck: rest.join(" "),
+        return { sec: "Today", title: first || "The day in markets", deck: rest.slice(0, 2).join(" "),
           note: S.lessons.length && D.portfolio_note ? String(D.portfolio_note) : null,
-          acts: [{ label: "Step inside", arrow: "→", main: true, run: () => go(i + 1) }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
+          acts: [{ label: "Step inside", main: true, run: () => go(i + 1) }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
       }
       case "section": {
         const x = s.sec, it = x.list[0], L = lessonOf(it);
         return { sec: x.name, rgb: x.rgb, title: it.title, deck: (L && L.why ? sentences(L.why)[0] : "") || it.why || "", meta: meta(it), compact: true,
-          acts: [{ label: "Read the story", arrow: "→", main: true, run: () => openStory(it) },
+          acts: [{ label: "Read the story", main: true, run: () => openStory(it) },
             x.list.length > 1 ? { label: `All ${x.list.length} stories`, run: () => openSection(x) } : it.url ? { label: "Source", href: it.url } : null] };
       }
       case "concept": {
         const c = s.c, L = lessonById(c.lesson_id), body = listOf(c.body), x = L ? secOf(lessonSec(L)) : null;
-        return { sec: x ? `Concept of the day · ${x.name}` : "Concept of the day", rgb: x ? x.rgb : null, title: c.title,
+        return { sec: "Concept of the day", rgb: x ? x.rgb : null, title: c.title,
           deck: body[1] || (c.example && c.example.title ? `Worked example: ${c.example.title}.` : ""),
           meta: [...new Set(srcsOf(c).map((y) => srcName(y.source || host(y.url))).filter(Boolean))].join(", "), compact: true, keepDeck: true,
-          acts: [{ label: "Learn the concept", arrow: "→", main: true, run: () => openConcept(c) }] };
+          acts: [{ label: "Read the concept", main: true, run: () => openConcept(c) }] };
       }
       default: {
         const wire = (D.wire || []).length, watch = (D.watch || []).length;
         return { sec: "All of today's news", title: "Every story, date and filing",
           deck: "Each story of the edition by section, with its facts and source, then the week ahead and the wire.",
-          meta: [plural(S.stories.length, "story", "stories"), watch ? plural(watch, "date ahead", "dates ahead") : null, wire ? plural(wire, "release or filing", "releases and filings") : null].filter(Boolean).join(" · "),
-          acts: [{ label: "Open the list", arrow: "→", main: true, run: openAllNews }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
+          meta: [plural(S.stories.length, "story", "stories"), watch ? plural(watch, "date ahead", "dates ahead") : null, wire ? plural(wire, "release or filing", "releases and filings") : null].filter(Boolean).join(", "),
+          acts: [{ label: "Open the list", main: true, run: openAllNews }, small ? null : { label: "Read as a page", run: () => toPage(null) }] };
       }
     }
   }
@@ -471,12 +461,9 @@
   /* an action: one line of words (a link opens its source in a new tab) */
   function act(a) {
     if (!a) return null;
-    if (a.href) {
-      return h("a", { class: `nw-act${a.main ? " is-main" : ""}${a.cls ? ` ${a.cls}` : ""}`, href: a.href, target: "_blank", rel: "noopener" },
-        h("span", {}, a.label, " ", h("span", { "aria-hidden": "true" }, "↗")), newTab());
-    }
-    return h("button", { type: "button", class: `nw-act${a.main ? " is-main" : ""}${a.cls ? ` ${a.cls}` : ""}`, onclick: a.run },
-      h("span", {}, a.label, a.arrow ? [" ", h("span", { "aria-hidden": "true" }, a.arrow)] : null));
+    const cls = `nw-act${a.main ? " is-main" : ""}${a.cls ? ` ${a.cls}` : ""}`;
+    if (a.href) return h("a", { class: cls, href: a.href, target: "_blank", rel: "noopener" }, h("span", {}, a.label), newTab());
+    return h("button", { type: "button", class: cls, onclick: a.run }, h("span", {}, a.label));
   }
   /* the stop a plate opens: the next stop from "Today", a section's stories (its story when it has one), the concept, the list */
   function primary(i) {
@@ -494,7 +481,7 @@
     const mode = W < 1200 && H < 520 && W > 1.3 * H ? "side" : W >= 1200 ? "desk" : W >= 700 ? "tablet" : "phone";
     const small = mode === "phone" || mode === "side";
     const topHud = small ? 64 : 84;
-    const WORDS = mode === "side" ? 0 : mode === "desk" ? (H < 760 ? 220 : 250) : mode === "tablet" ? 236 : 250;
+    const WORDS = mode === "side" ? 0 : mode === "desk" ? (H < 760 ? 200 : 226) : mode === "tablet" ? 196 : 240;
     /* the bottom, measured: the legal line (two or three lines on a phone) and, on phones and tablets, the next stop's line
        8px over it; a phone shorter than 560px keeps that room for the label (a swipe and the Contents walk on) */
     const legalB = mode === "phone" ? 12 : 22, next = mode === "tablet" || (mode === "phone" && H >= 560);
@@ -544,7 +531,7 @@
     /* the guide (desktops): short words for each stop, one tab stop (the current row), the arrow keys move inside it */
     S.guideRows = S.stops.map((s, i) => h("button", { type: "button", tabindex: "-1", class: s.sec ? "is-sec" : null, style: s.sec ? ecStyle(s.sec.rgb) : null,
       title: guideLabel(s) !== s.label ? s.label : null, onclick: () => go(i), onfocus: () => guideShow(i) },
-    h("span", { class: "l" }, guideLabel(s)), h("span", { class: "n" }, pad(i + 1))));
+    h("span", { class: "l" }, guideLabel(s))));
     S.guideList = h("ol", {}, S.guideRows.map((b) => h("li", {}, b)));
     S.guide = h("nav", { class: "nw-guide", "aria-label": "Contents", onfocusout: (e) => { if (!S.guide.contains(e.relatedTarget)) guideShow(S.focal); },
       onkeydown: (e) => {
@@ -565,10 +552,9 @@
     S.next = h("button", { type: "button", class: "nw-next", onclick: () => { if (S.entering) endEntrance(); if (S.focal >= nStops() - 1) go(0); else step(1); } });
     S.top = h("div", { class: "nw-top" },
       h("div", { class: "nw-top-l" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
-        h("p", { class: "nw-edition" }, h("span", { class: "is-long" }, edition(D)), h("span", { class: "is-short" }, edition(D, true))),
-        deskLine(D)),
+        h("p", { class: "nw-edition" }, h("span", { class: "is-long" }, edition(D)), h("span", { class: "is-short" }, edition(D, true)))),
       h("div", { class: "nw-top-r" }, viewSwitch(), S.count, S.toc));
-    S.legal = h("p", { class: "nw-legal" }, LEGAL, " · ", aboutBtn());
+    S.legal = h("p", { class: "nw-legal" }, LEGAL, " ", aboutBtn());
     S.stage = h("div", { class: "nw-stage", role: "region", "aria-roledescription": "gallery", "aria-label": "Markets Briefing, room view", tabindex: "-1" },
       S.canvas, S.top, S.world, h("div", { class: "nw-veil", "aria-hidden": "true" }), S.hint, S.words, S.guide, S.next, S.legal, S.live);
     return h("div", { class: "nw-room" }, S.stage);
@@ -628,8 +614,8 @@
      goes to one plate (no filter at all on the lit plate, which stays crisp) */
   function shade(el, pull, ad) {
     el.style.setProperty("--lit", pull.toFixed(3));
-    el.style.setProperty("--dim", (0.7 * (1 - pull) + 0.25 * clamp(ad - 1, 0, 1.2)).toFixed(3));
-    const sat = 1 - 0.5 * (1 - pull);
+    el.style.setProperty("--dim", (0.56 * (1 - pull) + 0.2 * clamp(ad - 1, 0, 1.2)).toFixed(3));
+    const sat = 1 - 0.25 * (1 - pull);
     el.style.filter = sat < 0.995 ? `saturate(${sat.toFixed(3)})` : "";
   }
   function place() {
@@ -704,15 +690,14 @@
     const metaEl = w.meta && (!Array.isArray(w.meta) || w.meta.length) ? h("p", { class: "nw-meta" }, w.meta) : null;
     /* the lessons' edition: one quiet line under the lede on what the day means for the Claude Portfolio */
     const noteEl = w.note && G.mode !== "side" ? h("p", { class: "nw-pnote" }, w.note, " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null;
-    /* the eyebrow: the stop's number, then its section in its color */
-    const eye = h("p", { class: "nw-eye", style: w.rgb ? ecStyle(w.rgb) : null }, h("b", {}, `${pad(i + 1)} / ${pad(n)}`), " · ",
-      w.rgb ? h("span", { class: "nw-eye-s" }, h("i", { "aria-hidden": "true" }), w.sec) : w.sec);
+    /* the stop's name and place, for a screen reader: on screen the poster says the first and the guide the second */
+    const eye = h("p", { class: "nw-eye sr-only" }, `${w.sec}, ${i + 1} of ${n}`);
     S.words.replaceChildren(...[eye, ttl, deck, metaEl, noteEl,
       h("div", { class: "nw-acts" }, w.acts.map(act))].filter(Boolean));
     const long = String(w.title).length > 90;
     /* a section and the concept: their plate carries the words too, so the label's title is smaller */
-    const sizes = (w.compact ? { desk: [32, 28, 22], tablet: [30, 26, 22], phone: [22, 20, 17], side: [20, 20, 17] }
-      : { desk: [40, 34, 24], tablet: [34, 30, 24], phone: [25, 22, cover ? 16 : 19], side: [22, 22, 18] })[G.mode];
+    const sizes = (w.compact ? { desk: [42, 36, 26], tablet: [38, 32, 24], phone: [29, 25, 19], side: [25, 23, 18] }
+      : { desk: [48, 40, 26], tablet: [40, 34, 24], phone: [31, 26, cover ? 17 : 19], side: [26, 24, 18] })[G.mode];
     let fs = long ? sizes[1] : sizes[0];
     ttl.style.fontSize = `${fs}px`;
     S.words.classList.remove("is-out");
@@ -1098,9 +1083,12 @@
 
   /* ================================================================ the sky, the wall and the floor: one shader */
   const VERT = "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }";
-  const FRAG = `precision mediump float;
+  /* 22 Dec 2026: a gallery, not a glow: a plaster wall and a polished floor under the open night (stars, a faint aurora). The
+     lamp over the lit poster takes the color of its paper, and the floor mirrors it; walking on, the light changes with the
+     poster. Edges are blended over three pixels (no steps at half resolution), and a grain of one level hides the bands. */
+  const FRAG = `precision highp float;
 uniform vec2 uRes; uniform float uTime; uniform float uYaw; uniform float uYc; uniform float uP; uniform float uTop; uniform float uBase;
-uniform vec3 uPool; uniform float uStep; uniform vec2 uPlate; uniform float uXc;
+uniform float uStep; uniform vec2 uPlate; uniform float uXc; uniform vec3 uTint;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
@@ -1113,45 +1101,53 @@ void main() {
   float top = -uTop * s;
   float base = uBase * s;
   float th = atan(x, uP) + uYaw;
-  vec3 col;
-  if (y < top) {
-    float hgt = (top - y) / uRes.y;
-    col = mix(vec3(0.034, 0.064, 0.150), vec3(0.010, 0.016, 0.046), smoothstep(0.0, 0.5, hgt));
+  vec3 lamp = mix(vec3(1.0), uTint, 0.7);
+  vec3 col = vec3(0.0);
+  if (y < top + 2.0) {
+    float hgt = max(0.0, top - y) / uRes.y;
+    col = mix(vec3(0.050, 0.058, 0.078), vec3(0.026, 0.029, 0.040), smoothstep(0.0, 0.4, hgt));
     vec2 sp = vec2(th * 110.0, hgt * 95.0);
     vec2 cell = floor(sp); vec2 fcl = fract(sp) - 0.5; float hs = hash(cell);
-    float tw = 0.55 + 0.45 * sin(uTime * (0.8 + hs * 2.5) + hs * 40.0);
-    col += step(0.982, hs) * smoothstep(0.12, 0.0, length(fcl)) * tw * vec3(0.86, 0.91, 1.0) * smoothstep(0.02, 0.16, hgt);
-    float ax = th * 1.7;
-    float a = 0.0;
-    for (int k = 0; k < 3; k++) {
+    float tw = 0.7 + 0.3 * sin(uTime * (0.5 + hs * 1.5) + hs * 40.0);
+    col += step(0.985, hs) * (1.0 - smoothstep(0.0, 0.12, length(fcl))) * tw * vec3(0.80, 0.84, 0.90) * smoothstep(0.02, 0.16, hgt);
+    float ax = th * 1.7, a = 0.0;
+    for (int k = 0; k < 2; k++) {
       float fk = float(k);
-      float wave = 0.045 * sin(ax * (0.85 + 0.35 * fk) + uTime * (0.035 + 0.02 * fk) + fk * 2.1) + 0.04 * (fbm(vec2(ax * 1.1 + fk * 7.0, uTime * 0.02)) - 0.5);
-      float d = hgt - (0.07 + 0.06 * fk + wave);
-      float rays = 0.30 + 0.95 * pow(fbm(vec2(ax * 9.5 + fk * 13.0, uTime * 0.07)), 1.6);
-      float body = smoothstep(-0.014, 0.010, d) * (exp(-max(d, 0.0) * (5.0 + 2.4 * fk)) + 0.9 * exp(-max(d, 0.0) * 40.0));
-      a += body * rays * (0.72 - 0.17 * fk);
+      float wave = 0.045 * sin(ax * (0.85 + 0.35 * fk) + uTime * (0.03 + 0.02 * fk) + fk * 2.1) + 0.04 * (fbm(vec2(ax * 1.1 + fk * 7.0, uTime * 0.02)) - 0.5);
+      float d = hgt - (0.08 + 0.07 * fk + wave);
+      a += smoothstep(-0.03, 0.02, d) * exp(-max(d, 0.0) * (6.0 + 2.4 * fk)) * (0.35 + 0.65 * fbm(vec2(ax * 6.0 + fk * 13.0, uTime * 0.05))) * (0.7 - 0.2 * fk);
     }
-    a *= 0.55 + 0.45 * smoothstep(0.15, 0.75, fbm(vec2(ax * 0.45, uTime * 0.01)));
-    vec3 aur = mix(vec3(0.26, 0.62, 1.0), vec3(0.46, 0.42, 1.0), smoothstep(0.05, 0.32, hgt));
-    col += aur * a * 1.45 * smoothstep(0.0, 0.05, hgt);
-    col += vec3(0.30, 0.55, 1.0) * exp(-hgt * 60.0) * 0.10;
-  } else if (y <= base) {
-    float t = (y - top) / max(1.0, base - top);
-    col = mix(vec3(0.050, 0.060, 0.100), vec3(0.020, 0.026, 0.050), t);
-    col += vec3(0.35, 0.60, 1.0) * exp(-(y - top) / (uRes.y * 0.0045)) * 0.30;
-    float seam = abs(fract(th / uStep + 0.5) - 0.5) * uStep * uP / s;
-    col += vec3(1.0) * smoothstep(1.4, 0.0, seam) * 0.022;
-    vec2 q = vec2(x / (uPlate.x * 0.85), y / (uPlate.y * 0.95));
-    col += vec3(0.22, 0.42, 0.95) * exp(-dot(q, q) * 1.4) * 0.17;
-  } else {
-    float t = (y - base) / max(1.0, uRes.y - uYc - base);
-    col = mix(vec3(0.030, 0.052, 0.115), vec3(0.008, 0.012, 0.028), smoothstep(0.0, 1.0, t));
-    vec2 q = vec2(x / uPool.y, (y - uPool.x) / uPool.z);
-    col += vec3(0.16, 0.36, 0.95) * exp(-dot(q, q) * 1.2) * 0.55;
-    col += vec3(0.30, 0.55, 1.0) * exp(-(y - base) / (uRes.y * 0.006)) * 0.22;
+    col += vec3(0.20, 0.36, 0.42) * a * 0.55 * smoothstep(0.0, 0.05, hgt);
   }
+  float t = clamp((y - top) / max(1.0, base - top), 0.0, 1.0);
+  vec3 wall = mix(vec3(0.098, 0.100, 0.106), vec3(0.070, 0.072, 0.077), t);
+  float seam = abs(fract(th / uStep + 0.5) - 0.5) * uStep * uP / s;
+  wall -= (1.0 - smoothstep(0.0, 1.6, seam)) * 0.016;
+  vec2 q = vec2(x / (uPlate.x * 0.98), (y + uPlate.y * 0.22) / (uPlate.y * 0.92));
+  wall += lamp * exp(-dot(q, q) * 1.25) * 0.17;
+  wall += vec3(1.0) * exp(-max(0.0, y - top) / (uRes.y * 0.003)) * 0.05;
+  col = mix(col, wall, smoothstep(top - 1.5, top + 1.5, y));
+  float ft = max(0.0, y - base);
+  vec3 flo = mix(vec3(0.058, 0.060, 0.065), vec3(0.040, 0.042, 0.046), smoothstep(0.0, 1.0, ft / max(1.0, uRes.y - uYc - base)));
+  flo *= 1.0 - 0.45 * exp(-ft / (uRes.y * 0.010));
+  float foot = uPlate.y * 0.53, dn = max(0.0, y - foot);
+  float blur = 3.0 + dn * 0.30;
+  float mx = 1.0 - smoothstep(uPlate.x * 0.5 - blur, uPlate.x * 0.5 + blur, abs(x));
+  flo += uTint * mx * smoothstep(0.0, 1.0 + 0.04 * uPlate.y, y - foot) * exp(-dn / (uPlate.y * 0.20)) * 0.20;
+  vec2 g = vec2(x / (uPlate.x * 1.15), (y - foot) / (uPlate.y * 0.42));
+  flo += lamp * exp(-dot(g, g) * 1.3) * 0.055;
+  col = mix(col, flo, smoothstep(base - 1.5, base + 1.5, y));
+  col += (hash(fc + fract(uTime)) - 0.5) / 200.0;
   gl_FragColor = vec4(col, 1.0);
 }`;
+  /* a poster's paper, 0 to 1 a channel: the color its lamp and its mirror on the floor take; between two stops, between the two */
+  const PAPER = [238, 237, 233], GRAY = [92, 96, 104];
+  const paperOf = (st) => (!st ? PAPER : st.kind === "section" ? st.sec.rgb : st.kind === "news" ? GRAY : PAPER);
+  function tintAt(pos) {
+    const n = nStops(), i = Math.floor(pos), f = pos - i, at = (k) => paperOf(S.stops[((k % n) + n) % n]);
+    const a = at(clamp(i, G.closed ? i : 0, G.closed ? i : n - 1)), b = at(G.closed ? i + 1 : Math.min(n - 1, i + 1));
+    return a.map((v, k) => (v + (b[k] - v) * smooth(clamp(f, 0, 1))) / 255);
+  }
   function makeSky(canvas) {
     let gl;
     try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" }); } catch (_) { gl = null; }
@@ -1176,7 +1172,7 @@ void main() {
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uYaw", "uYc", "uP", "uTop", "uBase", "uPool", "uStep", "uPlate", "uXc"].forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
+      ["uRes", "uTime", "uYaw", "uYc", "uP", "uTop", "uBase", "uStep", "uPlate", "uXc", "uTint"].forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
       return {
         draw(t) {
           const k = (S.lowFps ? 0.35 : 0.5) * Math.min(2, devicePixelRatio || 1);
@@ -1191,7 +1187,7 @@ void main() {
           gl.uniform1f(u.uP, G.P * k);
           gl.uniform1f(u.uTop, wall * 0.84 * G.h * k);
           gl.uniform1f(u.uBase, wall * 0.62 * G.h * k);
-          gl.uniform3f(u.uPool, 0.62 * G.h * k, 0.62 * G.w * k, 0.16 * G.h * k);
+          gl.uniform3fv(u.uTint, tintAt(S.pos));
           gl.uniform1f(u.uStep, G.step);
           gl.uniform2f(u.uPlate, G.w * k, G.h * k);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1450,7 +1446,7 @@ void main() {
     d.inner.addEventListener("pointercancel", up);
   }
   const eyebrow = (...kids) => h("p", { class: "nw-dlg-eye" }, kids);
-  const stopNum = (k) => (k >= 0 ? `${pad(k + 1)} / ${pad(nStops())} · ` : "");
+  const stopNum = (k) => (k >= 0 ? `${k + 1} of ${nStops()}. ` : "");
 
 
   /* ---------------------------------------------------------------- a story */
@@ -1489,7 +1485,7 @@ void main() {
       nx.length ? part("What to watch", null, h("ul", { class: "nw-lx-nx" }, nx.map((x) => h("li", {},
         h("span", { class: "d" }, x.date && dayOf(x.date) ? dayOf(x.date) : "Date to come"), h("span", { class: "w" }, x.what))))) : null),
     others ? part("Sources", "is-src", h("ul", { class: "nw-lx-src" }, srcs.map((x) => h("li", {}, httpsOf(x.url) ? extLink(httpsOf(x.url), x.source || host(x.url)) : x.source,
-      x.published && whenSrc(x.published) ? h("span", { class: "t" }, ` · ${whenSrc(x.published)}`) : null)))) : null,
+      x.published && whenSrc(x.published) ? h("span", { class: "t" }, `, ${whenSrc(x.published)}`) : null)))) : null,
     L.portfolio ? part("For the Claude Portfolio", "is-cp", h("p", {}, L.portfolio, " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio"))) : null];
   }
   /* a story: its section and time, the title, its lesson's figure, its companies, its facts; then why it matters (its
@@ -1513,16 +1509,16 @@ void main() {
       }
     };
     /* Previous and Next keep the focus on themselves as the sheet changes story */
-    const prev = n > 1 ? h("button", { type: "button", class: "nw-act", "data-act": "prev", onclick: () => walk(-1, "prev") }, "‹ Previous") : null;
-    const next = n > 1 ? h("button", { type: "button", class: "nw-act", "data-act": "next", onclick: () => walk(1, "next") }, "Next ›") : null;
+    const prev = n > 1 ? h("button", { type: "button", class: "nw-act", "data-act": "prev", onclick: () => walk(-1, "prev") }, "Previous") : null;
+    const next = n > 1 ? h("button", { type: "button", class: "nw-act", "data-act": "next", onclick: () => walk(1, "next") }, "Next") : null;
     setEc(d.el, x.rgb);
-    show(d, eyebrow(secTag(x), ` · ${when(it.published, it.date_only)}`), [
+    show(d, eyebrow(secTag(x), ` ${when(it.published, it.date_only)}`), [
       h("h2", { id: "nw-story-h", class: "nw-st-ttl" }, it.title),
       L ? lessonFig(L) : null,
       tks.length ? h("div", { class: "nw-chips" }, tks.map((t) => companyChip(t, 24, "nw-chip"))) : null,
-      (it.facts || []).length ? h("ol", { class: "nw-facts" }, it.facts.map((f, j) => h("li", {}, h("span", { class: "nw-fn", "aria-hidden": "true" }, pad(j + 1)), h("span", {}, f)))) : null,
+      (it.facts || []).length ? h("p", { class: "nw-prose nw-fx" }, it.facts.map(stop1).join(" ")) : null,
       L ? lessonParts(L, "h3", it) : it.why ? [h("h3", { class: "nw-why-h" }, "Why it matters"), h("p", { class: "nw-why" }, it.why)] : null,
-      h("div", { class: "nw-srcrow" }, h("p", { class: "nw-srcline" }, `${it.source} · ${when(it.published, it.date_only)}${host(it.url) ? ` · ${host(it.url)}` : ""}`),
+      h("div", { class: "nw-srcrow" }, h("p", { class: "nw-srcline" }, `${it.source}, ${when(it.published, it.date_only)}${host(it.url) ? `, ${host(it.url)}` : ""}`),
         h("div", { class: "nw-acts" }, it.url ? act({ label: "Read the source", href: it.url, main: true }) : null, prev, next)),
     ], o.focusAct === "prev" ? prev : o.focusAct === "next" ? next : null);
     S.url.story = it.id;
@@ -1538,7 +1534,7 @@ void main() {
     const part = (title, cls, ...kids) => h("section", { class: `nw-lx${cls ? ` ${cls}` : ""}` }, h(hx, { class: "nw-lx-h" }, title), kids);
     return [h("div", { class: "nw-cx-body" }, listOf(c.body).map((x) => h("p", { class: "nw-prose" }, x))),
       ex ? part("Worked example", "is-ex", ex.title ? h("p", { class: "nw-cx-ex" }, ex.title) : null,
-        steps.length ? h("ol", { class: "nw-facts nw-cx-steps" }, steps.map((x, j) => h("li", {}, h("span", { class: "nw-fn", "aria-hidden": "true" }, pad(j + 1)), h("span", {}, x)))) : null) : null,
+        steps.length ? h("ol", { class: "nw-facts nw-cx-steps" }, steps.map((x) => h("li", {}, x))) : null) : null,
       terms.length ? part("Terms", null, h("dl", { class: "nw-cx-terms" }, terms.map((t) => h("div", {}, h("dt", {}, t.term), h("dd", {}, t.means))))) : null,
       srcs.length ? part("Sources", "is-src", h("ul", { class: "nw-lx-src" }, srcs.map((x) => h("li", {}, httpsOf(x.url) ? extLink(httpsOf(x.url), x.source || host(x.url)) : x.source)))) : null];
   }
@@ -1548,11 +1544,11 @@ void main() {
     if (!c) return;
     const d = surface("concept", "modal"), L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets"), it = conceptStory(c);
     setEc(d.el, x.rgb);
-    show(d, eyebrow(h("b", {}, "Concept of the day"), L ? [" · ", secTag(x)] : null), [
+    show(d, eyebrow(h("b", {}, "Concept of the day"), L ? [" ", secTag(x)] : null), [
       h("h2", { id: "nw-concept-h", class: "nw-st-ttl" }, c.title),
       conceptBody(c, "h3"),
       it ? h("div", { class: "nw-srcrow" }, h("div", { class: "nw-acts" },
-        act({ label: `The story: ${bare(it.title)}`, arrow: "→", cls: "is-wrap", run: () => { closeDlg(d); openStory(it); } }))) : null,
+        act({ label: `The story: ${bare(it.title)}`, cls: "is-wrap", run: () => { closeDlg(d); openStory(it); } }))) : null,
     ]);
   }
   /* a story as a line: its mark, its title and its source and time; it opens the story */
@@ -1563,7 +1559,7 @@ void main() {
     if (!x) return;
     const d = surface("section", "side");
     setEc(d.el, x.rgb);
-    show(d, eyebrow(secTag(x), S.D.edition ? ` · ${dayOf(S.D.edition)}` : ""), [
+    show(d, eyebrow(secTag(x), S.D.edition ? ` ${dayOf(S.D.edition)}` : ""), [
       h("h2", { id: "nw-section-h", class: "nw-dlg-ttl is-26" }, x.name),
       h("p", { class: "nw-help" }, `${plural(x.list.length, "story", "stories")}, the most important first. Each line opens its story.`),
       h("ul", { class: "nw-wl nw-an-l" }, x.list.map(newsRow))]);
@@ -1572,13 +1568,13 @@ void main() {
   function openAllNews() {
     const D = S.D, d = surface("news", "side");
     const watch = D.watch || [], wire = D.wire || [];
-    show(d, eyebrow(h("b", {}, "All of today's news"), D.edition ? ` · ${dayOf(D.edition)}` : ""), [
+    show(d, eyebrow(h("b", {}, "All of today's news"), D.edition ? ` ${dayOf(D.edition)}` : ""), [
       h("h2", { id: "nw-news-h", class: "nw-dlg-ttl is-26" }, "Every story, date and filing"),
       h("p", { class: "nw-help" }, `${plural(S.stories.length, "story", "stories")} by section, then the week ahead and the wire. Each line opens its story or its source.`),
       S.secs.map((x) => h("section", { class: "nw-wg", style: ecStyle(x.rgb) }, h("h3", { class: "nw-wg-h is-sec" }, h("i", { "aria-hidden": "true" }), x.name,
-        h("span", { class: "nw-an-hs" }, ` · ${x.list.length}`)), h("ul", { class: "nw-wl nw-an-l" }, x.list.map(newsRow)))),
-      watch.length ? h("section", { class: "nw-wg" }, h("h3", { class: "nw-wg-h" }, "Week ahead", h("span", { class: "nw-an-hs" }, " · times in Berlin")), weekAhead(watch)) : null,
-      wire.length ? wireGroups(wire, "The wire · ") : null,
+        h("span", { class: "nw-an-hs" }, ` ${x.list.length}`)), h("ul", { class: "nw-wl nw-an-l" }, x.list.map(newsRow)))),
+      watch.length ? h("section", { class: "nw-wg" }, h("h3", { class: "nw-wg-h" }, "Week ahead", h("span", { class: "nw-an-hs" }, " Times in Berlin")), weekAhead(watch)) : null,
+      wire.length ? wireGroups(wire, "The wire: ") : null,
     ]);
   }
 
@@ -1615,10 +1611,10 @@ void main() {
     const toMap = !mapKey ? null : onMap ? act({ label: "Back to the map", run: () => closeDlg(d) })
       : hook ? act({ label: "Show on the map", run: () => { shown = true; closeDlg(d); hook.show(t, mapKey); } })
         : h("a", { class: "nw-act", href: `#/markets?map=${mapKey}&co=${encodeURIComponent(t)}` }, h("span", {}, "See it on Market Maps ", h("span", { "aria-hidden": "true" }, "→")));
-    show(d, h("div", { class: "nw-co-id" }, tile(t, 48), h("div", {}, h("h2", { id: "nw-company-h" }, nameOf(t)), h("p", {}, `${t}${ex.length ? ` · ${ex.join(", ")}` : ""}`))), [
+    show(d, h("div", { class: "nw-co-id" }, tile(t, 48), h("div", {}, h("h2", { id: "nw-company-h" }, nameOf(t)), h("p", {}, `${t}${ex.length ? `, ${ex.join(", ")}` : ""}`))), [
       figs,
       where,
-      filings.length ? h("h3", { class: "nw-co-h" }, "From its filings", p.period ? [" · twelve months to ", h("span", { class: "nw-nb" }, day(p.period))] : null) : null,
+      filings.length ? h("h3", { class: "nw-co-h" }, "From its filings", p.period ? [", twelve months to ", h("span", { class: "nw-nb" }, day(p.period))] : null) : null,
       filings.length ? h("div", { class: "nw-co-trio" }, filings) : null,
       stories.length || wires.length ? h("h3", { class: "nw-co-h" }, "In today's briefing") : null,
       stories.length || wires.length ? h("ul", { class: "nw-co-today" },
@@ -1647,8 +1643,7 @@ void main() {
     const d = dateOf(w.time), tm = w.date_only || isNaN(d) ? "" : (({ hour, minute }) => `${hour}:${minute}`)(parts(F_HM, d));
     return h("li", { class: "nw-wr" }, bank ? instTile(w.source, 32) : tile(w.ticker || initials(who), 32),
       card ? h("button", { type: "button", class: "nw-wr-who", onclick: () => openCompany(w.ticker) }, who) : h("span", { class: "nw-wr-who" }, who),
-      h("a", { class: "nw-wr-go", href: w.url, target: "_blank", rel: "noopener" }, h("span", { class: "it" }, item), tm ? h("span", { class: "tm" }, tm) : null,
-        h("span", { class: "ar", "aria-hidden": "true" }, "↗"), newTab()));
+      h("a", { class: "nw-wr-go", href: w.url, target: "_blank", rel: "noopener" }, h("span", { class: "it" }, item), tm ? h("span", { class: "tm" }, tm) : null, newTab()));
   }
   function wireGroups(wire, pre = "") {
     const newest = (a, b) => dateOf(b.time) - dateOf(a.time);
@@ -1678,9 +1673,9 @@ void main() {
     const d = surface("contents", "sheet");
     const rows = S.stops.map((s, i) => h("li", {}, h("button", { type: "button", class: `nw-cr${s.sec ? " is-sec" : ""}`, style: s.sec ? ecStyle(s.sec.rgb) : null,
       "aria-current": i === S.focal ? "true" : null, onclick: () => { closeDlg(d); go(i); } },
-    h("span", { class: "n" }, pad(i + 1)), h("span", { class: "l" }, s.label), s.sec ? h("span", { class: "c" }, String(s.sec.list.length)) : null)));
+    h("span", { class: "l" }, s.label), s.sec ? h("span", { class: "c" }, String(s.sec.list.length)) : null)));
     show(d, h("h2", { id: "nw-contents-h", class: "nw-c-ttl" }, "Contents"),
-      [h("ol", { class: "nw-cl" }, rows), deskLine(S.D, "nw-c-desks"), h("div", { class: "nw-c-foot" }, viewSwitch(), aboutBtn("nw-act"))]);
+      [h("ol", { class: "nw-cl" }, rows), h("div", { class: "nw-c-foot" }, viewSwitch(), aboutBtn("nw-act"))]);
     const cur = d.body.querySelector("[aria-current='true']");
     if (cur) d.body.scrollTop = Math.max(0, cur.offsetTop - d.body.clientHeight / 2 + cur.offsetHeight / 2);
   }
@@ -1698,132 +1693,78 @@ void main() {
      way to its part); a card in two parts, the story (source, time, title, facts) and its reading (the key figure, why it
      matters, the companies, the way to its lesson), side by side on a section's first card. */
   const hm = (iso) => { const d = dateOf(iso); if (isNaN(d)) return ""; const p = parts(F_HM, d); return `${p.hour}:${p.minute}`; };
-  /* the next edition: the next weekday night at 23:45 Berlin; left out once that night has passed (a late edition) */
-  function nextEdition(D) {
-    let d = dateOf(D.edition || String(D.generated_at || "").slice(0, 10));
-    if (isNaN(d)) return "";
-    do { d = new Date(d.getTime() + 864e5); } while (d.getUTCDay() % 6 === 0);
-    return Date.now() > d.getTime() + 12 * 36e5 ? "" : `${dayOf(d.toISOString().slice(0, 10))}, 23:45 Berlin`;
-  }
-  /* the newsroom in one line, in both views: who writes it, from what, how much, and when the next edition comes; it opens
-     Sources and method */
-  function deskLine(D, cls) {
-    if (!D) return null;
-    const nx = nextEdition(D), wire = (D.wire || []).length;
-    return h("p", { class: cls || "nw-desks" }, h("button", { type: "button", class: "nw-desks-b", onclick: openAbout },
-      h("span", { class: "a" }, "Written overnight by three Claude desks from primary sources"),
-      h("span", { class: "b" }, [plural(S.stories.length, "story", "stories"), wire ? plural(wire, "release or filing", "releases and filings") : null,
-        nx ? `Next edition ${nx}` : null].filter(Boolean).map((x) => h("span", {}, x)))));
-  }
   const F_KEY = fmtTZ({ year: "numeric", month: "2-digit", day: "2-digit" });
   const dayKey = (iso) => { const d = dateOf(iso); if (isNaN(d)) return ""; const p = parts(F_KEY, d); return `${p.year}-${p.month}-${p.day}`; };
-  const extLink = (href, ...kids) => h("a", { href, target: "_blank", rel: "noopener" }, kids, " ", h("span", { "aria-hidden": "true" }, "↗"), newTab());   // the arrow never wraps alone
-  /* the week ahead: one row a day (the day, then its dates: the time in Berlin, what, the source) */
+  const extLink = (href, ...kids) => h("a", { href, target: "_blank", rel: "noopener" }, kids, newTab());
+  /* the week ahead: a row a date (its day, its time in Berlin, what, the source) */
   function weekAhead(list) {
-    const by = new Map();
-    list.slice().sort((a, b) => dateOf(a.when) - dateOf(b.when)).forEach((w) => {
-      const k = dayKey(w.when) || "later";
-      if (!by.has(k)) by.set(k, []);
-      by.get(k).push(w);
-    });
-    return h("ol", { class: "nw-wk" }, [...by.values()].map((ws) => {
-      const d = dateOf(ws[0].when), p = isNaN(d) ? null : parts(F_DAY, d);
-      return h("li", { class: "nw-wk-d" },
-        h("p", { class: "nw-wk-day" }, p ? [h("span", { class: "wd" }, p.weekday), " ", h("span", { class: "dn" }, p.day), " ", h("span", { class: "mo" }, p.month)] : "Later"),
-        h("ul", { class: "nw-wk-l" }, ws.map((w) => h("li", { class: "nw-wk-e" },
-          h("p", { class: "t" }, w.date_only ? "" : hm(w.when)),
-          h("div", { class: "b" }, h("p", { class: "w" }, w.what),
-            w.source || w.url ? h("p", { class: "s" }, w.url ? extLink(w.url, w.source || host(w.url)) : w.source) : null)))));
+    let last = "";
+    return h("ol", { class: "bf-wk" }, list.slice().sort((a, b) => dateOf(a.when) - dateOf(b.when)).map((w) => {
+      const d = dateOf(w.when), p = isNaN(d) ? null : parts(F_DAY, d), day = p ? `${p.weekday} ${p.day} ${p.month}` : "Later", same = day === last;
+      last = day;
+      return h("li", { class: same ? "is-same" : null }, h("p", { class: "d" }, h("b", { class: same ? "sr-only" : null }, day), w.date_only ? null : h("span", {}, hm(w.when))),
+        h("p", { class: "w" }, w.what, w.source || w.url ? [" ", h("span", { class: "s" }, w.url ? extLink(w.url, w.source || host(w.url)) : w.source)] : null));
     }));
   }
-  /* a story as a card, in two parts (1 Dec 2026). The story: its mark, source (the link) and time; the title, which opens
-     its sheet (the whole card is its target); the facts. Its reading: its lesson's key figure, why it matters, its
-     companies, the way to its lesson's explanation. A section's first card sets the two side by side; a card with nothing
-     to read beside it (is-solo) is one column. */
-  function storyCard(it, lead) {
+  /* 22 Dec 2026: the page as a paper. Three columns shared by every part: the section's name, the story, what it means. A
+     story: its mark, source (the link) and time; the title, which opens its sheet; its facts as running text. Beside it:
+     its lesson's key figure on the section's color, why it matters, its companies and the way to its lesson. */
+  function storyRow(it, lead) {
     const tks = tickersOf(it), L = lessonOf(it), F = L ? figOf(L) : null;
-    const side = [F ? h("p", { class: "nw-card-fig" }, h("b", {}, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
-      it.why ? h("p", { class: "nw-card-why" }, h("b", {}, "Why it matters "), it.why) : null,
-      tks.length || L ? h("div", { class: "nw-card-b" }, tks.length ? h("div", { class: "nw-art-co" }, tks.map((t) => companyChip(t, 22, "nw-art-chip"))) : null,
-        L ? h("p", { class: "nw-card-a" }, act({ label: "What it moves and what to watch", arrow: "→", run: () => openStory(it) })) : null) : null].filter(Boolean);
-    return h("article", { class: `nw-card${lead ? " is-lead" : ""}${F ? " has-fig" : ""}${side.length ? "" : " is-solo"}`, id: `nw-${it.id}`, "aria-labelledby": `nw-${it.id}-h` },
-      h("div", { class: "nw-card-l" },
-        h("p", { class: "nw-card-m" }, itemMark(it, 22), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source),
-          h("span", { class: "t" }, when(it.published, it.date_only))),
-        h("h3", { id: `nw-${it.id}-h`, class: "nw-card-h" }, h("button", { type: "button", class: "nw-card-go", onclick: () => openStory(it) }, it.title)),
-        (it.facts || []).length ? h("ul", { class: "nw-card-f" }, it.facts.map((f) => h("li", {}, f))) : null),
-      side.length ? h("div", { class: "nw-card-r" }, side) : null);
+    const side = [F ? h("p", { class: "bf-fig" }, h("b", { style: `--n:${Math.max(4, String(F.value).length)}` }, String(F.value)), F.label ? h("span", {}, F.label) : null) : null,
+      it.why ? h("p", { class: "bf-why" }, h("b", {}, "Why it matters."), " ", stop1(it.why)) : null,
+      tks.length ? h("p", { class: "bf-co" }, tks.map((t) => companyChip(t, 22, "bf-chip"))) : null,
+      L ? h("p", { class: "bf-more" }, act({ label: "What it moves and what to watch", run: () => openStory(it) })) : null].filter(Boolean);
+    return h("article", { class: `bf-st${lead ? " is-lead" : ""}${side.length ? "" : " is-solo"}`, id: `nw-${it.id}`, "aria-labelledby": `nw-${it.id}-h` },
+      h("div", { class: "bf-l" },
+        h("h3", { id: `nw-${it.id}-h`, class: "bf-h" }, h("button", { type: "button", onclick: () => openStory(it) }, it.title)),
+        h("p", { class: "bf-src" }, itemMark(it, 20), h("span", { class: "s" }, it.url ? extLink(it.url, it.source) : it.source), h("span", { class: "t" }, when(it.published, it.date_only))),
+        (it.facts || []).length ? h("p", { class: "bf-f" }, it.facts.map(stop1).join(" ")) : null),
+      side.length ? h("div", { class: "bf-r" }, side) : null);
   }
-  /* a section: its header in its color and its count, the first story across the page, the others two by two */
-  function sectionBlock(x) {
-    const hid = `nw-l-${x.id}-h`, [lead, ...rest] = x.list;
-    return h("section", { class: "nw-ls nw-sec", id: `nw-l-${x.id}`, "aria-labelledby": hid, style: ecStyle(x.rgb) },
-      h("h2", { id: hid, class: "nw-sec-h", tabindex: "-1" }, h("i", { "aria-hidden": "true" }), h("span", { class: "nm" }, x.name),
-        h("span", { class: "nw-ls-n" }, plural(x.list.length, "story", "stories"))),
-      storyCard(lead, true),
-      rest.length ? h("div", { class: `nw-cards${rest.length === 1 ? " is-1" : ""}` }, rest.map((it) => storyCard(it, false))) : null);
-  }
+  const part = (id, cls, rgb, name, small, ...kids) => h("section", { class: `bf-sec${cls ? ` ${cls}` : ""}`, id, "aria-labelledby": `${id}-h`, style: rgb ? ecStyle(rgb) : null },
+    h("div", { class: "bf-sec-h" }, h("h2", { id: `${id}-h`, tabindex: "-1" }, name), small ? h("p", {}, small) : null), h("div", { class: "bf-b" }, kids));
+  const sectionBlock = (x) => part(`nw-l-${x.id}`, "is-sec", x.rgb, x.name, plural(x.list.length, "story", "stories"), x.list.map((it, i) => storyRow(it, i === 0)));
+  /* the concept: what it is, then the worked example and the terms beside it */
   function conceptBlock(c) {
     const L = lessonById(c.lesson_id), x = secOf(L ? lessonSec(L) : "markets");
-    return h("section", { class: "nw-ls nw-sec nw-cxs", id: "nw-l-concept", "aria-labelledby": "nw-l-concept-h", style: ecStyle(x.rgb) },
-      h("h2", { id: "nw-l-concept-h", class: "nw-sec-h", tabindex: "-1" }, h("i", { "aria-hidden": "true" }), h("span", { class: "nm" }, "Concept of the day"),
-        L ? h("span", { class: "nw-ls-n" }, x.name) : null),
-      h("div", { class: `nw-card is-lead is-concept${c.example && (c.example.title || listOf(c.example.steps).length) ? " has-ex" : ""}` },
-        h("h3", { class: "nw-lsn-t" }, c.title), conceptBody(c, "h4")));
+    const ex = c.example && (c.example.title || listOf(c.example.steps).length) ? c.example : null, steps = ex ? listOf(ex.steps) : [];
+    const terms = (Array.isArray(c.terms) ? c.terms : []).filter((t) => t && t.term && t.means), srcs = srcsOf(c);
+    return part("nw-l-concept", "is-concept", L ? x.rgb : null, "Concept of the day", null,
+      h("div", { class: "bf-st is-lead" }, h("div", { class: "bf-l" }, h("h3", { class: "bf-h" }, c.title), listOf(c.body).map((t) => h("p", { class: "bf-f" }, t)),
+        terms.length ? h("dl", { class: "bf-terms" }, terms.map((t) => h("div", {}, h("dt", {}, t.term), h("dd", {}, t.means)))) : null,
+        srcs.length ? h("p", { class: "bf-src" }, "Source: ", srcs.map((y, i) => [i ? ", " : "", httpsOf(y.url) ? extLink(httpsOf(y.url), y.source || host(y.url)) : y.source])) : null),
+      ex ? h("div", { class: "bf-r bf-ex" }, h("h4", {}, ex.title || "Worked example"), steps.length ? h("ol", {}, steps.map((t) => h("li", {}, t))) : null) : null));
   }
   function listView(D) {
     const [first, ...rest] = sentences(D.lede);
     const watch = D.watch || [], wireL = D.wire || [];
-    const head = (id, title, small, ...kids) => h("section", { class: "nw-ls", id, "aria-labelledby": `${id}-h` },
-      h("h2", { id: `${id}-h`, class: "nw-ls-h", tabindex: "-1" }, h("span", { class: "nm" }, title), small ? h("small", {}, small) : null), kids);
     const cpt = conceptOf(D);
-    const wk = watch.length ? head("nw-l-watch", "Week ahead", "Times in Berlin", weekAhead(watch)) : null;
     const wdays = [...new Set(wireL.map((x) => (x.time || "").slice(0, 10)))].sort();
-    const wire = wireL.length ? head("nw-l-wire", "The wire", `${wdays.length === 1 ? `${dayOf(wdays[0])} · ` : ""}every central bank release and S&P 500 current report, unedited`,
-      h("p", { class: "nw-help" }, "A Form 8-K is a current report a company files with the SEC when something material happens; each line names its items and opens its source."),
+    const wire = wireL.length ? part("nw-l-wire", "is-wire", null, "The wire", `Every central bank release and S&P 500 current report (Form 8-K)${wdays.length === 1 ? ` of ${dayOf(wdays[0])}` : ""}, unedited. Each line opens its source.`,
       h("div", { class: "nw-wire-g" }, wireGroups(wireL))) : null;
-    /* the sections' row: each section in its color, then the concept, the week ahead and the wire */
-    const toc = [...S.secs.map((x) => [`nw-l-${x.id}`, x.name, x.rgb]), cpt ? ["nw-l-concept", "Concept"] : null,
-      wk ? ["nw-l-watch", "Week ahead"] : null, wire ? ["nw-l-wire", "Wire"] : null].filter(Boolean);
-    const snav = toc.length > 1 ? h("nav", { class: "nw-snav", "aria-label": "Sections" }, h("div", { class: "nw-wrap" },
-      h("ul", { class: "nw-snav-l" }, toc.map(([id, label, rgb]) => h("li", {}, h("button", { type: "button", "data-to": id, class: rgb ? "is-sec" : null,
-        style: rgb ? ecStyle(rgb) : null, onclick: () => jumpTo(id) }, rgb ? h("i", { "aria-hidden": "true" }) : null, label)))))) : null;
+    /* the sections' row: each section in its color, then the concept and the wire */
+    const toc = [...S.secs.map((x) => [`nw-l-${x.id}`, x.name, x.rgb]), cpt ? ["nw-l-concept", "Concept"] : null, wire ? ["nw-l-wire", "Wire"] : null].filter(Boolean);
+    const snav = toc.length > 1 ? h("nav", { class: "nw-snav", "aria-label": "Sections" }, h("ul", { class: "nw-snav-l bf-w" }, toc.map(([id, label, rgb]) => h("li", {},
+      h("button", { type: "button", "data-to": id, class: rgb ? "is-sec" : null, style: rgb ? ecStyle(rgb) : null, onclick: () => jumpTo(id) }, label))))) : null;
     const lede = first || "The day in markets";
     /* the Room / Page switch needs the WebGL probe: drawn now when this session knows the answer, else once the page is idle */
-    const sw = h("div", { class: "nw-l-sw" });
+    const sw = h("div", { class: "bf-sw" });
     const fillSw = () => { if (!sw.firstChild && S.mode === "list" && glOk()) sw.append(viewSwitch()); };
     if (glKnown()) fillSw();
     else (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { if (sw.isConnected) fillSw(); }, { timeout: 2500 });
-    /* "In this edition" (1 Dec 2026): a row a section (its color, its name, its count, its first headline), the day's mix
-       as a hairline of the sections' colors, then the concept, the week ahead and the wire; each row is a way to its part.
-       More than four sections: the headlines take one line (on a phone the rows go, 2 Dec 2026: the sections' row under the
-       masthead is the way to each section) */
-    const part = (id, label, value) => h("li", {}, h("button", { type: "button", onclick: () => jumpTo(id) }, h("span", { class: "n" }, label), h("span", { class: "v" }, value)));
-    const index = h("nav", { class: "nw-l-idx", "aria-labelledby": "nw-l-idx-h" },
-      h("div", { class: "nw-l-idx-h" }, h("h2", { id: "nw-l-idx-h" }, "In this edition"),
-        h("p", {}, `${plural(S.secs.length, "section", "sections")} · ${plural(S.stories.length, "story", "stories")}`)),
-      h("span", { class: "nw-l-mix", "aria-hidden": "true" }, S.secs.map((x) => h("i", { style: `flex:${x.list.length};background:rgb(${x.rgb.join(", ")})` }))),
-      h("ul", { class: `nw-l-secs${S.secs.length > 4 ? " is-many" : ""}`, "aria-label": "Today's sections" }, S.secs.map((x) => h("li", {}, h("button", { type: "button", style: ecStyle(x.rgb),
-        "aria-label": `${x.name}, ${plural(x.list.length, "story", "stories")}: ${bare(x.list[0].title)}`, onclick: () => jumpTo(`nw-l-${x.id}`) },
-      h("i", { "aria-hidden": "true" }), h("span", { class: "n" }, x.name), h("b", { "aria-hidden": "true" }, String(x.list.length)), h("span", { class: "t" }, x.list[0].title))))),
-      cpt || wk || wire ? h("ul", { class: "nw-l-more", "aria-label": "Also in this edition" }, cpt ? part("nw-l-concept", "Concept of the day", cpt.title) : null,
-        wk ? part("nw-l-watch", "Week ahead", plural(watch.length, "date", "dates")) : null,
-        wire ? part("nw-l-wire", "The wire", plural(wireL.length, "release or filing", "releases and filings")) : null) : null);
     const ed = edition(D);
-    return h("div", { class: `nw-list${snav ? " has-snav" : ""}` },
-      h("header", { class: "nw-hero" }, h("div", { class: "nw-wrap" },
-        h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing")), sw),
-        h("div", { class: "nw-l-grid" },
-          h("div", { class: "nw-l-lead" },
-            ed ? h("p", { class: "nw-l-ed" }, h("span", { class: "is-long" }, ed), h("span", { class: "is-short" }, edition(D, true))) : null,
-            h("p", { class: `nw-l-lede${lede.length > 200 ? " is-long is-xl" : lede.length > 120 ? " is-long" : ""}` }, lede),
-            first && rest.length ? h("p", { class: "nw-l-deck" }, rest.join(" ")) : null,
-            S.lessons.length && D.portfolio_note ? h("p", { class: "nw-l-pnote" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null,
-            deskLine(D, "nw-desks nw-l-desks")),
-          index))),
+    return h("div", { class: `bf${snav ? " has-snav" : ""}` },
+      h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
+        ed ? h("p", { class: "bf-ed" }, h("span", { class: "is-long" }, ed), h("span", { class: "is-short" }, edition(D, true))) : null, sw),
+      h("div", { class: `bf-front bf-w${watch.length > 4 ? " is-row" : watch.length ? "" : " is-one"}` },
+        h("div", { class: "bf-lead" }, h("p", { class: "bf-lede" }, lede),
+          first && rest.length ? h("p", { class: "bf-deck" }, rest.join(" ")) : null,
+          S.lessons.length && D.portfolio_note ? h("p", { class: "bf-note" }, String(D.portfolio_note), " ", h("a", { href: "#/cp" }, "Open the Claude Portfolio")) : null,
+          h("p", { class: "bf-note" }, "Written each weekday night by Claude from primary sources. ", aboutBtn())),
+        watch.length ? h("aside", { class: "bf-watch", "aria-labelledby": "nw-l-watch-h" }, h("h2", { id: "nw-l-watch-h" }, "The week ahead"), weekAhead(watch), h("p", { class: "bf-tz" }, "Times in Berlin")) : null),
       snav,
-      h("div", { class: "nw-wrap nw-front" }, S.secs.map(sectionBlock), cpt ? conceptBlock(cpt) : null, wk, wire,
-        h("footer", { class: "nw-l-foot" }, h("p", { class: "nw-l-foot-l" }, LEGAL), h("p", { class: "nw-l-foot-r" }, aboutBtn()))));
+      h("div", { class: "bf-w" }, S.secs.map(sectionBlock), cpt ? conceptBlock(cpt) : null, wire, h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " ", aboutBtn()))));
   }
   /* a section from the row: scrolled to under the bars, its heading focused (no second scroll) */
   function jumpTo(id) {
@@ -1877,8 +1818,7 @@ void main() {
   }
 
   /* ================================================================ the page */
-  const quietPage = (cls, ...kids) => h("div", { class: `nw-list is-quiet${cls ? ` ${cls}` : ""}` }, h("header", { class: "nw-hero" }, h("div", { class: "nw-stars", "aria-hidden": "true" }),
-    h("div", { class: "nw-wrap" }, kids)));
+  const quietPage = (cls, ...kids) => h("div", { class: `bf is-quiet${cls ? ` ${cls}` : ""}` }, h("header", { class: "bf-mast bf-w" }, kids));
   /* while the edition loads: the masthead and the shapes of the lede and the close (still under reduced motion) */
   function loadingView() {
     const bar = (cls) => h("span", { class: `nw-sk ${cls}` });
@@ -1891,17 +1831,13 @@ void main() {
         h("span", { class: "nw-skr-pl", "aria-hidden": "true" }),
         h("span", { class: "nw-skr-w", "aria-hidden": "true" }, bar("is-eye"), bar("is-l1"), bar("is-l2"), bar("is-d1"))));
     }
-    return quietPage(null, h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
-      h("p", { class: "nw-l-ed", role: "status" }, "Loading the latest edition…"))),
-    h("div", { class: "nw-l-lead nw-skel", "aria-hidden": "true" }, bar("is-eye"), bar("is-l1"), bar("is-l2"), bar("is-d1"),
-      h("span", { class: "nw-sk-row" }, Array.from({ length: 6 }, () => h("span", { class: "nw-sk-c" }, bar("is-k"), bar("is-v"))))));
+    return quietPage(null, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"), h("p", { class: "bf-ed", role: "status" }, "Loading the latest edition…"));
   }
   /* no edition yet, or a failed load (then a way to try again without leaving the page) */
   function emptyView() {
-    return quietPage("is-state", h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
-      h("p", { class: "nw-l-ed" }, S.failed ? "This edition could not load." : "The first edition is on its way: a new one every weekday night, after the US close."))),
-    S.failed ? h("div", { class: "nw-l-acts" }, act({ label: "Try again", arrow: "→", main: true, run: () => { if (S.el && S.params !== undefined) Pages.news.render(S.el, S.params); } })) : null,
-    h("p", { class: "nw-l-legal" }, LEGAL));
+    return quietPage("is-state", h("h1", { id: "nw-h1", tabindex: "-1" }, "Markets Briefing"),
+      h("p", { class: "bf-ed" }, S.failed ? "This edition could not load." : "The first edition is on its way: a new one every weekday night, after the US close."),
+      S.failed ? h("div", { class: "bf-sw" }, act({ label: "Try again", main: true, run: () => { if (S.el && S.params !== undefined) Pages.news.render(S.el, S.params); } })) : null);
   }
   const query = (params) => ({ story: params && params.get("story"), co: params && params.get("co") });
   /* 29 Nov 2026: the maps have a page of their own; an older link to a map here (#/news?map=spx, the Claude Portfolio's
@@ -1959,7 +1895,7 @@ void main() {
     const [dg, lg] = await Promise.allSettled([api("/api/news/digest"), fetch("logos/index.json").then((r) => (r.ok ? r.json() : []))]);
     let fontsIn = false;
     try {
-      await Promise.race([Promise.all(["700 16px Inter", "600 16px Inter", "500 16px Inter"].map((f) => document.fonts.load(f))).then(() => { fontsIn = true; }),
+      await Promise.race([Promise.all(['700 16px "Instrument Sans"', '600 16px "Instrument Sans"', '500 16px "Instrument Sans"'].map((f) => document.fonts.load(f))).then(() => { fontsIn = true; }),
         new Promise((r) => setTimeout(r, 300))]);
     } catch (_) { /* the fallback font measures close enough */ }
     if (!fontsIn && onFonts && document.fonts && document.fonts.ready) document.fonts.ready.then(onFonts);

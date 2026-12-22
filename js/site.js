@@ -1,14 +1,12 @@
 "use strict";
-/* The site's shell, shared by every page (1 Dec 2026, the owner: "migliora di tanto il sito ... il design di tutto il
-   sito"). Two parts of the bar that index.html leaves empty:
-     the tape     one quiet line under the site bar with the last close of every figure on the markets board
-                  (/api/news/digest "board", the same figures as Market Maps' "The close"): honest labels (a fund's move
-                  reads "ETF"), the day they share, a figure of another day says its own, one more than three weekdays
-                  old is left out. It moves slowly when it does not fit (never under reduced motion, where it scrolls by
-                  hand) and stops under the pointer or the keyboard's focus. It is one link to Market Maps' "The close".
-     the byline   "by <author>" at the right of the bar on Markets Briefing and Market Maps (the Claude Portfolio says
-                  it under its question): publish.py's meta author and link rel=author on the public site, AUTHOR in
-                  the local app (the same as cp.js AUTHOR; keep the two in step).
+/* The site's shell, shared by every page: two parts of the bar that index.html leaves empty.
+     the closes   one still line under the site bar with the last close of the markets board (/api/news/digest "board", the
+                  figures of Market Maps' "The close"): a fund's move reads "ETF", a figure of another day says its own, one
+                  more than three weekdays old is left out. As many whole figures as fit; a link to Market Maps. (22 Dec
+                  2026: it no longer runs.)
+     the byline   "by <author>" at the right of the bar on Markets Briefing and Market Maps (the Claude Portfolio says it
+                  under its question): publish.py's meta author and link rel=author on the public site, AUTHOR in the local
+                  app (the same as cp.js AUTHOR; keep the two in step).
    Nodes are built with h() only. Styles: css/skin.css. */
 (function () {
   const AUTHOR = { name: "Vincenzo Silvestri", url: "https://www.linkedin.com/in/vincenzopiosilvestri" };
@@ -66,46 +64,30 @@
     try { board = ((await api("/api/news/digest")) || {}).board || []; } catch (_) { board = []; }
     const common = commonOf(board);
     const shown = board.filter((b) => !b.as_of || !common || bdays(b.as_of, common) <= 3);
-    const items = () => shown.map((b) => item(b, common)).filter(Boolean);
-    if (!common || items().length < 3) {                               // no board in this snapshot: the line is given back
+    const items = shown.map((b) => item(b, common)).filter(Boolean);
+    if (!common || items.length < 3) {                                 // no board in this snapshot: the line is given back
       DONE = false; el.hidden = true;
       document.documentElement.classList.remove("has-tape");
       window.dispatchEvent(new Event("resize"));
       return;
     }
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const track = h("div", { class: "site-tape-t" }, h("ul", { class: "site-tape-l" }, items()),
-      still ? null : h("ul", { class: "site-tape-l", "aria-hidden": "true" }, items()));
+    const list = h("ul", { class: "site-tape-l", "aria-hidden": "true" }, items);
     el.replaceChildren(h("a", { class: "site-tape-a", href: "#/markets",
       "aria-label": `The close, ${dayOf(common)}: ${shown.map((b) => words(b, common)).join("; ")}. Open Market Maps` },
-    h("span", { class: "site-tape-h", "aria-hidden": "true" }, h("i", {}), h("b", {}, "Close"), h("span", { class: "wd" }, ` ${dayOf(common).split(" ")[0]}`), ` ${dayOf(common).split(" ").slice(1).join(" ")}`),
-    h("span", { class: "site-tape-w", "aria-hidden": "true" }, track)));
+    h("span", { class: "site-tape-h", "aria-hidden": "true" }, `${dayOf(common)} close`), list));
     el.hidden = false;
     document.documentElement.classList.add("has-tape");
-    window.dispatchEvent(new Event("resize"));           // the room measures its stage again (it starts under the tape)
-    /* it moves only when the figures do not fit; the speed is the same at every width (about 26px a second) */
+    window.dispatchEvent(new Event("resize"));           // the room measures its stage again (it starts under this line)
+    /* whole figures only: the last ones step aside until the line fits (a phone keeps them all: there the line is swiped) */
     const fit = () => {
-      const one = track.firstElementChild, w = el.querySelector(".site-tape-w");
-      if (!one || !w) return;
-      w.style.maxWidth = "";
-      w.style.removeProperty("--tape-fade");
-      const over = !still && one.scrollWidth > w.clientWidth + 2;
-      el.classList.toggle("is-run", over);
-      track.style.setProperty("--tape-s", `${Math.max(30, Math.round(one.scrollWidth / 26))}s`);
-      /* standing still (reduced motion) it ends after a whole figure, never in the middle of one: the window closes where
-         the next figure would start and fades over the gap between the two (the rest by hand, or on Market Maps) */
-      if (still && one.scrollWidth > w.clientWidth + 2) {
-        const x0 = one.getBoundingClientRect().left, pad = parseFloat(getComputedStyle(one.firstElementChild).paddingRight) || 0;
-        let end = 0;
-        for (const li of one.children) { const r = li.getBoundingClientRect().right - x0; if (r + pad > w.clientWidth) break; end = r; }
-        if (end) { w.style.maxWidth = `${Math.ceil(end + pad)}px`; w.style.setProperty("--tape-fade", `${2 * pad}px`); }
-      }
+      items.forEach((x) => { x.hidden = false; });
+      if (innerWidth < 700) return;
+      for (let i = items.length - 1; i > 2 && list.scrollWidth > list.clientWidth + 1; i--) items[i].hidden = true;
     };
     fit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
     window.addEventListener("resize", fit, { passive: true });
-    /* the room hides the tape on a phone (skin.css): it measures itself again when it comes back */
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);     // it comes back from the room, where a phone hides it
   }
 
   function byline() {

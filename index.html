@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#06080e">
+<meta name="theme-color" content="#0b0c0e">
 <script>
 /* The brand loader (21 Nov 2026, the owner: "a loading before it opens, then an opening with an effect"): the first load
    in a tab only, never for a deep link (#/...?...) and never under reduced motion. While html[data-loader] is set the
@@ -20,8 +20,8 @@ try {
 <style>
 /* The loader: the night of Markets Briefing, the SV mark drawing itself (the frame, then the S, then the V), lighting up in
    the SV azure, the name and a hairline of progress. Its lift: the mark flies through and the night opens from the middle
-   as an iris, with a faint azure edge; the page's own opening plays through it. Without the script it leaves by itself
-   after 5s. Colours: the news ink rgb(4, 7, 16), the SV azure rgb(108, 180, 255). */
+   as an iris; the page's own opening plays through it. Without the script it leaves by itself
+   after 5s. Colours: the page's rgb(11, 12, 14), the SV azure rgb(108, 180, 255). */
 @property --svld-r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 #sv-loader { display: none; }
 html.svld-on #sv-loader {
@@ -31,7 +31,7 @@ html.svld-on #sv-loader {
 }
 .svld-bg {
   position: absolute; inset: 0;
-  background: radial-gradient(46% 40% at 50% 50%, rgba(56, 104, 226, 0.15), rgba(56, 104, 226, 0) 100%), rgb(4, 7, 16);
+  background: rgb(11, 12, 14);
 }
 .svld-ring { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .svld-c {
@@ -39,16 +39,16 @@ html.svld-on #sv-loader {
   display: flex; flex-direction: column; align-items: center;
 }
 .svld-mark {
-  display: block; width: 72px; height: 72px; overflow: visible; color: rgb(232, 238, 255);
-  filter: drop-shadow(0 0 12px rgba(108, 180, 255, 0.28)); animation: svld-lit 600ms ease-out 980ms forwards;
+  display: block; width: 72px; height: 72px; overflow: visible; color: rgb(236, 237, 239);
+  animation: svld-lit 600ms ease-out 980ms forwards;
 }
 .svld-mark path { fill: none; stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); animation: svld-draw var(--d) cubic-bezier(0.65, 0, 0.35, 1) var(--w) forwards; }
 .svld-p1 { --l: 70; --d: 660ms; --w: 60ms; }
 .svld-p2 { --l: 25.5; --d: 430ms; --w: 440ms; }
 .svld-p3 { --l: 19.6; --d: 360ms; --w: 660ms; }
 .svld-name {
-  margin: 24px 0 0; white-space: nowrap; font: 600 12px/1 Geist, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0.42em; text-indent: 0.42em; text-transform: uppercase; color: rgba(214, 224, 255, 0.8);
+  margin: 24px 0 0; white-space: nowrap; font: 600 15px/1 "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.01em; color: rgb(236, 237, 239);
   opacity: 0; animation: svld-name 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 540ms forwards;
 }
 .svld-bar {
@@ -57,7 +57,7 @@ html.svld-on #sv-loader {
 }
 .svld-bar i {
   position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0);
-  background: linear-gradient(90deg, rgba(108, 180, 255, 0.25), rgb(108, 180, 255)); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: rgb(108, 180, 255); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 #sv-loader.is-out { pointer-events: none; animation: none; }
 #sv-loader.is-out .svld-bar i { transition-duration: 200ms; }
@@ -68,14 +68,14 @@ html.svld-on #sv-loader {
   animation: svld-iris 900ms cubic-bezier(0.6, 0, 0.2, 1) 140ms both;
 }
 #sv-loader.is-out .svld-ring {
-  background: radial-gradient(circle at 50% 50%, rgba(108, 180, 255, 0) calc(var(--svld-r) - 5%), rgba(108, 180, 255, 0.2) calc(var(--svld-r) + 3%), rgba(108, 180, 255, 0) calc(var(--svld-r) + 10%));
+  background: radial-gradient(circle at 50% 50%, rgba(108, 180, 255, 0) calc(var(--svld-r) - 5%), rgba(255, 255, 255, 0.05) calc(var(--svld-r) + 3%), rgba(108, 180, 255, 0) calc(var(--svld-r) + 10%));
   animation: svld-ring 900ms cubic-bezier(0.6, 0, 0.2, 1) 140ms both;
 }
 @keyframes svld-draw { to { stroke-dashoffset: 0; } }
-@keyframes svld-lit { to { color: rgb(108, 180, 255); filter: drop-shadow(0 0 18px rgba(108, 180, 255, 0.55)); } }
-@keyframes svld-name { from { opacity: 0; letter-spacing: 0.9em; text-indent: 0.9em; } to { opacity: 1; letter-spacing: 0.42em; text-indent: 0.42em; } }
+@keyframes svld-lit { to { color: rgb(108, 180, 255); } }
+@keyframes svld-name { from { opacity: 0; } to { opacity: 1; } }
 @keyframes svld-in { to { opacity: 1; } }
-@keyframes svld-fly { 45% { opacity: 0.3; } to { opacity: 0; transform: translate(-50%, -50%) scale(1.45); filter: blur(4px); } }
+@keyframes svld-fly { to { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } }
 @keyframes svld-iris { from { --svld-r: -10%; } 78% { opacity: 1; } to { --svld-r: 101%; opacity: 0; } }
 @keyframes svld-ring { from { --svld-r: -10%; opacity: 1; } 70% { opacity: 0.85; } to { --svld-r: 101%; opacity: 0; } }
 @keyframes svld-safety { to { opacity: 0; visibility: hidden; } }
@@ -94,15 +94,15 @@ html.svld-on #sv-loader {
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="Claude Portfolio: US stocks picked by Claude twice a week, measured against the S&amp;P 500. Paper money.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg?v=20261221235609" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=20261222223254" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261221235609">
-<link rel="stylesheet" href="css/static.css?v=20261221235609">
-<link rel="stylesheet" href="css/cp.css?v=20261221235609">
-<!-- site-pages --><link rel="stylesheet" href="css/site.css?v=20261221235609"><!-- /site-pages -->
-<link rel="stylesheet" href="css/skin.css?v=20261221235609">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=20261222223254">
+<link rel="stylesheet" href="css/static.css?v=20261222223254">
+<link rel="stylesheet" href="css/cp.css?v=20261222223254">
+<!-- site-pages --><link rel="stylesheet" href="css/site.css?v=20261222223254"><!-- /site-pages -->
+<link rel="stylesheet" href="css/skin.css?v=20261222223254">
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" integrity="sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK" crossorigin="anonymous" defer></script>
 <meta name="author" content="Vincenzo Silvestri">
 <link rel="author" href="https://www.linkedin.com/in/vincenzopiosilvestri">
@@ -171,7 +171,7 @@ html.svld-on #sv-loader {
       <div class="cp-brand-t">
         <h1 class="cp-h1">Claude Portfolio</h1>
         <nav class="cp-links" aria-label="About the portfolio"><a href="#/cp?open=how" aria-haspopup="dialog">How it works</a><a href="#/cp?open=verify" aria-haspopup="dialog">Verify</a><a href="#/cp?open=track" aria-haspopup="dialog">Track record</a></nav>
-        <p class="cp-tagline"><span class="cp-q">Can Claude beat the S&amp;P 500?</span><span class="cp-sep" aria-hidden="true"> · </span><span class="nw">paper money</span><span class="cp-by" id="cp-by"></span></p>
+        <p class="cp-tagline"><span class="cp-q">Can Claude beat the S&amp;P 500?</span><span class="cp-ans" id="cp-ans"></span><span class="cp-what">A paper-money portfolio <span class="cp-by" id="cp-by"></span></span></p>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Pages" hidden>
@@ -193,10 +193,10 @@ html.svld-on #sv-loader {
     </div>
   </div>
 </header>
-<div class="pub-disclaimer" id="pub-disclaimer" role="note" aria-label="Disclaimer"><p>Paper money · educational · not investment advice · not affiliated with Anthropic; Claude is used as a tool <span class="nw">· <a href="#/cp?open=legal">Legal</a></span></p></div>
+<div class="pub-disclaimer" id="pub-disclaimer" role="note" aria-label="Disclaimer"><p>Paper money. Educational, not investment advice. Not affiliated with Anthropic; Claude is used as a tool. <span class="nw"><a href="#/cp?open=legal">Legal</a></span></p></div>
 <main class="page" id="page" tabindex="-1"></main>
 <footer class="foot">
-  <p>Public snapshot · read-only · not affiliated with Anthropic · prices: Lang &amp; Schwarz, indicative · charts: TradingView · built by <span class="nw"><a href="https://www.linkedin.com/in/vincenzopiosilvestri" rel="author noopener" target="_blank">Vincenzo Silvestri<span class="sr-only"> (opens in a new tab)</span></a></span> with <span class="nw">Claude Code</span> <span class="nw">· <a href="#/cp?open=how" aria-haspopup="dialog">How it works</a></span> <span class="nw">· <a href="#/cp?open=verify" aria-haspopup="dialog">Verify</a></span> <span class="nw">· <a href="#/cp?open=track" aria-haspopup="dialog">Track record</a></span> <span class="nw">· <a href="#/cp?open=rules" aria-haspopup="dialog">Rules v3</a></span> <span class="nw">· <a href="#/cp?open=legal" aria-haspopup="dialog">Legal</a></span></p>
+  <p>Public snapshot, read-only. Not affiliated with Anthropic. Prices: Lang &amp; Schwarz, indicative. Charts: TradingView. Built by <span class="nb"><a href="https://www.linkedin.com/in/vincenzopiosilvestri" rel="author noopener" target="_blank">Vincenzo Silvestri<span class="sr-only"> (opens in a new tab)</span></a></span> with <span class="nb">Claude Code</span>.</p><p> <span class="nw"><a href="#/cp?open=how" aria-haspopup="dialog">How it works</a></span> <span class="nw"><a href="#/cp?open=verify" aria-haspopup="dialog">Verify</a></span> <span class="nw"><a href="#/cp?open=track" aria-haspopup="dialog">Track record</a></span> <span class="nw"><a href="#/cp?open=rules" aria-haspopup="dialog">Rules v3</a></span> <span class="nw"><a href="#/cp?open=legal" aria-haspopup="dialog">Legal</a></span></p>
 </footer>
 <footer class="statusbar" id="statusbar" aria-label="Status" hidden>
   <span class="ws-tag" id="sb-ws">PAPER</span>
@@ -214,12 +214,12 @@ html.svld-on #sv-loader {
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="js/static.js?v=20261221235609" defer></script>
-<script src="js/core.js?v=20261221235609" defer></script>
-<script src="js/charts.js?v=20261221235609" defer></script>
-<script src="js/pages/cp.js?v=20261221235609" defer></script>
-<!-- site-pages --><script src="js/pages/news.js?v=20261221235609" defer></script><script src="js/pages/markets.js?v=20261221235609" defer></script><script src="js/site.js?v=20261221235609" defer></script><!-- /site-pages -->
-<script src="js/lock.js?v=20261221235609" defer></script>
-<script src="js/main.js?v=20261221235609" defer></script>
+<script src="js/static.js?v=20261222223254" defer></script>
+<script src="js/core.js?v=20261222223254" defer></script>
+<script src="js/charts.js?v=20261222223254" defer></script>
+<script src="js/pages/cp.js?v=20261222223254" defer></script>
+<!-- site-pages --><script src="js/pages/news.js?v=20261222223254" defer></script><script src="js/pages/markets.js?v=20261222223254" defer></script><script src="js/site.js?v=20261222223254" defer></script><!-- /site-pages -->
+<script src="js/lock.js?v=20261222223254" defer></script>
+<script src="js/main.js?v=20261222223254" defer></script>
 </body>
 </html>

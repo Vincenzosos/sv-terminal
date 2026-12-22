@@ -34,7 +34,7 @@
      data/publish/config.json "author"; the local app has no such tags. Keep the two in step. */
   const AUTHOR = { name: "Vincenzo Silvestri", url: "https://www.linkedin.com/in/vincenzopiosilvestri" };
   /* the one-line disclaimer (publish.py DISCLAIMER_LINE says the same on the public site) and the full legal text */
-  const DISCLAIMER = "Paper money · educational · not investment advice · not affiliated with Anthropic; Claude is used as a tool";
+  const DISCLAIMER = "Paper money. Educational, not investment advice. Not affiliated with Anthropic; Claude is used as a tool.";
   const LEGAL = "Paper money only: an educational experiment, not a financial service and not investment advice, not a " +
     "recommendation or solicitation to buy or sell any security. Past or simulated results do not predict future results. " +
     "Not affiliated with Anthropic; Claude is used as a tool. Prices: Lang & Schwarz indications, for personal use. " +
@@ -230,7 +230,7 @@
     if ((s.pending || s.state === "decided") && !noOrders) {
       const td = s.pending ? tradeDay(s.pending.decided_on) : null;
       return { kind: "steady", k: s.state === "live" ? "Next orders" : "First orders", v: td ? `${wday(td)}, 20:15 Berlin` : "Scheduled",
-        full: td ? `Orders scheduled · ${wday(td)}, 20:15 Berlin` : "Orders scheduled" };
+        full: td ? `Orders scheduled ${wday(td)}, 20:15 Berlin` : "Orders scheduled" };
     }
     const when = nextWhen(s.next_decision);
     if (s.state === "live") {
@@ -255,7 +255,7 @@
     const el = $("cp-by");
     if (!el) return;
     const who = author();
-    el.replaceChildren(...(who.name ? [h("span", { class: "cp-sep", "aria-hidden": "true" }, " · "), "by ",
+    el.replaceChildren(...(who.name ? ["by ",
       who.url ? h("a", { href: who.url, rel: "author noopener", target: "_blank" }, who.name, newTab()) : who.name] : []));
   }
   /* 21 Nov 2026: no key-number pills in the top bar any more (#cp-pills stays empty and hidden): the scoreboard under the
@@ -297,7 +297,7 @@
   function duelSet({ d, since, r, rb, v, b, usd }) {
     if (!SB) return;
     const g = gapPts(r, rb);
-    SB.when.textContent = d ? `${wday(d)} ·${since}` : since.trim();
+    SB.when.textContent = d ? `${wday(d)},${since}` : since.trim();
     SB.cv.textContent = usd ? m$(v) : sp(r);
     SB.cs.textContent = usd ? sp(r) : m$(v);
     SB.ev.textContent = usd ? m$(b) : sp(rb);
@@ -307,6 +307,17 @@
     SB.gv.className = toneAt(g, fmt.n2);
     SB.gs.textContent = verdict(g);
     SB.board.classList.toggle("is-usd", !!usd);
+  }
+  /* the question's answer in one sentence, under it (22 Dec 2026): who leads, by how much and after how many sessions, from
+     the same figures as the scoreboard; nothing before the first fills */
+  function answer(D) {
+    const el = $("cp-ans"), s = D.s;
+    if (!el) return;
+    const g = s && s.state === "live" ? gapPts(s.return, s.bench_return) : null;
+    const n = D.cv && D.cv.stats && D.cv.stats.sessions, after = n ? `After ${plural(n, "session")}` : "So far";
+    const by = ok(g) ? `${fmt.n2.format(Math.abs(g))} percentage points` : "";
+    el.textContent = !ok(g) ? "" : Math.abs(g) < 0.005 ? `Level so far. ${after} Claude and an S&P 500 ETF stand even.`
+      : g < 0 ? `Not so far. ${after} Claude trails an S&P 500 ETF by ${by}.` : `So far, yes. ${after} Claude leads an S&P 500 ETF by ${by}.`;
   }
   function portPanel(D) {
     const s = D.s;
@@ -330,7 +341,7 @@
       /* the latest valuation, until the chart's readout takes over. No-break spaces: on a short line the date moves down
          whole, never "since 19 / Oct" */
       const since = ` since\u00a0${dayShort(s.start).replace(/ /g, "\u00a0")}`;
-      duelSet({ d: s.as_of, since: `${since} · ${usd0.format(s.capital)} each`, r: s.return, rb: s.bench_return, v: s.value,
+      duelSet({ d: s.as_of, since: `${since}, ${usd0.format(s.capital)} each`, r: s.return, rb: s.bench_return, v: s.value,
         b: s.bench_value });
       return panel("port", { label: "Claude Portfolio · paper money", title }, board);
     }
@@ -362,9 +373,8 @@
   const FILL_MARK = {
     buy: ["belowBar", "arrowUp", "▲", "buy"], sell: ["aboveBar", "arrowDown", "▼", "sell"], both: ["belowBar", "square", "■", "buy and sell"],
   };
-  /* 1 Dec 2026 (the Night Desk skin): the axis labels in Geist Mono, as the page's other small labels (the library
-     takes its font in its options, not from CSS); Geist and Inter stand behind it */
-  const CHART_FONT = '"Geist Mono", "Geist", "Inter", ui-monospace, system-ui, sans-serif';
+  /* the axis labels in the page's own font (the library takes its font in its options, not from CSS) */
+  const CHART_FONT = '"Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   function cpChartOptions(mode, narrow = false) {
     const pct = mode === "pct";
     /* the axis as plain as its steps allow ("+5%", "−7.5%", "+0.25%" on a short range; "$96,000"): no trailing zeros, and
@@ -379,7 +389,7 @@
     return {
       layout: {
         background: { type: "solid", color: "rgba(0, 0, 0, 0)" }, textColor: css("--cp-text-2"),
-        fontFamily: CHART_FONT, fontSize: 11, attributionLogo: false,
+        fontFamily: CHART_FONT, fontSize: 13, attributionLogo: false,
       },
       grid: { vertLines: { visible: false }, horzLines: { color: css("--cp-grid") } },
       /* the lines fill the pane: a hair of margin here, the markers' room is the series' own (autoscaleInfoProvider in
@@ -404,13 +414,13 @@
   function chartEvents(ups, dates) {
     const ev = new Map();
     const add = (d, text, u) => {
-      if (dates.has(d)) ev.set(d, { text: ev.has(d) ? `${ev.get(d).text} · ${text}` : text, u });
+      if (dates.has(d)) ev.set(d, { text: ev.has(d) ? `${ev.get(d).text}; ${text}` : text, u });
     };
     for (const u of ups) {
-      if (u.filled_on) add(u.filled_on, `${plural(u.orders, "order")} filled · ${u.venue ? "Interactive Brokers demo" : "simulated"}`, u);
+      if (u.filled_on) add(u.filled_on, `${plural(u.orders, "order")} filled, ${u.venue ? "Interactive Brokers demo" : "simulated"}`, u);
       const what = scheduled(u) ? `orders scheduled ${wday(tradeDay(u.date))}` : u.filled_on ? "filled later"
         : u.status === "ok" ? "no orders" : "rejected by the rules";
-      add(u.date, `Decision on these closes · ${what}`, u);
+      add(u.date, `Decision on these closes: ${what}`, u);
     }
     return ev;
   }
@@ -444,12 +454,12 @@
     if (!p) return;
     const [d, v, b] = p;
     const r = v / V.bv - 1, rb = ok(b) && ok(V.bb) ? b / V.bb - 1 : null;
-    duelSet({ d, since: V.all ? ` since\u00a0${dayShort(C.pts[0][0]).replace(/ /g, "\u00a0")} · ${usd0.format(C.cap)} each`
+    duelSet({ d, since: V.all ? ` since\u00a0${dayShort(C.pts[0][0]).replace(/ /g, "\u00a0")}, ${usd0.format(C.cap)} each`
       : ` since\u00a0${wday(V.pts[0][0]).replace(/ /g, "\u00a0")}`, r, rb, v, b, usd: C.mode === "usd" });
     const ev = i != null && !quiet ? C.events.get(d) : null;
     /* the way to open it: a click under the mouse; on a touch screen a second tap on the session a tap has picked
        (C.armed), and nothing while a finger only presses (lifting it brings the latest figures back) */
-    const act = C.armed === d ? " · tap again to open it" : matchMedia("(pointer: coarse)").matches ? "" : " · click to open it";
+    const act = C.armed === d ? ". Tap again to open it" : matchMedia("(pointer: coarse)").matches ? "" : ". Click to open it";
     C.ev.textContent = ev ? `${ev.text}${act}` : "";
     C.plot.classList.toggle("has-event", !!ev);
   }
@@ -542,10 +552,10 @@
     if (!chart) return;
     C.narrow = C.plot.clientWidth < NARROW_CHART;
     chart.applyOptions(cpChartOptions(C.mode, C.narrow));
-    /* the labels are drawn on a canvas: where Geist Mono had not arrived yet, the font is named again once it has (a
+    /* the labels are drawn on a canvas: where Instrument Sans had not arrived yet, the font is named again once it has (a
        longer list, so the library measures and draws its labels again) */
-    if (document.fonts && document.fonts.load && !document.fonts.check('11px "Geist Mono"')) {
-      document.fonts.load('11px "Geist Mono"').then(() => {
+    if (document.fonts && document.fonts.load && !document.fonts.check('13px "Instrument Sans"')) {
+      document.fonts.load('13px "Instrument Sans"').then(() => {
         if (CH === C && C.chart === chart) chart.applyOptions({ layout: { fontFamily: `${CHART_FONT}, monospace` } });
       }).catch(() => { /* no font: the fallbacks stay */ });
     }
@@ -748,7 +758,7 @@
           h("span", {}, h("span", { class: "k-fill", "aria-hidden": "true" }, FILL_MARK[k][2]), ` ${FILL_MARK[k][3]}`)),
         marks.dec || marks.fill ? h("span", { class: "k-hint" }, matchMedia("(pointer: coarse)").matches ? "tap one twice to open it"
           : "click one to open it") : null),
-      h("p", { class: "cp-src" }, `Lang & Schwarz indicative prices${built ? ` · snapshot ${built}` : ""} · chart: `,
+      h("p", { class: "cp-src" }, `Lang & Schwarz indicative prices${built ? `, snapshot ${built}` : ""}. Chart: `,
         extLink("https://www.tradingview.com/", "TradingView")));
     CH.foot = foot;
     return panel("perf", { label, title }, h("div", { class: "cp-plot-w" }, plot, evNote), table, foot);
@@ -797,15 +807,22 @@
   }
   /* Holdings' badge: the 34px tile, the ticker for screen readers and in the tooltip */
   const tkBadge = (t) => h("span", { class: "cp-tk has-logo", title: t }, logoTile(t, 34), h("span", { class: "sr-only" }, t));
-  function holdRow(r, live) {
+  /* 22 Dec 2026: beside the name, each holding's gain or loss as a bar from a common zero (the longest is the largest move in
+     the list), and after its gain the points it is ahead of the S&P 500 ETF, or behind, since it was bought */
+  const aheadPts = (r) => (r.since_bought && ok(r.since_bought.return) && ok(r.since_bought.etf) ? (r.since_bought.return - r.since_bought.etf) * 100 : null);
+  const gainBar = (x, top) => h("span", { class: "gb", "aria-hidden": "true" },
+    ok(x) && top > 0 ? h("i", { class: x < 0 ? "dn" : "up", style: `--k:${Math.min(1, Math.abs(x) / top).toFixed(3)}` }) : null);
+  function holdRow(r, live, top = 0) {
     const id = `hold-${r.ticker}`;
     const since = live ? sinceLine(r.since_bought) : null;
     const can = !!(r.thesis || r.risks || r.exit_if || since);
     const kids = [tkBadge(r.ticker),
       h("span", { class: "cp-nm" }, h("b", {}, r.name || r.ticker), h("small", {}, r.sector || "")),
+      live ? gainBar(r.gain_pct, top) : null,
       h("span", { class: "w" }, h("span", { class: "sr-only" }, live ? ", weight " : ", target "), wp(r.weight)),
       live ? h("span", { class: `g ${toneAt(r.gain_pct, fmt.p1)}`.trim() }, h("span", { class: "sr-only" }, ", gain since bought "),
-        sp(r.gain_pct, fmt.p1)) : null];
+        sp(r.gain_pct, fmt.p1)) : null,
+      live ? h("span", { class: "vs" }, ok(aheadPts(r)) ? [h("span", { class: "sr-only" }, ", against the S&P 500 ETF since bought "), ptsTxt(aheadPts(r), fmt.n1)] : "") : null];
     const title = [r.name || r.ticker, r.sector].filter(Boolean).join(" · ");
     if (!can) return h("li", {}, h("div", { class: "cp-hrow", title }, kids));
     const btn = h("button", { class: "cp-hrow", type: "button", "aria-expanded": "false", "aria-controls": id, title }, kids, chev());
@@ -819,7 +836,7 @@
       r.exit_if ? h("p", {}, h("span", { class: "k" }, "Exit if"), prose(r.exit_if)) : null,
       /* where it is listed, from the company's SEC submissions (Markets Briefing's map data; filled in by listings()) */
       h("p", { class: "meta cp-hlist", "data-tk": r.ticker, hidden: true }),
-      h("p", { class: "meta" }, meta.join(" · ")));
+      h("p", { class: "meta" }, meta.join(", ")));
     btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") !== "true";
       btn.setAttribute("aria-expanded", String(open));
@@ -841,7 +858,7 @@
       const ex = f && Array.isArray(f.x) ? f.x.filter(Boolean) : [];
       if (!ex.length) return;
       const on = ex.map((x) => (/^NYSE/.test(x) ? `the ${x}` : x)).join(" and ");
-      p.textContent = `Listed on ${on}${f.hq ? ` · based in ${f.hq}` : ""}`;
+      p.textContent = `Listed on ${on}${f.hq ? `, based in ${f.hq}` : ""}`;
       p.hidden = false;
     });
   }
@@ -852,19 +869,21 @@
     const live = s.state === "live";
     if (live && !hd) return panel("hold", { label: "Positions", dot: "bad", title }, failed(D.err.hd));
     const rows = live ? hd.rows || [] : (s.pending && s.pending.targets) || [];
-    const label = live ? `${plural(rows.length, "position")} · valued ${dayShort(hd.as_of || s.as_of)}`
-      : s.pending ? `Claude's first picks · orders ${wday(tradeDay(s.pending.decided_on))}` : "Not invested yet";
+    const label = live ? `${plural(rows.length, "position")}, valued ${dayShort(hd.as_of || s.as_of)}`
+      : s.pending ? `Claude's first picks, orders ${wday(tradeDay(s.pending.decided_on))}` : "Not invested yet";
     if (!rows.length) return panel("hold", { label, dot: "wait", title }, note(`Claude's first decision is due ${wday(s.next_decision)}.`));
     /* the holdings on the S&P 500 map of Market Maps (21 Nov 2026; its own page since 29 Nov 2026) */
     const onMap = live && typeof Pages !== "undefined" && Pages.markets ? h("a", { class: "cp-maplink", href: "#/markets?map=cp",
       onclick: () => { try { sessionStorage.setItem("sv-cp-from", "map"); } catch (_) { /* no storage: no way back to it */ } } },
     "See them on the S&P 500 map") : null;
     const head = h("div", { class: `cp-hl-h${live ? "" : " no-g"}`, "aria-hidden": "true" }, h("span", {}, "Stock"),
-      h("span", {}, live ? "Weight" : "Target"), live ? h("span", {}, "Gain") : null);
+      live ? h("span", { class: "gb" }) : null, h("span", {}, live ? "Weight" : "Target"), live ? h("span", {}, "Gain") : null,
+      live ? h("span", { class: "vs", title: "Percentage points ahead of the S&P 500 ETF, or behind, since each was bought" }, "vs ETF") : null);
+    const most = live ? Math.max(0, ...rows.map((r) => (ok(r.gain_pct) ? Math.abs(r.gain_pct) : 0))) : 0;
     const list = h("ul", { class: `cp-hl${live ? "" : " no-g"}`, "aria-label": live ? "Holdings, largest first: open one for its thesis"
-      : "Claude's first picks, largest first: open one for its thesis" }, rows.map((r) => holdRow(r, live)));
+      : "Claude's first picks, largest first: open one for its thesis" }, rows.map((r) => holdRow(r, live, most)));
     const cash = live ? s.cash_weight : s.pending ? s.pending.cash : null;
-    const tail = ok(cash) ? h("div", { class: `cp-hl-cash${live ? "" : " no-g"}` }, h("span", { class: "cp-tk cash" }, "$"), h("b", {}, "Cash"),
+    const tail = ok(cash) ? h("div", { class: `cp-hl-cash${live ? "" : " no-g"}` }, h("span", { class: "cp-tk cash" }, "$"), h("b", {}, "Cash"), live ? h("span", { class: "gb" }) : null,
       h("span", { class: "w" }, wp(cash)), live ? h("span", { class: "g" }, usd0.format(hd.cash)) : null) : null;
     /* 21 Nov 2026: the whole list in view (no inner scroll), under the count of holdings ahead of the ETF */
     return panel("hold", { label, dot: live ? "ok" : "wait", title }, live ? aheadStrip(D) : null, head, list, tail, onMap);
@@ -975,7 +994,7 @@
         h("span", {}, x.sector), h("b", {}, ptsTxt(x.diff * 100, fmt.n1)), h("span", { class: "sr-only" }, `, ${both(x)}`))))) : null;
     const view = ups.find((u) => u.portfolio_risk);
     const said = view ? h("figure", { class: "cp-quote cp-rq" }, h("blockquote", {}, `“${prose(view.portfolio_risk)}”`),
-      h("figcaption", {}, `Claude on the portfolio's risk, ${wday((view.decided_at && berlinDate(view.decided_at)) || view.date)} · `,
+      h("figcaption", {}, `Claude on the portfolio's risk, ${wday((view.decided_at && berlinDate(view.decided_at)) || view.date)}. `,
         h("button", { class: "cp-link", type: "button", onclick: () => openDecision(view.date) }, "Read the full note"))) : null;
     const more = said ? [said] : betList ? [betList] : [];
     return panel("risk", { label, dot: toGo ? "wait" : "ok", title }, tbl, h("p", { class: "cp-caveat" }, caveat),
@@ -1064,8 +1083,8 @@
     });
     const sells = rows.some((x) => x.side === "sell");
     return h("div", { class: "cp-sc" },
-      h("p", { class: "k" }, "Since the fills", to ? ` · to ${dayShort(to)}` : "",
-        buys.length > 1 ? h("span", { class: "cp-sc-n" }, ` · ${ahead} of ${buys.length} buys ahead of the ETF`) : null),
+      h("p", { class: "k" }, "Since the fills", to ? ` to ${dayShort(to)}` : "",
+        buys.length > 1 ? h("span", { class: "cp-sc-n" }, `, ${ahead} of ${buys.length} buys ahead of the ETF`) : null),
       h("div", { class: "cp-sc-w" }, h("table", { class: "cp-sc-t" },
         h("caption", { class: "sr-only" }, "Each fill of this decision against the S&P 500 ETF over the same days"),
         h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Stock"), h("th", { scope: "col", class: "f" }, "Fill"),
@@ -1106,8 +1125,8 @@
        works, whose Method changes list says what changed */
     const method = ok(u.method) && u.method >= 2 ? h("a", { class: "cp-tag", href: HOW_HREF, "aria-haspopup": "dialog",
       title: "What changed with this method: How it works, Method changes" }, `method ${u.method}`) : null;
-    box.append(h("p", { class: "cp-dd-h" }, `Decision ${String(k).padStart(2, "0")} · on the ${dayShort(u.date)} closes`,
-      u.decided_at && berlinStamp(u.decided_at) ? ` · decided ${berlinStamp(u.decided_at)}` : "", ok(u.searches) ? ` · web searches: ${u.searches}` : "",
+    box.append(h("p", { class: "cp-dd-h" }, `Decision ${k}, on the ${dayShort(u.date)} closes`,
+      u.decided_at && berlinStamp(u.decided_at) ? `, decided ${berlinStamp(u.decided_at)}` : "", ok(u.searches) ? `, web searches: ${u.searches}` : "",
       method ? [" ", method] : null));
     if (u.rules_hash && s && s.rules_hash && u.rules_hash !== s.rules_hash) box.append(h("p", { class: "cp-callout" }, earlierRules(u, s)));
     box.append(u.alert ? h("blockquote", { class: "cp-note" }, `“${prose(u.alert)}”`)
@@ -1115,7 +1134,7 @@
         : prose(u.reason) || "No readable answer this time; the portfolio stayed as it was."));
     const lines = [];
     (u.new || []).forEach((x) => lines.push(h("li", {}, h("b", {}, `+${x.ticker}`), ` new, ${wp(x.to)}`,
-      CONV[x.conviction] ? ` · ${x.conviction} conviction` : "", x.thesis ? ` · ${prose(x.thesis)}` : "")));
+      CONV[x.conviction] ? `, ${x.conviction} conviction` : "", x.thesis ? `. ${prose(x.thesis)}` : "")));
     (u.closed || []).forEach((x) => lines.push(h("li", {}, h("b", {}, `${MINUS}${x.ticker}`), ` sold, was ${wp(x.from)}`)));
     (u.resized || []).forEach((x) => lines.push(h("li", {}, h("b", {}, x.ticker), ` ${wp(x.from)} → ${wp(x.to)}`)));
     if (lines.length) box.append(h("ul", { class: "cp-dd-chg", "aria-label": "Changes" }, lines));
@@ -1235,7 +1254,7 @@
       /* phones show the orders and their venue together (the venue column is hidden there): the "sm" part; a scheduled
          decision's trading day goes there too on phones (on wider screens it stands under "Scheduled"). A decision
          without orders leaves Orders and Venue empty (21 Nov 2026: a column of dashes said nothing the Result does not) */
-      const ordersCell = u.filled_on ? [String(u.orders), h("span", { class: "sm" }, ` ${u.orders === 1 ? "order" : "orders"} · ${where}`)]
+      const ordersCell = u.filled_on ? [String(u.orders), h("span", { class: "sm" }, ` ${u.orders === 1 ? "order" : "orders"}, ${where}`)]
         : rc === "sched" ? h("span", { class: "sm" }, `due ${wday(tradeDay(u.date))}`) : null;
       const venue = u.filled_on ? h("span", { title: u.venue ? "Interactive Brokers demo account" : "Simulated at the Lang & Schwarz session end" },
         u.venue ? "Broker" : "Simulated") : null;
@@ -1277,12 +1296,12 @@
     const bq = top ? h("blockquote", {}, `“${prose(top.alert)}”`) : null;
     if (bq) { bq._full = prose(top.alert); DEC.quote = bq; }      // fitQuote() ends it on a whole sentence
     const quote = top ? h("figure", { class: "cp-quote" }, bq,
-      h("figcaption", {}, `Claude, ${wday((top.decided_at && berlinDate(top.decided_at)) || top.date)} · `,
+      h("figcaption", {}, `Claude, ${wday((top.decided_at && berlinDate(top.decided_at)) || top.date)}. `,
         h("button", { class: "cp-link", type: "button", onclick: () => openDecision(top.date) }, "Read the full note"))) : null;
     /* the venue's full name once, here ("Broker" in the table) */
     const atBroker = ups.some((u) => u.filled_on && u.venue);
-    const label = `${plural(ups.length, "decision")} · ${trades} with trades · ${plural(orders, "order")} filled` +
-      `${atBroker ? " · broker: Interactive Brokers demo" : ""}`;
+    const label = `${plural(ups.length, "decision")}, ${trades} with trades, ${plural(orders, "order")} filled` +
+      `${atBroker ? "; broker: Interactive Brokers demo" : ""}`;
     return panel("dec", { label, title }, quote, h("div", { class: "cp-dt-wrap" }, tbl), DEC.all);
   }
 
@@ -1307,13 +1326,13 @@
     const sx = s.sp500_sectors && Array.isArray(s.sp500_sectors.weights) ? s.sp500_sectors : null;
     const ix = new Map(sx ? sx.weights.filter((x) => x && x.sector && ok(x.weight)).map((x) => [x.sector, x.weight]) : []);
     const vs = ix.size > 0;
-    const ixOn = vs && sx.as_of ? ` · S&P 500 on ${dayShort(sx.as_of)}` : vs ? " · S&P 500" : "";
+    const ixOn = vs && sx.as_of ? `, S&P 500 on ${dayShort(sx.as_of)}` : vs ? ", with the S&P 500" : "";
     const ixAbout = vs ? `S&P 500 weights by sector${sx.as_of ? ` on ${day(sx.as_of)}` : ""}` +
       `${ok(sx.coverage) ? `, ${p0(sx.coverage)} of the index covered` : ""}${sx.source ? `; source: ${sx.source}` : ""}` : null;
     /* the portfolio and the index valued the same day: the date once, so the caption keeps to one line in a narrow panel */
     const label = live && vs && sx.as_of && s.as_of && sx.as_of.slice(0, 10) === s.as_of.slice(0, 10)
-      ? `By sector, with the S&P 500 · ${dayShort(s.as_of)}`
-      : (live ? `By sector · valued ${dayShort(s.as_of)}` : s.pending ? "By sector · target weights" : "By sector") + ixOn;
+      ? `By sector, with the S&P 500, ${dayShort(s.as_of)}`
+      : (live ? `By sector, valued ${dayShort(s.as_of)}` : s.pending ? "By sector, target weights" : "By sector") + ixOn;
 
     const barLabel = `Invested ${wp(1 - cash)}, cash ${wp(cash)}${cm != null ? `; cash limit ${p0(cm)}` : ""}`;
     const flag = (bad) => (bad ? h("span", { class: "cp-flag" }, " outside the limit") : null);
@@ -1321,7 +1340,7 @@
        weights drift between decisions) */
     const bar = h("div", { class: "cp-inv" },
       h("p", {}, h("span", {}, "Invested ", h("b", {}, wp(1 - cash))),
-        h("span", {}, "Cash ", h("b", {}, wp(cash)), cm != null ? h("span", { class: "cp-lim" }, ` · limit ${p0(cm)}`) : null,
+        h("span", {}, "Cash ", h("b", {}, wp(cash)), cm != null ? h("span", { class: "cp-lim" }, `, limit ${p0(cm)}`) : null,
           flag(cm != null && cash > cm + 0.0005))),
       h("div", { class: "cp-inv-bar", role: "img", "aria-label": barLabel },
         h("span", { class: "inv", style: `flex:${Math.max(0, 1 - cash)}` }), h("span", { class: "cash", style: `flex:${Math.max(0, cash)}` }),
@@ -1380,7 +1399,7 @@
     const groups = days.map((d, i) => h("tbody", { hidden: fold && i >= FILL_DAYS },
       h("tr", { class: "g" }, h("th", { colspan: 4, scope: "rowgroup" }, wday(d),
         h("span", { title: byDay.get(d).every((f) => f.venue) ? null : "Priced at the Lang & Schwarz session end: the broker could not be reached" },
-          ` · ${where(byDay.get(d))}`))),
+          `, ${where(byDay.get(d))}`))),
       byDay.get(d).map((f) => h("tr", {}, h("td", {}, h("span", { class: "cp-fl-tk" }, logoTile(f.ticker, 20), h("b", {}, f.ticker))),
         h("td", { class: f.side === "sell" ? "sell" : "buy" }, f.side === "sell" ? "Sell" : "Buy"),
         h("td", { class: "num" }, fmt.n4.format(f.shares)), h("td", { class: "num", title: ok(f.price) ? `$${f.price}` : null }, m$(f.price))))));
@@ -1400,8 +1419,8 @@
       });
     }
     const ibCount = fills.filter((f) => f.venue).length;
-    const label = ibCount === fills.length ? `${plural(fills.length, "order")} · Interactive Brokers demo`
-      : `${plural(fills.length, "order")} · ${ibCount} at Interactive Brokers demo`;
+    const label = ibCount === fills.length ? `${plural(fills.length, "order")}, Interactive Brokers demo`
+      : `${plural(fills.length, "order")}, ${ibCount} at Interactive Brokers demo`;
     const foot = ok(s.fees_paid) ? h("p", { class: "cp-hint" }, `Commissions ${m$(s.fees_paid)} on ${plural(s.orders || fills.length, "order")}`) : null;
     return panel("fills", { label, title }, tbl, all, foot);
   }
@@ -1428,17 +1447,16 @@
       ["Brief", "S&P 500 prices, trends and sector moves condensed into candidates; from 18 Nov also company results filed with " +
         "the US Securities and Exchange Commission (SEC), from 25 Nov the 40 largest companies and the biggest moves of the " +
         "week and the month.",
-        "Python · Lang & Schwarz prices · SEC filings"],
-      ["Claude decides", `Target weights, with a thesis and the risks for each stock; ${searches}.`, "Claude Code · Wed evening, Sat morning"],
-      ["Rules check", `Rules v${v} enforced: fixed or rejected, then fingerprinted before any order exists.`, "the program"],
-      ["Orders at Interactive Brokers (demo)", "Market-on-close, filled at the US closing auction.", "Thursday or Monday · 20:15 Berlin"],
+        "In Python, from Lang & Schwarz prices and SEC filings"],
+      ["Claude decides", `Target weights, with a thesis and the risks for each stock; ${searches}.`, "Claude Code, Wednesday evening and Saturday morning"],
+      ["Rules check", `Rules v${v} enforced: fixed or rejected, then fingerprinted before any order exists.`, "By the program"],
+      ["Orders at Interactive Brokers (demo)", "Market-on-close, filled at the US closing auction.", "Thursday or Monday, 20:15 Berlin"],
       ["Booked and published", "Fills booked at the broker's prices; each decision published with its SHA-256 fingerprint.",
-        "fills 22:20 · valued ~23:00 Berlin"],
+        "Fills at 22:20, valued at about 23:00 Berlin"],
     ];
-    /* role=list: Safari drops the list semantics of an unstyled list; the step's number is in its position. Numbered
-       "01" to "05" in the accent, as the facts of a story on Markets Briefing (21 Nov 2026) */
+    /* role=list: Safari drops the list semantics of an unstyled list; the step's number is in its position. */
     const steps = h("ol", { class: "cp-steps", role: "list" }, STEPS.map(([t, x, m], i) => h("li", {},
-      h("span", { class: "n", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
+      h("span", { class: "n", "aria-hidden": "true" }, String(i + 1)),
       h("div", { class: "s" }, h("b", {}, t), h("span", { class: "t" }, x), h("span", { class: "m" }, m)))));
     /* Rules opens in place of this dialog (one at a time); closing it gives focus back to what opened How it works */
     const rules = h("a", { class: "cp-btn pri", href: RULES_HREF, "aria-haspopup": "dialog" }, `Rules v${v}`);
@@ -1449,7 +1467,7 @@
         return h("li", {}, h("time", { datetime: iso }, text.slice(0, at)), text.slice(at));
       })));
     return [
-      h("p", { class: "cp-dlg-lead" }, "Twice a week · times are Berlin time"),
+      h("p", { class: "cp-dlg-lead" }, "Twice a week. Times are Berlin time."),
       steps,
       h("p", { class: "cp-hint" }, "A Wednesday decision trades on Thursday, a Saturday decision on Monday. If the broker cannot be " +
         "reached, a fill is simulated at that day's Lang & Schwarz session end (mid ± 0.05%, $1 per order) and marked as simulated."),
@@ -1594,7 +1612,7 @@
         return h("tbody", {}, h("tr", { class: "g" }, h("th", { colspan: cols.length, scope: "rowgroup" },
           h("button", { class: "cp-link", type: "button", title: "Close this and open the decision in the Decisions panel",
             onclick: () => toDecision(u.date) }, `Decision of ${when}`, h("span", { class: "sr-only" }, ", open it in the Decisions panel")),
-          h("span", {}, ` · ${plural(rows.length, "trade")}`))),
+          h("span", {}, `, ${plural(rows.length, "trade")}`))),
         [...rows].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).map(row));
       }));
     return [
@@ -1648,7 +1666,7 @@
     const close = h("button", { class: "cp-x", type: "button", "aria-label": "Close" }, xIc());
     close.addEventListener("click", () => d.close());
     const head = h("header", { class: "cp-dlg-h" },
-      h("div", { class: "cp-dlg-t" }, KICK[id] ? h("p", { class: "cp-dlg-k", "aria-hidden": "true" }, "Claude Portfolio · ", h("b", {}, KICK[id])) : null,
+      h("div", { class: "cp-dlg-t" }, KICK[id] ? h("p", { class: "cp-dlg-k", "aria-hidden": "true" }, "Claude Portfolio") : null,
         h("h2", { id: `cp-dlg-${id}-t` }, title)), close);
     /* the body takes the focus when the dialog opens (openDialog), so arrows, Page Down and Space scroll it, Tab reaches
        its links and Shift+Tab the ✕ */
@@ -1702,7 +1720,7 @@
     DLG.track = makeDialog("track", "Track record", trackBody(D));
     DLG.rules = makeDialog("rules", `Rules v${ss.rules_version || 3}`, rules);
     DLG.legal = makeDialog("legal", "Legal and sources", [
-      h("p", {}, h("strong", {}, "Paper money · educational · not investment advice")),
+      h("p", {}, h("strong", {}, "Paper money. Educational, not investment advice.")),
       h("p", {}, LEGAL),
       h("p", {}, `Benchmark: ${ss.bench_name || "S&P 500 ETF"}. Charts: TradingView Lightweight Charts. Version history: `,
         extLink(HISTORY_URL, "GitHub ↗")),
@@ -1776,7 +1794,7 @@
   /* the one-line disclaimer above the panels. The public page has its own band (#pub-disclaimer, written by publish.py);
      the local app gets the same markup here */
   const band = () => ($("pub-disclaimer") ? null : h("div", { class: "pub-disclaimer", role: "note", "aria-label": "Disclaimer" },
-    h("p", {}, `${DISCLAIMER} `, h("span", { class: "nw" }, "· ", h("a", { href: LEGAL_HREF }, "Legal")))));
+    h("p", {}, `${DISCLAIMER} `, h("span", { class: "nw" }, h("a", { href: LEGAL_HREF }, "Legal")))));
   const W = { obs: [], off: [] };                  // what render() wires up, undone by leave()
   let READY = false, WANT = null;
   function listen(target, type, fn, opt) {
@@ -1870,6 +1888,7 @@
         if (r.status !== "fulfilled") D.err[keys[i]] = r.reason;
       });
       statusPill(D.s);
+      answer(D);
       /* 21 Nov 2026: the hero (the scoreboard, the chart), then Holdings and Decisions on the left and the right column of
          Risk, Allocation and Recent fills (one column on phones, in this order) */
       const dash = h("div", { class: "cp-dash" }, portPanel(D), perfPanel(D), holdPanel(D), decPanel(D),

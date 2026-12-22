@@ -386,7 +386,7 @@
       if (cur !== b.dataset.t) {
         cur = b.dataset.t;
         const r = x.r;
-        tip.replaceChildren(tile(r.t, 28), h("span", { class: "nm" }, h("b", {}, r.n), h("span", {}, `${r.t} · ${r.s}`)),
+        tip.replaceChildren(tile(r.t, 28), h("span", { class: "nm" }, h("b", {}, r.n), h("span", {}, `${r.t}, ${r.s}`)),
           h("span", { class: "fg" }, h("b", { class: toneOf(r.m) }, pct(r.m)), h("span", {}, `${money(r.c)} market value`)));
       }
       tip.hidden = false;
@@ -401,113 +401,106 @@
   }
 
   /* ================================================================ the close and the moves */
-  /* the close: every fresh figure in a grid, the label over the move (the level first for a rate); one of an earlier day
-     is muted and says its day; one more than three weekdays old is left out here (named in the note) and stays in "All
-     the figures" */
+  /* the close: every fresh figure in one table, stocks first (22 Dec 2026); one of an earlier day says its day; one more than
+     three weekdays old is left out here (named in the note) and stays in "All the figures" */
+  const GROUPS = [["Stocks", ["spx", "ndx", "sx5e", "dax", "ftsemib", "nikkei"]], ["Rates and currencies", ["us10y", "eurusd"]]];
+  const grouped = (board) => {
+    const named = new Set(GROUPS.flatMap((g) => g[1]));
+    return [...GROUPS.map(([title, keys]) => ({ title, items: board.filter((b) => keys.includes(b.key)) })),
+      { title: "Commodities and crypto", items: board.filter((b) => !named.has(b.key)) }].filter((g) => g.items.length);
+  };
+  const nameIn = (b) => (b.key === "us10y" ? "US 10-year Treasury yield" : labelOf(b));
   function closeStrip(board) {
     const shown = fresh(board), out = staleOf(board);
     const common = commonOf(shown);
-    const cell = (b) => {
+    const row = (b) => {
       const f = tileFigures(b), other = b.as_of && b.as_of !== common;
-      return h("li", { class: `nw-sc${other ? " is-late" : ""}`, title: `${b.what || labelOf(b)} · ${b.source}${b.as_of ? ` · ${dayOf(b.as_of)}` : ""}` },
-        h("p", { class: "k" }, labelOf(b)),
-        h("p", { class: "v" }, f.level ? [h("span", { class: "lv" }, f.level), " ", chgEl(b, "c")] : chgEl(b)),
-        other ? h("p", { class: "d" }, `${dayOf(b.as_of)} close`) : null);
+      return h("li", { class: "mm-c", title: `${b.what || labelOf(b)}, ${b.source}${b.as_of ? `, ${dayOf(b.as_of)}` : ""}` },
+        h("span", { class: "k" }, nameIn(b), other ? h("small", {}, ` ${dayOf(b.as_of)}`) : null), h("span", { class: "lv" }, f.level || ""), chgEl(b, "c"));
     };
-    /* rows of equal length, never one figure alone on the last row: at most six a row on wide screens, five on tablets */
-    const n = shown.length, cols = (k) => Math.ceil(n / Math.ceil(n / k));
-    return h("section", { class: "nw-ls nw-close mk-close", id: "mk-close", "aria-labelledby": "mk-close-h" },
-      h("h2", { id: "mk-close-h", class: "nw-ls-h", tabindex: "-1" }, "The close", common ? h("small", {}, dayOf(common)) : null),
-      h("ul", { class: "nw-close-l", style: `--cols:${cols(6)};--cols-m:${cols(5)}` }, shown.map(cell)),
-      h("p", { class: "nw-close-n" }, FUNDS_NOTE,
+    return h("section", { class: "mm-close", id: "mk-close", "aria-labelledby": "mk-close-h" },
+      h("div", { class: "mm-h" }, h("h2", { id: "mk-close-h", tabindex: "-1" }, "The close"), common ? h("p", {}, dayOf(common)) : null),
+      h("ul", {}, grouped(shown).flatMap((g) => g.items).map(row)),
+      h("p", { class: "mm-note" }, "A fund's move is not its index's move.",
         out.length ? ` Left out as out of date: ${out.map((b) => `${labelOf(b)} (last quote ${dayOf(b.as_of)})`).join(", ")}.` : "", " ",
-        h("button", { type: "button", class: "nw-link", onclick: () => openMarkets() }, "All the figures")));
+        h("button", { type: "button", class: "nw-link", onclick: () => openMarkets() }, "All the figures and their sources")));
   }
-  /* the biggest moves: the falls, then the rises; one line each (logo, ticker and name, the move) and, when the desks
-     wrote one, the reason under it, linked to its source */
+  /* the biggest moves: the falls and the rises, each a row (logo, name and ticker, the move as a bar, the move) and, when the
+     desks wrote one, the reason under it, linked to its source. The bars of both lists share one scale */
   function moversBlock(mv) {
-    const row = (x, top) => {
+    const five = (list) => (list || []).slice(0, 5), down = five(mv.down), up = five(mv.up);
+    const top = Math.max(0, ...[...down, ...up].map((x) => Math.abs(x.move) || 0));
+    const row = (x) => {
       const card = hasCard(x.ticker);
-      const line = h(card ? "button" : "div", { type: card ? "button" : null, class: "nw-mvr-c", onclick: card ? () => openCompany(x.ticker) : null,
+      const line = h(card ? "button" : "div", { type: card ? "button" : null, class: "mm-mv-l", onclick: card ? () => openCompany(x.ticker) : null,
         "aria-label": card ? `${cleanName(x.name)} (${x.ticker}), ${pct(x.move)}: its card` : null },
-      tile(x.ticker, 32), h("span", { class: "id" }, h("b", {}, x.ticker), h("span", { class: "nm" }, cleanName(x.name))),
+      tile(x.ticker, 32), h("span", { class: "id" }, h("b", {}, cleanName(x.name)), h("small", {}, x.ticker)),
+      h("span", { class: "gauge", "aria-hidden": "true" }, h("i", { style: `width:${top > 0 ? ((100 * (Math.abs(x.move) || 0)) / top).toFixed(1) : 0}%` })),
       h("span", { class: `mv ${toneOf(x.move) || ""}`.trim() }, pct(x.move)));
-      const why = x.why ? h("p", { class: "why" }, x.url ? extLink(x.url, x.why) : x.why) : null;
-      /* 1 Dec 2026: each move against the biggest of its list, a thin bar under its line (--mv, css/skin.css) */
-      const dir = ok(x.move) && x.move !== 0 ? (x.move < 0 ? " is-down" : " is-up") : "";
-      return h("li", { class: `nw-mvr${why ? " has-why" : ""}${dir}`, style: dir && top > 0 ? `--mv:${Math.min(1, Math.abs(x.move) / top).toFixed(3)}` : null }, line, why);
+      return h("li", { class: `mm-mv${x.move < 0 ? " is-down" : ""}` }, line, x.why ? h("p", { class: "why" }, x.url ? extLink(x.url, cap1(x.why)) : cap1(x.why)) : null);
     };
-    const group = (title, list) => {
-      const five = list.slice(0, 5), top = Math.max(0, ...five.map((x) => Math.abs(x.move) || 0));
-      return list.length ? h("div", { class: "nw-mvg" }, h("h3", { class: "nw-mvg-h" }, title), h("ul", { class: "nw-mvl" }, five.map((x) => row(x, top)))) : null;
-    };
-    return [group("Falls", mv.down || []), group("Rises", mv.up || [])];
+    const group = (title, list) => (list.length ? h("div", { class: "mm-mg" }, h("h3", {}, title), h("ul", {}, list.map(row))) : null);
+    return [group("Falls", down), group("Rises", up)];
   }
   /* "All the figures": groups in a grid, each figure with its day and source when they differ from its group's */
   function openMarkets() {
     const d = surface("markets", "modal");
     const board = S.D.board || [];
-    const GROUPS = [["Stocks", ["spx", "ndx", "sx5e", "dax", "ftsemib", "nikkei"]], ["Rates and currencies", ["us10y", "eurusd"]]];
-    const named = new Set(GROUPS.flatMap((g) => g[1]));
-    const groups = [...GROUPS.map(([title, keys]) => ({ title, items: board.filter((b) => keys.includes(b.key)) })),
-      { title: "Commodities and crypto", items: board.filter((b) => !named.has(b.key)) }].filter((g) => g.items.length);
+    const groups = grouped(board);
     const blocks = groups.map((g) => {
       const tally = new Map();
       g.items.forEach((b) => { const k = `${b.as_of}|${b.source}`; tally.set(k, (tally.get(k) || 0) + 1); });
       const common = [...tally.entries()].sort((a, b) => b[1] - a[1] || (b[0] > a[0] ? 1 : -1))[0][0];
       const [cDay, cSrc] = common.split("|");
       return h("section", { class: "nw-mk-g" },
-        h("h3", { class: "nw-mk-h" }, g.title, h("span", { class: "nw-mk-hd" }, h("span", { class: "sep" }, " · "), `${dayOf(cDay)} · `, h("span", { class: "nw-nb" }, cSrc))),
+        h("h3", { class: "nw-mk-h" }, g.title, h("span", { class: "nw-mk-hd" }, ` ${dayOf(cDay)}, `, h("span", { class: "nw-nb" }, cSrc))),
         h("div", { class: "nw-mk-grid" }, g.items.map((b) => {
           const f = tileFigures(b);
           return h("div", { class: "nw-mk" },
             h("p", { class: "nw-mk-k" }, labelOf(b), mapOf(b.key) ? h("button", { type: "button", class: "nw-tag", onclick: () => { closeDlg(d); pick(b.key); toMap(); } }, "Map") : null),
             h("p", { class: "nw-mk-v" }, f.level ? [h("span", {}, f.level), " ", chgEl(b, "nw-mk-c")] : chgEl(b)),
-            `${b.as_of}|${b.source}` !== common ? h("p", { class: "nw-mk-d" }, `${dayOf(b.as_of)} · ${b.source}`) : null);
+            `${b.as_of}|${b.source}` !== common ? h("p", { class: "nw-mk-d" }, `${dayOf(b.as_of)}, ${b.source}`) : null);
         })));
     });
-    show(d, eyebrow(h("b", {}, "The close"), ` · ${dayOf(commonOf(board))}`), [h("h2", { id: "nw-markets-h", class: "nw-dlg-ttl" }, "All the figures"), blocks,
+    show(d, eyebrow(h("b", {}, "The close"), ` ${dayOf(commonOf(board))}`), [h("h2", { id: "nw-markets-h", class: "nw-dlg-ttl" }, "All the figures"), blocks,
       h("p", { class: "nw-note" }, FUNDS_NOTE)]);
   }
 
   /* ================================================================ the page */
   const ready = () => window.dispatchEvent(new Event("sv:ready"));   // the page is on screen: the brand loader may lift
-  const quiet = (status, ...kids) => h("div", { class: "nw-list is-quiet is-state mk-page" }, h("header", { class: "nw-hero" }, h("div", { class: "nw-stars", "aria-hidden": "true" }),
-    h("div", { class: "nw-wrap" }, h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"),
-      h("p", { class: "nw-l-ed", role: status ? "status" : null }, ...kids))))));
+  const quiet = (status, ...kids) => h("div", { class: "bf mk-page is-quiet" }, h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"),
+    h("p", { class: "bf-ed", role: status ? "status" : null }, ...kids)));
   /* the session the maps show: "Friday 27 November 2026 close" */
   function closeLine(mp) {
     const d = dateOf(mp.as_of), p = isNaN(d) ? null : parts(F_LONG, d);
     return p ? `${p.weekday} ${p.day} ${p.month} ${p.year} close` : "The last close";
   }
-  /* the map on the page: its title and words, the tabs, "All sectors" while zoomed, the lit companies' line */
+  /* the page (22 Dec 2026): the map first, its index chosen by name; then the moves and the close side by side. The map's
+     title is on screen only when it says more than the chosen index does (lit companies, a sector) */
   function pageView(D) {
     const keys = mapKeys(), mp = mapOf("spx");
     M.keys = keys;
-    M.h2 = h("h2", { id: "mk-map-h", class: "nw-ls-h", tabindex: "-1" });
-    M.sub = h("p", { class: "nw-l-map-sub" });
+    M.h2 = h("h2", { id: "mk-map-h", class: "mm-t", tabindex: "-1" });
+    M.sub = h("p", { class: "mm-sub" });
     M.extra = h("div", { class: "mk-lit", hidden: true });
     M.holder = h("div", { class: "nw-l-map mk-map" });
-    M.back = h("button", { type: "button", class: "nw-back nw-l-back", hidden: true, onclick: () => { if (M.T && M.T.zoom) zoomOut(M.T); } }, "‹ All sectors");
+    M.back = h("button", { type: "button", class: "nw-back nw-l-back", hidden: true, onclick: () => { if (M.T && M.T.zoom) zoomOut(M.T); } }, "All sectors");
     M.tabs = keys.length > 1 ? keys.map((k) => h("button", { type: "button", "aria-pressed": "false", onclick: () => { if (k !== M.key || M.lit) pick(k); } }, mapName(k))) : [];
-    const seg = M.tabs.length ? h("div", { class: "nw-seg", role: "group", "aria-label": "Index" }, M.tabs) : null;
-    const mapSec = h("section", { class: "nw-ls mk-mapsec", id: "mk-map", "aria-labelledby": "mk-map-h" },
-      h("div", { class: "nw-ls-row" }, h("div", { class: "nw-ls-t" }, M.h2, M.sub), h("div", { class: "nw-ls-ctl" }, M.back, seg)),
-      M.extra, M.holder, h("div", { class: "nw-mv-foot" }, legend(), h("p", { class: "nw-mv-src" }, MAP_SOURCE)));
+    const seg = M.tabs.length ? h("div", { class: "mm-tabs", role: "group", "aria-label": "Index" }, M.tabs) : null;
+    const mapSec = h("section", { class: "mm-map", id: "mk-map", "aria-labelledby": "mk-map-h" },
+      h("div", { class: "mm-bar" }, seg, h("div", { class: "mm-w" }, M.h2, M.sub), M.back), M.extra, M.holder,
+      h("div", { class: "mm-foot" }, legend(), h("p", {}, MAP_SOURCE)));
     mapSec.addEventListener("keydown", (e) => { if (e.key === "Escape" && M.T && M.T.zoom && !anyDialog()) { e.preventDefault(); zoomOut(M.T); } });
     const mv = D.moves || {};
-    const moves = (mv.down || []).length || (mv.up || []).length ? h("section", { class: "nw-ls mk-moves", id: "mk-moves", "aria-labelledby": "mk-moves-h" },
-      h("h2", { id: "mk-moves-h", class: "nw-ls-h", tabindex: "-1" }, "The biggest moves", h("small", {}, `${(D.map || {}).n || 200} largest S&P 500 companies · ${dayOf(mv.as_of)}`)),
-      h("div", { class: "nw-mvgs" }, moversBlock(mv)),
-      h("div", { class: "nw-l-acts" }, act({ label: "See them on the map", arrow: "→", run: () => { litMoves(); toMap(); } })),
-      mv.source ? h("p", { class: "nw-note" }, mv.source) : null) : null;
+    const moves = (mv.down || []).length || (mv.up || []).length ? h("section", { class: "mm-moves", id: "mk-moves", "aria-labelledby": "mk-moves-h" },
+      h("div", { class: "mm-h" }, h("h2", { id: "mk-moves-h", tabindex: "-1" }, "The biggest moves"), h("p", {}, `Among the ${(D.map || {}).n || 200} largest S&P 500 companies, ${dayOf(mv.as_of)}`)),
+      h("div", { class: "mm-mgs" }, moversBlock(mv)),
+      h("p", { class: "mm-note" }, act({ label: "See them on the map", run: () => { litMoves(); toMap(); } }), mv.source ? h("span", {}, `${mv.source}.`) : null)) : null;
     const board = D.board || [];
-    return h("div", { class: "nw-list mk-page" },
-      h("header", { class: "nw-hero mk-hero" }, h("div", { class: "nw-stars", "aria-hidden": "true" }), h("div", { class: "nw-wrap" },
-        h("div", { class: "nw-l-top" }, h("div", { class: "nw-l-mast" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"))),
-        h("p", { class: "nw-l-ed mk-ed" }, closeLine(mp), h("span", { class: "mk-ed-s" }, " · the S&P 500 and the Nasdaq 100, company by company")))),
-      h("div", { class: "nw-wrap nw-front mk-front" }, mapSec, moves, board.length ? closeStrip(board) : null,
-        h("footer", { class: "nw-l-foot" }, h("p", {}, LEGAL, " · the day's news: ", h("a", { href: "#/news" }, "Markets Briefing")))));
+    return h("div", { class: "bf mk-page" },
+      h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"), h("p", { class: "bf-ed" }, closeLine(mp))),
+      h("div", { class: "bf-w" }, mapSec, h("div", { class: "mm-two" }, moves, board.length ? closeStrip(board) : null),
+        h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " The day's news is in ", h("a", { href: "#/news" }, "Markets Briefing"), "."))));
   }
   /* the map of `k`, lit (the Claude Portfolio's holdings, the biggest moves) or whole */
   function pick(k, lit = null) {
@@ -518,8 +511,9 @@
     M.lit = lit;
     const b = boardOf(k), name = lit ? lit.title : `The ${mapName(k)} map`;
     M.h2.replaceChildren(name);
-    M.sub.replaceChildren(lit ? lit.sub : `${ofText(mp)}, sized by market value, colored by ${weekday(mp.as_of)}'s move`,
-      ...(!lit && b ? [" · ", h("span", { class: "nw-nb" }, labelOf(b), " ", chgEl(b))] : []));
+    M.h2.classList.toggle("sr-only", !lit);
+    M.sub.replaceChildren(`${lit ? lit.sub : `${ofText(mp)}, sized by market value, colored by ${weekday(mp.as_of)}'s move`}.`,
+      ...(!lit && b ? [" ", h("span", { class: "nw-nb" }, labelOf(b), " ", chgEl(b))] : []));
     M.back.hidden = true;
     M.tabs.forEach((x, i) => x.setAttribute("aria-pressed", String(M.keys[i] === k && !lit)));
     M.extra.hidden = !lit;
@@ -530,6 +524,7 @@
         const s = zoom ? sectorsOf(mp).find((x) => x.name === zoom) : null;
         M.h2.replaceChildren(name, ...(s ? [h("small", {}, s.name, " ", h("span", { class: toneOf(s.move) }, pct(s.move)))] : []));
         M.back.hidden = !zoom;
+        M.h2.classList.toggle("sr-only", !lit && !s);
         const a = document.activeElement, lost = !a || a === document.body || !document.contains(a) || a === M.back;
         if (zoom && (lost || M.holder.contains(a))) M.back.focus({ preventScroll: true });
         else if (!zoom && lost) { const to = [...T.el.querySelectorAll("[data-s]")].find((x) => from && x.dataset.s === from) || T.el.querySelector("[tabindex='0']"); if (to) to.focus({ preventScroll: true }); }
@@ -548,7 +543,7 @@
     const names = (l) => h("b", {}, l.map((x) => x.ticker).join(", "));
     pick("spx", { set: new Set([...down, ...up].map((x) => x.ticker)), title: "The biggest S&P 500 moves",
       sub: `The five biggest falls and rises among the ${(S.D.map || {}).n || 200} largest companies, ${dayOf(m.as_of)}`,
-      line: h("p", { class: "mk-lit-l" }, down.length ? ["Falls ", names(down)] : null, down.length && up.length ? " · " : null, up.length ? ["Rises ", names(up)] : null) });
+      line: h("p", { class: "mk-lit-l" }, down.length ? ["Falls ", names(down)] : null, down.length && up.length ? "; " : null, up.length ? ["Rises ", names(up)] : null) });
   }
   /* the Claude Portfolio's holdings, lit on the S&P 500 map (the Portfolio's "See them on the S&P 500 map": ?map=cp) */
   async function litPortfolio() {

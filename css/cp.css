@@ -134,7 +134,7 @@ body[data-page="cp"] .sr-only {
 }
 body[data-page="cp"] .skip-link {
   background: var(--cp-panel); color: var(--cp-text); border: 2px solid var(--cp-accent); border-radius: var(--cp-r3);
-  font: 600 13px / 1.2 var(--cp-font); text-decoration: none; z-index: 90;
+  font: 600 14px / 1.2 var(--cp-font); text-decoration: none; z-index: 90;
 }
 body[data-page="cp"] .page { max-width: none; margin: 0; padding: 0; }
 body[data-page="cp"] .tip { background: var(--cp-raised); color: var(--cp-text); border-color: var(--cp-line-2); font-family: var(--cp-font); }
@@ -173,7 +173,7 @@ body[data-page="cp"] .top-right {
 /* 21 Nov 2026: no pills; the status is one quiet line, its dot azure (green and red are for signed numbers) */
 .cp-pills { display: none; }
 .cp-status {
-  display: inline-flex; align-items: center; gap: 8px; font: 500 13.5px / 1.3 var(--cp-font); color: var(--cp-text); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; font: 500 14px / 1.3 var(--cp-font); color: var(--cp-text); white-space: nowrap;
 }
 .cp-status:empty { display: none; }
 /* the DOM is the label (k) then the value (v) with the dot in it (cp.js statusPill, tests pin its text): the value's box
@@ -243,13 +243,13 @@ body[data-page="cp"] .pub-disclaimer {
 }
 body[data-page="cp"] .pub-disclaimer p {
   max-width: 860px; margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: none; text-align: center; text-wrap: balance;
-  font: 400 12.5px / 1.5 var(--cp-font); color: var(--cp-text-2);
+  font: 400 14px / 1.5 var(--cp-font); color: var(--cp-text-2);
 }
 body[data-page="cp"] .pub-disclaimer a, body[data-page="cp"] footer.foot a {
   color: var(--cp-link); text-decoration: underline; text-underline-offset: 3px;
 }
 body[data-page="cp"] footer.foot {
-  max-width: var(--cp-max); margin: 0 auto; padding: 0 var(--cp-gutter) 44px; font: 400 12.5px / 1.6 var(--cp-font); color: var(--cp-text-2);
+  max-width: var(--cp-max); margin: 0 auto; padding: 0 var(--cp-gutter) 44px; font: 400 14px / 1.6 var(--cp-font); color: var(--cp-text-2);
 }
 body[data-page="cp"] footer.foot p { margin: 0; padding-top: 18px; border-top: 1px solid var(--cp-line); }
 
@@ -263,7 +263,7 @@ body[data-page="cp"] footer.foot p { margin: 0; padding-top: 18px; border-top: 1
 .cp .num, .cp-dialog .num { font-family: var(--cp-font); text-align: right; white-space: nowrap; }
 body[data-page="cp"] details > summary {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; cursor: pointer;
-  font: 500 13px / 1.3 var(--cp-font); letter-spacing: 0; text-transform: none; color: var(--cp-link);
+  font: 500 14px / 1.3 var(--cp-font); letter-spacing: 0; text-transform: none; color: var(--cp-link);
 }
 body[data-page="cp"] details > summary::-webkit-details-marker { display: none; }
 body[data-page="cp"] details > summary::before {
@@ -277,21 +277,21 @@ body[data-page="cp"] details[open] > summary::before { content: ""; transform: r
 .cp-na { color: var(--cp-text-2); }
 .cp-sep { color: var(--cp-text-3); }
 .cp-muted2 { color: var(--cp-text-2); }
-.cp-hint { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--cp-text-2); }
+.cp-hint { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--cp-text-2); }
 .cp-flag { color: var(--cp-text); font-weight: 600; }
 .cp-empty {
   display: grid; place-content: center; gap: 4px; min-height: 120px; padding: 16px; text-align: center; color: var(--cp-text);
   border: 1px dashed var(--cp-line-2); border-radius: var(--cp-r2); font-weight: 500;
 }
-.cp-empty .sub { max-width: 44ch; margin: 0 auto; color: var(--cp-text-2); font-size: 13px; font-weight: 400; }
+.cp-empty .sub { max-width: 44ch; margin: 0 auto; color: var(--cp-text-2); font-size: 14px; font-weight: 400; }
 .cp-plot.is-empty .cp-empty { border: 0; }
 .cp-clip { position: fixed; left: -9999px; top: 0; opacity: 0; }
 .cp-chev { flex: none; color: var(--cp-text-2); transition: transform var(--cp-dur) var(--cp-ease); }
 [aria-expanded="true"] > .cp-chev { transform: rotate(90deg); }
 .cp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 16px;
-  border: 1px solid var(--cp-line-2); border-radius: 999px; background: var(--cp-raised);
-  font: 600 13px / 1 var(--cp-font); color: var(--cp-text); white-space: nowrap; text-decoration: none;
+  border: 1px solid var(--cp-line-2); border-radius: 3px; background: var(--cp-raised);
+  font: 600 14px / 1 var(--cp-font); color: var(--cp-text); white-space: nowrap; text-decoration: none;
   transition: background-color var(--cp-dur), border-color var(--cp-dur);
 }
 body[data-page="cp"] a.cp-btn { color: var(--cp-text); text-decoration: none; }
@@ -304,7 +304,7 @@ body[data-page="cp"] a.cp-btn { color: var(--cp-text); text-decoration: none; }
 /* a button whose work is done (Recompute here, then Recomputed): aria-disabled, so it keeps the focus; dimmed by its
    colours, not by opacity, so its focus ring keeps its full contrast */
 .cp-btn[aria-disabled="true"] { border-color: var(--cp-line-2); background: transparent; color: var(--cp-text-2); cursor: default; }
-.cp-btn.sm { height: 26px; padding: 0 9px; font: 500 12px / 1 var(--cp-font); }
+.cp-btn.sm { height: 26px; padding: 0 9px; font: 500 14px / 1 var(--cp-font); }
 /* actions as words over a rule (21 Nov 2026, as on Markets Briefing; no filled or outlined pills): in the dialogs and
    "Show all" under the decisions. The main one white over a 2px azure rule 6px under it, the others gray over a 1px rule */
 body[data-page="cp"] .cp-dialog .cp-btn, body[data-page="cp"] .cp-btn.cp-all {
@@ -316,7 +316,7 @@ body[data-page="cp"] .cp-dialog .cp-btn, body[data-page="cp"] .cp-btn.cp-all {
 body[data-page="cp"] .cp-dialog .cp-btn.pri, body[data-page="cp"] .cp-btn.cp-all {
   color: var(--cp-text); text-decoration-thickness: 2px; text-decoration-color: var(--cp-accent);
 }
-body[data-page="cp"] .cp-dialog .cp-btn.sm { font: 500 13px / 1.4 var(--cp-font); }
+body[data-page="cp"] .cp-dialog .cp-btn.sm { font: 500 14px / 1.4 var(--cp-font); }
 @media (hover: hover) {
   body[data-page="cp"] .cp-dialog .cp-btn:hover:not(:disabled, [aria-disabled="true"]), body[data-page="cp"] .cp-btn.cp-all:hover {
     border-color: transparent; background: none; color: var(--cp-text); text-decoration: underline !important;
@@ -336,7 +336,7 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 .cp-seg { display: inline-flex; gap: 4px; padding: 0; border: 0; background: none; }
 .cp-seg button {
   position: relative; min-width: 32px; height: 32px; padding: 0 6px; border: 0; border-radius: 0; background: none;
-  font: 600 13px / 1 var(--cp-font); color: var(--cp-text-2); transition: color var(--cp-dur);
+  font: 600 14px / 1 var(--cp-font); color: var(--cp-text-2); transition: color var(--cp-dur);
 }
 .cp-seg button::after {
   content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px; height: 2px; border-radius: 1px; background: transparent;
@@ -350,7 +350,7 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 .cp-tools > .cp-seg + .cp-seg::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: var(--cp-line-2); }
 /* fingerprints: short on screen, the full one in the tooltip and on the clipboard */
 .cp-fp { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
-.cp-hash { font: 500 12px / 1 var(--cp-mono); color: var(--cp-text-2); letter-spacing: 0; }
+.cp-hash { font: 500 14px / 1 var(--cp-mono); color: var(--cp-text-2); letter-spacing: 0; }
 .cp-hash.full { white-space: normal; word-break: break-all; line-height: 1.4; color: var(--cp-text); }
 .cp-fp:has(.cp-hash.full) { white-space: normal; }
 .cp-copy {
@@ -415,7 +415,7 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 /* the figures that change under the pointer keep their width (tabular digits: the font shorthand resets the page's), and
    the middle column keeps its own (any gap up to two digits): the labels and the two values stand still while the
    readout runs; the two large returns may keep their own digits, their inner edges hold */
-.cp-duel-when { font: 500 13.5px / 1.3 var(--cp-font); font-variant-numeric: tabular-nums; color: var(--cp-text-2); }
+.cp-duel-when { font: 500 14px / 1.3 var(--cp-font); font-variant-numeric: tabular-nums; color: var(--cp-text-2); }
 .cp-duel-row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(var(--cp-duel) * 2.1), auto) minmax(0, 1fr); grid-template-rows: auto auto auto;
   column-gap: clamp(28px, 4.6vw, 80px); width: 100%; margin-top: 16px;
@@ -425,8 +425,7 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 .cp-duel-c.is-g > * { grid-column: 2; justify-self: center; text-align: center; }
 .cp-duel-c.is-e > * { grid-column: 3; justify-self: start; text-align: left; }
 .cp-duel-k {
-  grid-row: 1; display: inline-flex; align-items: center; gap: 9px; font: 600 12px / 1.2 var(--cp-font); letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--cp-text-2); white-space: nowrap;
+  grid-row: 1; display: inline-flex; align-items: center; gap: 9px; font: 600 14px / 1.2 var(--cp-font); color: var(--cp-text-2); white-space: nowrap;
 }
 .cp-duel-k .cp-sw { width: 20px; margin: 0; }
 .cp-duel-n {
@@ -456,7 +455,7 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 /* what happened on the session under the pointer (a decision, a fill): over the plot, so nothing moves */
 .cp-plot-ev {
   position: absolute; top: 6px; left: 6px; z-index: 3; max-width: calc(100% - 100px); padding: 5px 10px; border: 1px solid var(--cp-sheet-line);
-  border-radius: 10px; background: rgba(14, 18, 28, 0.92); font-size: 12.5px; color: var(--cp-text); pointer-events: none;
+  border-radius: 4px; background: rgba(14, 18, 28, 0.92); font-size: 14px; color: var(--cp-text); pointer-events: none;
 }
 .cp-plot-ev:empty { display: none; }
 .cp-plot.has-event { cursor: pointer; }
@@ -465,9 +464,9 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 .cp-plot.is-skel {
   background: repeating-linear-gradient(180deg, var(--cp-grid) 0 1px, transparent 1px 25%) 0 8px / calc(100% - 64px) calc(100% - 40px) no-repeat;
 }
-.cp-plot .fallback { display: grid; place-items: center; height: 100%; margin: 0; color: var(--cp-text-2); font-size: 13px; }
+.cp-plot .fallback { display: grid; place-items: center; height: 100%; margin: 0; color: var(--cp-text-2); font-size: 14px; }
 /* under the chart, one quiet line: the range and the unit, what the colors and marks mean, the source */
-.cp-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 12px; font-size: 12.5px; color: var(--cp-text-2); }
+.cp-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 12px; font-size: 14px; color: var(--cp-text-2); }
 .cp-pf .cp-tools { margin: 0 0 0 -6px; gap: 0; }     /* the first word's text on the page's edge */
 .cp-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .cp-keys .k-band { display: inline-block; width: 14px; height: 9px; border-radius: 2px; vertical-align: -0.5px; }
@@ -485,10 +484,10 @@ body[data-page="cp"] .cp-dialog .cp-btn[aria-disabled="true"] { color: var(--cp-
 .cp-chg { margin-top: 10px; font-size: 14px; font-weight: 600; }
 .cp-since { color: var(--cp-text-2); font-weight: 400; }
 .cp-kvs { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 14px 40px; text-align: left; }
-.cp-kv dt { font: 500 12px / 1.3 var(--cp-font); color: var(--cp-text-2); }
+.cp-kv dt { font: 500 14px / 1.3 var(--cp-font); color: var(--cp-text-2); }
 .cp-kv dd { margin: 3px 0 0; }
 .cp-kv dd b { display: block; font: 600 15px / 1.3 var(--cp-font); color: var(--cp-text); }
-.cp-kv dd span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.35; color: var(--cp-text-2); }
+.cp-kv dd span { display: block; margin-top: 1px; font-size: 14px; line-height: 1.35; color: var(--cp-text-2); }
 
 /* ---------------------------------------------------------------- Holdings (21 Nov 2026: the whole list in view, every
    company's logo, the count of holdings ahead of the ETF at its head) */
@@ -507,7 +506,7 @@ body[data-page="cp"] .cp-ahead a:hover { color: var(--cp-text); text-decoration-
 .cp-ahead-bar i.on { background: var(--cp-accent); }
 .cp-hl-h, .cp-hrow, .cp-hl-cash { display: grid; grid-template-columns: 36px minmax(0, 1fr) 64px 72px 12px; align-items: center; gap: 14px; }
 .cp-hl-h.no-g, .cp-hl.no-g .cp-hrow, .cp-hl-cash.no-g { grid-template-columns: 36px minmax(0, 1fr) 64px 12px; }
-.cp-hl-h { padding: 0 0 10px; border-bottom: 1px solid var(--cp-line-2); font: 500 12.5px / 1.3 var(--cp-font); color: var(--cp-text-2); }
+.cp-hl-h { padding: 0 0 10px; border-bottom: 1px solid var(--cp-line-2); font: 500 14px / 1.3 var(--cp-font); color: var(--cp-text-2); }
 .cp-hl-h span:first-child { grid-column: 1 / 3; }
 .cp-hl-h span:nth-child(n + 2) { text-align: right; }
 .cp-hl li { border-bottom: 1px solid var(--cp-line); }
@@ -560,20 +559,20 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 .cp-nm { min-width: 0; }
 .cp-nm b, .cp-nm small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-nm b { font-size: 15px; font-weight: 500; line-height: 1.3; }
-.cp-nm small { margin-top: 1px; font-size: 13px; line-height: 1.3; color: var(--cp-text-2); }
+.cp-nm small { margin-top: 1px; font-size: 14px; line-height: 1.3; color: var(--cp-text-2); }
 .cp-hrow .w, .cp-hl-cash .w { text-align: right; color: var(--cp-text-2); font-size: 14px; }
 .cp-hrow .g, .cp-hl-cash .g { text-align: right; font-weight: 600; font-size: 14px; }
 .cp-hdet { padding: 4px 0 18px 50px; font-size: 14px; line-height: 1.6; color: var(--cp-text); }
 .cp-hdet p + p { margin-top: 8px; }
-.cp-hdet .k { display: block; margin-bottom: 1px; font-size: 12px; font-weight: 500; color: var(--cp-text-2); }
-.cp-hdet .meta { font-size: 12px; color: var(--cp-text-2); }
+.cp-hdet .k { display: block; margin-bottom: 1px; font-size: 14px; font-weight: 500; color: var(--cp-text-2); }
+.cp-hdet .meta { font-size: 14px; color: var(--cp-text-2); }
 .cp-hdet-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 8px; }
-.cp-vsetf { font-size: 12.5px; line-height: 1.4; color: var(--cp-text-2); }
+.cp-vsetf { font-size: 14px; line-height: 1.4; color: var(--cp-text-2); }
 .cp-vsetf b { font-weight: 600; color: var(--cp-text); }
 /* Claude's conviction: a small label with a three-step meter, its steps azure */
 .cp-conv {
   display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 8px; border: 1px solid var(--cp-line-2);
-  border-radius: 999px; font: 500 12px / 1 var(--cp-font); color: var(--cp-text); white-space: nowrap;
+  border-radius: 3px; font: 500 14px / 1 var(--cp-font); color: var(--cp-text); white-space: nowrap;
 }
 .cp-conv .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
 .cp-conv .bars i { width: 3px; border-radius: 1px; background: var(--cp-pill); }
@@ -588,7 +587,7 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 /* ---------------------------------------------------------------- Risk vs S&P 500 ETF */
 .cp-rk { font-size: 14px; }
 .cp-rk th, .cp-rk td { padding: 9px 0; border-bottom: 1px solid var(--cp-line); }
-.cp-rk thead th { padding-top: 0; font-size: 12.5px; font-weight: 500; color: var(--cp-text-2); border-bottom-color: var(--cp-line-2); }
+.cp-rk thead th { padding-top: 0; font-size: 14px; font-weight: 500; color: var(--cp-text-2); border-bottom-color: var(--cp-line-2); }
 .cp-rk thead th:nth-child(n + 2), .cp-rk td { text-align: right; white-space: nowrap; }
 .cp-rk thead th:nth-child(n + 2) { width: 26%; }
 .cp-rk tbody th { font-weight: 500; color: var(--cp-text); padding-right: 8px; cursor: help; }
@@ -596,14 +595,14 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 .cp-rk td.na { color: var(--cp-text-2); font-weight: 400; }
 .cp-rk td.is-gated { font-weight: 400; color: var(--cp-text-2); }
 .cp-rk tbody tr:last-child > * { border-bottom: 0; }
-.cp-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.cp-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
 .cp-lock svg { color: var(--cp-text-3); }
 .cp-n { margin-left: 4px; font-size: 11.5px; font-weight: 400; color: var(--cp-text-2); }
 /* beta's "n = 19" stands just before its figure, out of the flow, so the figure lines up with the others in Claude's
    column (it stood 41px to their left); it reaches into the free right part of the measure's name column */
 .cp-fig { position: relative; }
 .cp-fig .cp-n { position: absolute; right: 100%; margin: 0 6px 0 0; white-space: nowrap; }
-.cp-caveat { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--cp-text-2); }
+.cp-caveat { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--cp-text-2); }
 .cp-how { margin-top: 16px; }
 .p-risk .cp-how { margin-top: auto; padding-top: 16px; }
 .p-risk .cp-caveat { margin-bottom: 20px; }
@@ -613,7 +612,7 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
    scrolls; "How computed" stays at the panel's foot */
 .cp-rx { margin-bottom: 14px; }
 .cp-rx-in { display: grid; align-content: start; gap: 14px; }
-.cp-k { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--cp-line-2); font: 500 12.5px / 1.35 var(--cp-font); color: var(--cp-text-2); }
+.cp-k { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--cp-line-2); font: 500 14px / 1.35 var(--cp-font); color: var(--cp-text-2); }
 .cp-bets li {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cp-line);
   font-size: 14px; font-weight: 500; line-height: 1.5;
@@ -622,13 +621,13 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 .cp-bets b { font-weight: 600; white-space: nowrap; }
 .p-risk .cp-rq { margin: 0; }
 .cp-quote.cp-rq blockquote { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: 14px; line-height: 1.6; }
-.cp-how-b { display: grid; gap: 10px; font-size: 13px; line-height: 1.55; color: var(--cp-text-2); }
+.cp-how-b { display: grid; gap: 10px; font-size: 14px; line-height: 1.55; color: var(--cp-text-2); }
 .cp-how-b dl { display: grid; gap: 6px; }
 .cp-how-b dt { font-weight: 600; color: var(--cp-text); }
 .cp-how-b dd { margin: 0; }
 .cp-how-b dl.f dd { overflow-wrap: anywhere; }
 .cp-how-b pre { padding: 9px 11px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--cp-r3); background: rgba(255, 255, 255, 0.04); }
-.cp-how-b pre code { font-size: 12.5px; color: var(--cp-text); }
+.cp-how-b pre code { font-size: 14px; color: var(--cp-text); }
 
 /* ---------------------------------------------------------------- Decisions (a broker's order list) */
 /* Claude's words, wherever they are quoted (its latest note here, its reading of the risk): no box, an azure rule down
@@ -639,7 +638,7 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
   max-width: 46em; font-size: 18px; line-height: 1.6; letter-spacing: -0.006em; color: var(--cp-deck);
 }
-.cp-quote figcaption { margin-top: 10px; font-size: 13.5px; color: var(--cp-text-2); }
+.cp-quote figcaption { margin-top: 10px; font-size: 14px; color: var(--cp-text-2); }
 .cp-dt-wrap { margin: 0; padding: 0; overflow-x: auto; }
 .cp-dt { font-size: 14px; }
 /* from 768px the columns have fixed widths (Changes takes the rest): "Show all" adds rows without moving a column */
@@ -655,7 +654,7 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 /* the copy button's icon on the column's right edge, as the head and the rows' other ends (its tap area unchanged) */
 .cp-dt .cp-copy { margin-right: -6px; }
 .cp-dt thead th {
-  padding: 0 8px 10px; border-bottom: 1px solid var(--cp-line-2); font-size: 12.5px; font-weight: 500; color: var(--cp-text-2); white-space: nowrap;
+  padding: 0 8px 10px; border-bottom: 1px solid var(--cp-line-2); font-size: 14px; font-weight: 500; color: var(--cp-text-2); white-space: nowrap;
 }
 .cp-dt td { padding: 11px 8px; border-bottom: 1px solid var(--cp-line); vertical-align: middle; }
 .cp-dt th:first-child, .cp-dt td:first-child { padding-left: 0; }
@@ -677,16 +676,16 @@ body[data-page="cp"] a.cp-maplink { align-self: flex-start; display: inline-bloc
 body[data-page="cp"] .cp-dt .c-res.up { color: var(--cp-text); font-weight: 600; }
 .c-res.none { color: var(--cp-text-2); font-weight: 500; }
 .c-res.sched { color: var(--cp-text); }
-.c-res .c-due { display: block; margin-top: 1px; font: 400 12.5px / 1.3 var(--cp-font); color: var(--cp-text-2); }   /* "Mon 23 Nov" */
+.c-res .c-due { display: block; margin-top: 1px; font: 400 14px / 1.3 var(--cp-font); color: var(--cp-text-2); }   /* "Mon 23 Nov" */
 /* the newest note is quoted above the table: while its row is open, the note is there in full and the quote goes */
 .p-dec:has(.cp-drow.is-quoted.open) > .cp-quote { display: none; }
-.c-ven { color: var(--cp-text-2); font-size: 12.5px; line-height: 1.3; }
+.c-ven { color: var(--cp-text-2); font-size: 14px; line-height: 1.3; }
 .cp-dt .sm { display: none; }
 .cp-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 /* the changes a decision made (+HUM, MRK trim): azure-tinted labels; "N more" stays a grey outline */
 .cp-chip {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 9px 0 6px; border: 1px solid transparent; border-radius: 999px;
-  background: var(--cp-accent-soft); font: 600 12px / 1 var(--cp-font); color: var(--cp-accent); white-space: nowrap;
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px 0 6px; border: 1px solid transparent; border-radius: 3px;
+  background: var(--cp-accent-soft); font: 600 14px / 1 var(--cp-font); color: var(--cp-accent); white-space: nowrap;
 }
 .cp-chip.more { padding: 0 9px; border-color: var(--cp-line-2); color: var(--cp-text-2); font-weight: 500; background: transparent; }
 /* a name sold is a grey outline, a resized one a quiet grey label; only a new name wears the azure tint */
@@ -700,10 +699,10 @@ body[data-page="cp"] .cp-dt .c-res.up { color: var(--cp-text); font-weight: 600;
 .cp-ddet > td { padding: 0 0 16px !important; border-bottom: 1px solid var(--cp-line); text-align: left !important; cursor: auto; }
 /* one column that may shrink below its widest part (the scorecard's table scrolls in its own box instead of widening it) */
 .cp-dd {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 78ch; padding: 2px 0 0 22px; font-size: 13px; line-height: 1.55;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 78ch; padding: 2px 0 0 22px; font-size: 14px; line-height: 1.55;
   color: var(--cp-text-2);
 }
-.cp-dd-h { font-size: 12px; }
+.cp-dd-h { font-size: 14px; }
 /* Claude's whole note: its words in the deck's grey with the azure rule, as wherever Claude is quoted */
 .cp-note { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.65; color: var(--cp-deck); }
 .cp-note::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--cp-accent); }
@@ -715,15 +714,15 @@ body[data-page="cp"] .cp-dt .c-res.up { color: var(--cp-text); font-weight: 600;
 .cp-dd-more details:not([open]) { flex: 0 0 auto; }
 .cp-dd-more details > div { color: var(--cp-text); }
 .cp-dd-more ul { display: grid; gap: 4px; list-style: disc; padding-left: 18px; }
-.cp-dd-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; }
+.cp-dd-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
 /* method 2 (17 Nov 2026): a small mark in the detail's first line; it opens How it works */
 body[data-page="cp"] a.cp-tag {
   display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-left: 4px; border: 1px solid var(--cp-accent-line);
-  border-radius: 999px; font: 600 11px / 1 var(--cp-font); color: var(--cp-accent); text-decoration: none; vertical-align: 1px;
+  border-radius: 3px; font: 600 14px / 1 var(--cp-font); color: var(--cp-accent); text-decoration: none; vertical-align: 1px;
   transition: background-color var(--cp-dur);
 }
 body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
-.cp-dd-sec .k, .cp-sc .k { margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--cp-text-2); }
+.cp-dd-sec .k, .cp-sc .k { margin-bottom: 4px; font-size: 14px; font-weight: 500; color: var(--cp-text-2); }
 .cp-dd-sec .t { color: var(--cp-text); }
 .cp-dd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 28px; }
 .cp-dd-list { display: grid; gap: 5px; }
@@ -734,7 +733,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 /* the scorecard: each fill against the ETF since, in a small table of its own inside the decisions table (so its cells
    undo the outer table's: padding, the phones' block layout and hidden head) */
 .cp-sc-w { overflow-x: auto; }
-.cp .cp-sc-t { width: auto; min-width: min(100%, 460px); font-size: 13px; }
+.cp .cp-sc-t { width: auto; min-width: min(100%, 460px); font-size: 14px; }
 .cp .cp-sc-t thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 .cp .cp-sc-t tbody { display: table-row-group; }
 .cp .cp-sc-t th, .cp .cp-sc-t td {
@@ -742,7 +741,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 }
 .cp .cp-sc-t th:first-child, .cp .cp-sc-t .f { text-align: left; }
 .cp .cp-sc-t th:first-child { padding-left: 0; }
-.cp .cp-sc-t thead th { padding-top: 0; font-size: 12px; font-weight: 500; color: var(--cp-text-2); }
+.cp .cp-sc-t thead th { padding-top: 0; font-size: 14px; font-weight: 500; color: var(--cp-text-2); }
 .cp .cp-sc-t tbody th { font-weight: 600; color: var(--cp-text); }
 .cp .cp-sc-t td { font-weight: 600; color: var(--cp-text); }
 .cp .cp-sc-t td.f { font-weight: 400; color: var(--cp-text-2); }
@@ -750,16 +749,16 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 .cp .cp-sc-t td.down { color: var(--cp-down); }
 .cp .cp-sc-t td.cp-na { color: var(--cp-text-2); font-weight: 400; }
 .cp .cp-sc-t tbody tr:last-child > * { border-bottom: 0; }
-.cp .cp-sc-t small { font-size: 11px; font-weight: 400; color: var(--cp-text-2); }
+.cp .cp-sc-t small { font-size: 14px; font-weight: 400; color: var(--cp-text-2); }
 .cp-sc-n { font-weight: 400; }
-.cp-sc-x { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--cp-text-2); }
+.cp-sc-x { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--cp-text-2); }
 /* "Show all 11 decisions": a text action, white over the accent's rule (the words-over-a-rule rules above) */
 .cp-all { align-self: flex-start; margin-top: 18px; }
 
 /* ---------------------------------------------------------------- Allocation */
 .cp-inv p { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--cp-text-2); }
 .cp-inv b { font-weight: 600; color: var(--cp-text); }
-.cp-lim { font-size: 13px; }
+.cp-lim { font-size: 14px; }
 .cp-inv-bar { position: relative; display: flex; gap: 2px; height: 8px; margin: 9px 0 0; }
 .cp-inv-bar .inv { border-radius: 2px 0 0 2px; background: var(--cp-accent); }
 .cp-inv-bar .cash { border-radius: 0 2px 2px 0; background: var(--cp-pill); }
@@ -774,10 +773,10 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
    its bar and figures centred on the two lines */
 .cp-secs { display: grid; grid-template-columns: auto minmax(32px, 1fr) 44px; gap: 5px 10px; margin-top: 10px; }
 .cp-secs li {
-  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; font-size: 13px; line-height: 1.35;
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; font-size: 14px; line-height: 1.35;
 }
 .cp-secs .n { min-width: 0; color: var(--cp-text); }
-.cp-secs .n small { font-size: 12px; color: var(--cp-text-2); }
+.cp-secs .n small { font-size: 14px; color: var(--cp-text-2); }
 .cp-secs .w { text-align: right; font-weight: 600; }
 /* each sector's bars (21 Nov 2026, the factsheet's pair): Claude's weight a thick azure bar, the S&P 500's a thin grey one
    under it, on one scale; no track behind them */
@@ -790,7 +789,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 .cp-secs.vs li { min-height: 38px; border-bottom: 1px solid var(--cp-line); font-size: 14px; }
 .cp-secs-h {
   display: grid; grid-template-columns: minmax(0, 1fr) 60px 72px; gap: 14px; margin-top: 22px; padding-bottom: 10px;
-  border-bottom: 1px solid var(--cp-line-2); font-size: 12.5px; color: var(--cp-text-2);
+  border-bottom: 1px solid var(--cp-line-2); font-size: 14px; color: var(--cp-text-2);
 }
 .cp-secs-h span:nth-child(n + 2) { text-align: right; white-space: nowrap; }
 .cp-secs-h .k-c::before { content: ""; display: inline-block; width: 10px; height: 8px; margin-right: 6px; border-radius: 1px; background: var(--cp-accent); }
@@ -799,7 +798,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 .cp-secs .ixw { text-align: right; color: var(--cp-text-2); white-space: nowrap; }
 /* "S&P 500" before the grey figure: for screen readers, and on screen where the head row is not shown (tablets) */
 .cp-secs .ixw .lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.cp-secs-out { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--cp-text-2); }
+.cp-secs-out { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--cp-text-2); }
 .cp-secs-out .short { display: none; }
 /* from 1200px Allocation shares its column with Recent fills: the not-held sectors in one line (the list in the tooltip) */
 @media (min-width: 1200px) {
@@ -811,12 +810,12 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
    days in the page's flow, then "Show all" (cp.js fillsPanel); the right column as tall as its sections */
 .cp-ft { font-size: 14px; }
 .cp-ft thead th {
-  padding: 0 0 10px; border-bottom: 1px solid var(--cp-line-2); font-size: 12.5px; font-weight: 500; color: var(--cp-text-2);
+  padding: 0 0 10px; border-bottom: 1px solid var(--cp-line-2); font-size: 14px; font-weight: 500; color: var(--cp-text-2);
 }
 .cp-ft th.num, .cp-ft td.num { text-align: right; }
 .cp-ft td { padding: 7px 0; vertical-align: middle; }
 .cp-ft td:nth-child(2) { color: var(--cp-text-2); }
-.cp-ft tr.g th { padding: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--cp-text); text-align: left; }
+.cp-ft tr.g th { padding: 14px 0 4px; font-size: 14px; font-weight: 600; color: var(--cp-text); text-align: left; }
 .cp-ft tr.g th span { font-weight: 400; color: var(--cp-text-2); }
 .cp-ft tbody:first-of-type tr.g th { padding-top: 7px; }
 .p-fills .cp-hint { margin-top: 10px; }
@@ -830,7 +829,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
    dialog's exit (elsewhere it simply goes). Fixed to the window, so it stays put while it fades out */
 .cp-dialog {
   position: fixed; inset: 0; width: min(680px, calc(100vw - 48px)); max-width: none; max-height: min(84vh, 760px); padding: 0;
-  margin: auto; overflow: hidden; border: 1px solid var(--cp-sheet-line); border-radius: 20px; background: var(--cp-sheet);
+  margin: auto; overflow: hidden; border: 1px solid var(--cp-sheet-line); border-radius: 4px; background: var(--cp-sheet);
   color: var(--cp-text); box-shadow: var(--cp-sheet-shadow); font: 400 14px / 1.55 var(--cp-font); font-feature-settings: "tnum" 1;
 }
 .cp-dialog, .cp-dialog::backdrop {
@@ -855,7 +854,7 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
    accent, over the title; no title bar, no rule; the round ✕ at the right */
 .cp-dlg-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 18px 0 28px; border-bottom: 0; }
 .cp-dlg-t { min-width: 0; padding-top: 12px; }
-.cp-dlg-k { margin: 0 0 8px; font: 600 12px / 16px var(--cp-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cp-text-2); }
+.cp-dlg-k { margin: 0 0 8px; font: 600 14px / 16px var(--cp-font); color: var(--cp-text-2); }
 .cp-dlg-k b { font-weight: 600; color: var(--cp-accent); }
 .cp-dlg-h h2 { margin: 0; font: 600 26px / 1.2 var(--cp-font); letter-spacing: -0.02em; }
 .cp-x {
@@ -883,30 +882,30 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
 .cp-steps { display: grid; gap: 0; margin: 0; }
 .cp-steps li { position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--cp-line); }
 .cp-steps .n {
-  position: absolute; left: 0; top: 17px; font: 600 12px / 1 var(--cp-font); letter-spacing: 0.04em; color: var(--cp-accent);
+  position: absolute; left: 0; top: 17px; font: 600 14px / 1 var(--cp-font); letter-spacing: 0.04em; color: var(--cp-accent);
   font-variant-numeric: tabular-nums;
 }
 .cp-steps .s { display: grid; gap: 2px; min-width: 0; }
 .cp-steps b { font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--cp-text); }
 .cp-steps .t { font-size: 14px; line-height: 1.5; color: var(--cp-text); }
-.cp-steps .m { font-size: 12px; line-height: 1.45; color: var(--cp-text-2); }
-.cp-dialog .cp-hint { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--cp-line); font-size: 13px; }
+.cp-steps .m { font-size: 14px; line-height: 1.45; color: var(--cp-text-2); }
+.cp-dialog .cp-hint { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--cp-line); font-size: 14px; }
 .cp-mlog { padding-top: 12px; border-top: 1px solid var(--cp-line); }
 .cp-mlog h3 { margin: 0 0 8px; font: 600 14px / 1.35 var(--cp-font); color: var(--cp-text); }
 .cp-mlog ul { display: grid; gap: 8px; }
-.cp-mlog li { font-size: 13px; line-height: 1.55; color: var(--cp-text); }
+.cp-mlog li { font-size: 14px; line-height: 1.55; color: var(--cp-text); }
 .cp-mlog time { font-weight: 600; }
 
 /* Verify: the record's rows, then how to check a fingerprint */
 .cp-vlist { display: grid; gap: 0; }
 .cp-vrow {
   display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 0;
-  border-bottom: 1px solid var(--cp-line); font-size: 13px;
+  border-bottom: 1px solid var(--cp-line); font-size: 14px;
 }
 .cp-vrow:first-child { padding-top: 0; }
-.cp-vrow dt { font-size: 12px; font-weight: 500; color: var(--cp-text-2); }
+.cp-vrow dt { font-size: 14px; font-weight: 500; color: var(--cp-text-2); }
 .cp-vrow dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; min-width: 0; }
-.cp-vstat { font-size: 13px; color: var(--cp-text-2); }
+.cp-vstat { font-size: 14px; color: var(--cp-text-2); }
 /* the four data files on one line, as words */
 .cp-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
 .cp-dl .cp-sep { padding: 0 8px; }
@@ -922,33 +921,33 @@ body[data-page="cp"] a.cp-tag:hover { background: var(--cp-accent-soft); }
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 0 15px;
   border-top: 1px solid var(--cp-line-2); border-bottom: 1px solid var(--cp-line-2);
 }
-.cp-trk-k dt { font: 600 11.5px / 1.3 var(--cp-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cp-text-2); }
+.cp-trk-k dt { font: 600 14px / 1.3 var(--cp-font); color: var(--cp-text-2); }
 .cp-trk-k dd { margin: 6px 0 0; }
 .cp-trk-k dd b { display: block; font: 600 24px / 1.15 var(--cp-font); letter-spacing: -0.02em; color: var(--cp-text); }
 .cp-trk-k dd b.up { color: var(--cp-up); }
 .cp-trk-k dd b.down { color: var(--cp-down); }
-.cp-trk-k dd span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.35; color: var(--cp-text-2); }
+.cp-trk-k dd span { display: block; margin-top: 1px; font-size: 14px; line-height: 1.35; color: var(--cp-text-2); }
 /* what Effect means: closed under the figures, one click away */
-.cp-trk-x p { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--cp-text-2); }
+.cp-trk-x p { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--cp-text-2); }
 body[data-page="cp"] .cp-trk-x[open] > summary { margin-bottom: 0; }
 /* its own box for a table wider than the dialog; 4px of room each side, so a focus ring at the edge is not cut */
 .cp-trk-w {
   margin: 0 -4px; padding: 0 4px; overflow-x: auto; overscroll-behavior-x: contain;
   scrollbar-width: thin; scrollbar-color: var(--cp-pill) transparent;
 }
-.cp-trk { font-size: 13px; }
+.cp-trk { font-size: 14px; }
 .cp-trk th, .cp-trk td { padding: 5px 0 5px 14px; border-bottom: 1px solid var(--cp-line); vertical-align: baseline; white-space: nowrap; }
 .cp-trk th:first-child, .cp-trk td:first-child { padding-left: 0; }
-.cp-trk thead th { padding-top: 0; padding-bottom: 7px; font-size: 12px; font-weight: 500; color: var(--cp-text-2); }
+.cp-trk thead th { padding-top: 0; padding-bottom: 7px; font-size: 14px; font-weight: 500; color: var(--cp-text-2); }
 .cp-trk tbody th { font-weight: 600; color: var(--cp-text); }
 .cp-trk td { font-weight: 600; color: var(--cp-text); }
 .cp-trk td.d, .cp-trk td.sd, .cp-trk td.px { font-weight: 400; color: var(--cp-text-2); }
 .cp-trk td.up { color: var(--cp-up); }
 .cp-trk td.down { color: var(--cp-down); }
 .cp-trk td.cp-na { font-weight: 400; color: var(--cp-text-2); }
-.cp-trk small { font-size: 11px; font-weight: 400; color: var(--cp-text-2); }
+.cp-trk small { font-size: 14px; font-weight: 400; color: var(--cp-text-2); }
 /* a decision's heading: the link, then its count of trades in grey */
-.cp-trk tr.g th { padding: 16px 0 6px; font-size: 13px; font-weight: 600; text-align: left; white-space: normal; }
+.cp-trk tr.g th { padding: 16px 0 6px; font-size: 14px; font-weight: 600; text-align: left; white-space: normal; }
 .cp-trk tbody:first-of-type tr.g th { padding-top: 10px; }
 .cp-trk tr.g th > span { font-weight: 400; color: var(--cp-text-2); }
 .cp-trk tbody tr:last-child > * { border-bottom: 0; }
@@ -961,7 +960,7 @@ body[data-page="cp"] .cp-trk-x[open] > summary { margin-bottom: 0; }
   content: counter(rule, decimal-leading-zero); position: absolute; left: 0; top: 14px; font: 600 12px / 1 var(--cp-font);
   letter-spacing: 0.04em; color: var(--cp-accent); font-variant-numeric: tabular-nums;
 }
-.cp-dlg-fp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--cp-text-2); font-size: 13px; }
+.cp-dlg-fp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--cp-text-2); font-size: 14px; }
 /* the page under an open dialog does not scroll */
 body:has(.cp-dialog[open]) { overflow: hidden; }
 
@@ -1056,7 +1055,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .p-alloc .cp-secs li { grid-template-columns: 12em minmax(0, 1fr) 44px; column-gap: 10px; break-inside: avoid; margin-bottom: 5px; }
   .p-alloc .cp-secs.vs li { grid-template-columns: 12em minmax(0, 1fr) 52px 104px; column-gap: 10px; }
   .p-alloc .cp-secs-h { display: none; }
-  .p-alloc .cp-secs.vs .ixw .lbl { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; font-size: 12px; }
+  .p-alloc .cp-secs.vs .ixw .lbl { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; font-size: 14px; }
 }
 
 /* ================================================================ phones: one column, the order of the brief; the same
@@ -1069,20 +1068,20 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-h1 { font-size: 17px; }
   .cp-links { margin-top: 12px; gap: 2px 22px; }
   body[data-page="cp"] .cp-links a { padding-block: 6px; margin-block: -6px; }   /* a 30px tap area; the line keeps its height */
-  .cp-status { font-size: 12.5px; gap: 7px; }
+  .cp-status { font-size: 14px; gap: 7px; }
   .cp-tagline { margin-top: 30px; font-size: 14px; }
   .cp-q { margin-bottom: 8px; letter-spacing: -0.03em; }
-  body[data-page="cp"] .pub-disclaimer p { font-size: 12px; }
+  body[data-page="cp"] .pub-disclaimer p { font-size: 14px; }
   /* the scoreboard: Claude and the ETF face to face on the two halves, a hairline between them, the gap on one line
      under them (three columns would not fit two figures of this size) */
-  .cp-duel-when { font-size: 12.5px; }
+  .cp-duel-when { font-size: 14px; }
   .cp-duel-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto; column-gap: 0; margin-top: 14px; }
   .cp-duel-row::before { content: ""; grid-column: 1 / -1; grid-row: 1 / 4; justify-self: center; width: 1px; margin: 2px 0; background: var(--cp-line-2); }
   .cp-duel-c.is-c > *, .cp-duel-c.is-e > * { justify-self: center; text-align: center; }
   .cp-duel-c.is-e > * { grid-column: 2; }
   .cp-duel-c.is-g { display: flex; grid-column: 1 / -1; grid-row: 4; justify-content: center; align-items: baseline; gap: 10px; margin-top: 16px; }
   .cp-duel-c.is-g > * { margin: 0; }
-  .cp-duel-k { gap: 7px; font-size: 11px; letter-spacing: 0.12em; }
+  .cp-duel-k { gap: 7px; font-size: 14px; letter-spacing: 0; }
   .cp-duel-k .cp-sw { width: 16px; }
   .cp-duel-n { margin-top: 8px; }
   .cp-duel-c.is-g .cp-duel-n { font-size: 24px; letter-spacing: -0.02em; }
@@ -1091,8 +1090,8 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-duel.is-usd .cp-duel-c:not(.is-g) .cp-duel-n {
     font-size: calc(var(--cp-duel) * 0.64); padding: calc((1 / 0.64 - 1) * 0.8633em) 0 calc((1 / 0.64 - 1) * 0.1367em);
   }
-  .cp-duel-s { margin-top: 6px; font-size: 13.5px; }
-  .cp-duel-c.is-g .cp-duel-s { font-size: 13.5px; }
+  .cp-duel-s { margin-top: 6px; font-size: 14px; }
+  .cp-duel-c.is-g .cp-duel-s { font-size: 14px; }
   .cp-keys .k-hint { display: none; }
   .cp-plot-w { margin: 16px -6px 0 -4px; }
   /* the session's note at the plot's foot, over the dates (the scoreboard's date line has it): a finger presses the
@@ -1104,14 +1103,14 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-kvs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-tools { margin-left: 0; }
   .cp-ph { margin-bottom: 16px; }
-  .cp-label { font-size: 13.5px; }
+  .cp-label { font-size: 14px; }
   .cp-ahead { gap: 8px 14px; margin-top: -2px; }
   .cp-ahead-bar { width: 100%; }
   .cp-hl-h, .cp-hrow, .cp-hl-cash { grid-template-columns: 34px minmax(0, 1fr) 44px 54px 10px; gap: 10px; }
   .cp-hl-h.no-g, .cp-hl.no-g .cp-hrow, .cp-hl-cash.no-g { grid-template-columns: 34px minmax(0, 1fr) 50px 10px; }
   .cp-nm b { font-size: 14.5px; }
-  .cp-nm small { font-size: 12.5px; }
-  .cp-hrow .w, .cp-hrow .g { font-size: 13.5px; }
+  .cp-nm small { font-size: 14px; }
+  .cp-hrow .w, .cp-hrow .g { font-size: 14px; }
   .cp-hdet { padding-left: 0; }
   .cp-quote blockquote { font-size: 16px; -webkit-line-clamp: 6; }
   /* Allocation: the name and the two figures on one line, the pair of bars under them across the row (beside a long name
@@ -1142,7 +1141,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-drow::after { content: ""; order: 4; flex-basis: 100%; height: 0; }   /* the second line starts here */
   .cp-drow:has(> .c-chg:empty):has(> .c-ord:empty)::after { display: none; } /* none ("Held"): one line, evenly padded */
   .cp-drow .c-chg { order: 5; }
-  .cp-drow .c-ord { order: 6; margin-left: auto; color: var(--cp-text-2); font-size: 12.5px; }
+  .cp-drow .c-ord { order: 6; margin-left: auto; color: var(--cp-text-2); font-size: 14px; }
   .cp-drow .c-ven, .cp-drow .c-chg:empty, .cp-drow .c-ord:empty { display: none; }
   .c-res .c-due { display: none; }             /* a scheduled row's day: on its second line ("due Mon 23 Nov") */
   .cp-dl { column-gap: 20px; }
@@ -1154,7 +1153,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-dd { padding-left: 0; }
   /* the scorecard on a phone: the fill's day without its price, closer columns and heads that may take two lines
      ("Since / bought"), so its five columns fit the screen */
-  .cp .cp-sc-t { font-size: 12px; }
+  .cp .cp-sc-t { font-size: 14px; }
   .cp .cp-sc-t th, .cp .cp-sc-t td { padding-left: 8px; }
   .cp .cp-sc-t th:first-child { padding-left: 0; }
   .cp .cp-sc-t thead th { white-space: normal; vertical-align: bottom; }
@@ -1162,7 +1161,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
   .cp-vrow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   /* Track record on a phone: the fill price goes (it is in the decision's own table), the columns close up and a head
      may take two lines ("Price / since"), so the table fits a 320px screen */
-  .cp-trk { font-size: 12px; }
+  .cp-trk { font-size: 14px; }
   .cp-trk th, .cp-trk td { padding-left: 7px; }
   .cp-trk .cp-fl-tk { gap: 6px; }
   .cp-trk .cp-logo { --s: 16px !important; }        /* a size smaller than the tile's own (cp.js), so the table fits 360px */
@@ -1178,7 +1177,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
    the question a size smaller and the gutters 16px, so the scoreboard's two figures still face each other */
 @media (max-width: 359px) {
   :root { --cp-q: 28px; --cp-gutter: 16px; }
-  .cp-trk { font-size: 11px; }
+  .cp-trk { font-size: 14px; }
   .cp-trk th, .cp-trk td { padding-left: 6px; }
   .cp-trk .cp-logo { display: none; }                /* the ticker alone: the six columns need the room */
   .cp .cp-sc-t th, .cp .cp-sc-t td { padding-left: 6px; }   /* a decision's own table, so Effect stays in view */
@@ -1189,7 +1188,7 @@ body:has(.cp-dialog[open]) { overflow: hidden; }
    a grabber at its top; it slides up in 320ms, and a swipe down on its header closes it (cp.js makeDialog) */
 @media (max-width: 699px) {
   .cp-dialog {
-    width: 100vw; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 20px 20px 0 0;
+    width: 100vw; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 4px 4px 0 0;
     opacity: 1; transform: translateY(100%);
   }
   .cp-dialog[open] { transform: none; transition-duration: 320ms; }
