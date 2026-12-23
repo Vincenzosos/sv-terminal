@@ -216,6 +216,11 @@
     }
     return null;
   }
+  /* a market value holds only with a recent share count: at most fifteen months old. A map's row says the day of its count (sd); while
+     an edition does not, these are the ones whose count was found older on 23 Dec 2026 (MA and V of 2010, CMCSA of 2009, WDAY and DDOG
+     of 2018...): their value is not shown and the maps leave them out (newsroom.py, market_map(), takes the last count at any age) */
+  const OLD_COUNT = new Set(["ACN", "BLK", "CMCSA", "DDOG", "MA", "REGN", "SPG", "UPS", "V", "WDAY"]);
+  const sized = (r, asOf) => (r.sd ? Date.parse(asOf) - Date.parse(r.sd) < 460 * 864e5 : !OLD_COUNT.has(r.t));
   const wireOf = (t) => ((S.D && S.D.wire) || []).filter((w) => t && w.ticker === t);
   const moverOf = (t) => (S.D && S.D.moves ? [...(S.D.moves.up || []), ...(S.D.moves.down || [])].find((y) => y.ticker === t) || null : null);
   /* a company has a card when the page knows it: on a map, on the wire or among the movers */
@@ -1456,14 +1461,15 @@ void main() {
     if (f) f.focus({ preventScroll: true });
     syncURL();
   }
-  /* the page's own close: a 180ms fade, then closed at once (the close event may come a frame later; see closed) */
+  /* the page's own close: a 180ms fade, or the way out the page gives it (S.hooks.leave(d): its ms), then closed at once (the close
+     event may come a frame later; see closed) */
   function closeDlg(d) {
     if (!d || !d.el.open || d.closing) return;
     const done = () => { d.closing = false; if (d.el.open) { d.el.close(); closed(d); } };
     if (still()) { done(); return; }
     d.closing = true;
     d.el.classList.add("is-closing");
-    d.closeT = setTimeout(done, 180);
+    d.closeT = setTimeout(done, (S.hooks && S.hooks.leave && S.hooks.leave(d)) || 180);
   }
   function closed(d) {
     if (d.el.open || d.closedSeq === d.seq) return;          // a late event: already handled, or the dialog was opened again
@@ -1498,12 +1504,12 @@ void main() {
     S.skyDirty = true;
     wake();                                                  // the sky resumes
   }
-  /* the page's parameters while their dialog or view is open, written with replaceState: ?story= and ?co= here, ?map=
-     and ?co= on Market Maps */
+  /* the page's parameters while their dialog or view is open, written with replaceState: ?story= and ?co= here; ?map=,
+     ?view=, ?sector= and ?co= on Market Maps */
   function syncURL() {
     const route = S.route || "news";
     if (S.quiet || !S.on || Router.current !== route || location.hash.replace(/\?.*$/, "") !== `#/${route}`) return;
-    const q = (route === "markets" ? ["map", "co"] : ["story", "co"]).filter((k) => S.url[k]).map((k) => `${k}=${encodeURIComponent(S.url[k])}`).join("&");
+    const q = (route === "markets" ? ["map", "view", "sector", "co"] : ["story", "co"]).filter((k) => S.url[k]).map((k) => `${k}=${encodeURIComponent(S.url[k])}`).join("&");
     const want = `#/${route}${q ? `?${q}` : ""}`;
     if (location.hash !== want) history.replaceState(history.state, "", `${location.pathname}${location.search}${want}`);
   }
@@ -1669,7 +1675,8 @@ void main() {
   /* ---------------------------------------------------------------- a company's card: where it is listed */
   /* Every company the page names has a card: on a map (its listing, its figures), or on the wire or among the movers only
      (its logo, its name, its SEC filings by the CIK in the wire's link, the day's move when it is a mover); never a price
-     the page does not have. On Market Maps the card shows the company on that page's map (S.hooks.map); on the briefing a
+     the page does not have. On Market Maps the card shows the company on that page's map (S.hooks.map), under its disc from the
+     picture (S.hooks.face), its day as that page writes days (S.hooks.day); on the briefing a
      link takes the reader there. */
   function openCompany(t, from) {
     if (!hasCard(t)) return;
@@ -1684,25 +1691,27 @@ void main() {
     const big = (v, lbl, cls) => h("div", { class: "nw-co-f" }, h("b", { class: cls || null }, v), h("span", {}, lbl));
     const filings = r ? [p.pe ? big(p.pe.toFixed(1), "price to earnings") : null, ok(p.rg) ? big(pct(p.rg), "revenue growth", toneOf(p.rg)) : null,
       ok(p.nm) ? big(unsigned(p.nm, fmt.p1), "net margin") : null].filter(Boolean) : [];
-    const closeOf = (asOf) => ["Lang & Schwarz close, ", h("span", { class: "nw-nb" }, dayOf(asOf))];
-    const figs = r ? h("div", { class: "nw-co-figs" }, big(pct(r.m), closeOf(mp.as_of), toneOf(r.m)), big(money(r.c), "market value"))
+    const closeOf = (asOf) => ["Lang & Schwarz close, ", h("span", { class: "nw-nb" }, (S.hooks.day || dayOf)(asOf))];
+    const worth = !!r && sized(r, mp.as_of);
+    const figs = r ? h("div", { class: `nw-co-figs${worth ? "" : " is-one"}` }, big(pct(r.m), closeOf(mp.as_of), toneOf(r.m)), worth ? big(money(r.c), "market value") : null)
       : mover ? h("div", { class: "nw-co-figs is-one" }, big(pct(mover.move), closeOf((S.D.moves || {}).as_of), toneOf(mover.move))) : null;
     const where = r ? [h("h3", { class: "nw-co-h" }, "Where it is listed"),
       h("dl", { class: "nw-kvs" }, kv("Listing", ex.length ? `${ex.join(" and ")}, United States` : null),
         kv("Also traded", "Lang & Schwarz, Germany (this page's closes, in US dollars)"), kv("ISIN", p.isin)),
       h("h3", { class: "nw-co-h" }, "The company"),
-      h("dl", { class: "nw-kvs" }, kv("Headquarters", p.hq), kv("Incorporated", p.inc), kv("Sector", r.s), kv("Industry", p.sub), kv("Fiscal year ends", p.fy))] : null;
+      h("dl", { class: "nw-kvs" }, kv("Headquarters", p.hq), kv("Incorporated", p.inc), kv("Sector", S.hooks.sector ? S.hooks.sector(r.s) : r.s), kv("Industry", p.sub), kv("Fiscal year ends", p.fy))] : null;
     /* a story named here: the story sheet (already open on it: the card just closes) */
     const toStory = (it) => () => { const s = DLG.get("story"); closeDlg(d); if (!(s && s.el.open && S.url.story === it.id)) openStory(it); };
-    const mapKey = r ? (mapOf("spx") && mapOf("spx").rows.some((y) => y.t === t) ? "spx" : mapKeys().find((k) => mapOf(k).rows.some((y) => y.t === t))) : null;
+    const mapKey = worth ? (mapOf("spx") && mapOf("spx").rows.some((y) => y.t === t) ? "spx" : mapKeys().find((k) => mapOf(k).rows.some((y) => y.t === t))) : null;
     let shown = false;                                       // shown on the map: its box stays picked when the card closes
     const toMap = !mapKey ? null : onMap ? act({ label: "Back to the map", run: () => closeDlg(d) })
       : hook ? act({ label: "Show on the map", run: () => { shown = true; closeDlg(d); hook.show(t, mapKey); } })
         : h("a", { class: "nw-act", href: `#/markets?map=${mapKey}&co=${encodeURIComponent(t)}` }, h("span", {}, "See it on Market Maps ", h("span", { "aria-hidden": "true" }, "→")));
-    show(d, h("div", { class: "nw-co-id" }, tile(t, 48), h("div", {}, h("h2", { id: "nw-company-h" }, nameOf(t)), h("p", {}, `${t}${ex.length ? `, ${ex.join(", ")}` : ""}`))), [
+    show(d, h("div", { class: "nw-co-id" }, S.hooks.face ? S.hooks.face(t) : tile(t, 48), h("div", {}, h("h2", { id: "nw-company-h" }, nameOf(t)), h("p", {}, `${t}${ex.length ? `, ${ex.join(", ")}` : ""}`))), [
       figs,
+      mover && mover.why && S.hooks.face ? h("p", { class: "nw-co-why" }, "Why it moved: ", mover.url ? extLink(mover.url, mover.why) : mover.why, ".") : null,
       where,
-      filings.length ? h("h3", { class: "nw-co-h" }, "From its filings", p.period ? [", twelve months to ", h("span", { class: "nw-nb" }, day(p.period))] : null) : null,
+      filings.length ? h("h3", { class: "nw-co-h" }, "From its filings", p.period ? [", twelve months to ", h("span", { class: "nw-nb" }, S.hooks.day ? S.hooks.day(p.period, true) : day(p.period))] : null) : null,
       filings.length ? h("div", { class: "nw-co-trio" }, filings) : null,
       stories.length || wires.length ? h("h3", { class: "nw-co-h" }, "In today's briefing") : null,
       stories.length || wires.length ? h("ul", { class: "nw-co-today" },
@@ -2110,7 +2119,7 @@ void main() {
 
   window.SVKit = Object.freeze({
     S, load, mount, unmount, listen, still, narrow, keep, clamp, ok, LEGAL, when, dayOf, dayNum, weekday, edition, dateOf, parts, F_LONG,
-    pct, toneOf, money, plural, cap1, host, cleanName, nameOf, rowOf, mapOf, boardOf, mapKeys, hasCard, moverOf, tile, hasLogo,
+    pct, toneOf, money, plural, cap1, host, cleanName, nameOf, rowOf, mapOf, boardOf, mapKeys, hasCard, moverOf, sized, tile, hasLogo,
     SOFT_MONO, textW, act, extLink, newTab, surface, show, closeDlg, eyebrow, anyDialog, syncURL, openCompany,
   });
 })();

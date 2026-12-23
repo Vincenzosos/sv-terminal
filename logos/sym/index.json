@@ -1,0 +1,1828 @@
+{
+ "AAPL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.83,
+  "src": "https://www.apple.com/apple-touch-icon.png (logos_hd/site/AAPL__0.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "GOOG": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.978,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GOOGL__small0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "MSFT": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.microsoft.com/favicon.ico (logos_hd/site/MSFT__2.ico); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "NVDA": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.486,
+  "src": "inline SVG in https://www.nvidia.com/it-it/; symbol cut from the logo",
+  "text": false,
+  "min": 18
+ },
+ "AMZN": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.969,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/AMZN__icon0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "META": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.493,
+  "src": "https://www.meta.com/apple-touch-icon.png (logos_hd/site/META__0.webp); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "AVGO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.broadcom.com/favicon-96x96.png (logos_hd/site/AVGO__0.png); icon as is; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "TSLA": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.006,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/TSLA__icon1.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "LLY": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.295,
+  "src": "https://www.lilly.com/apple-touch-icon.png (logos_hd/site/LLY__0.png); icon as is",
+  "text": false,
+  "min": 16
+ },
+ "WMT": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.886,
+  "src": "https://www.walmart.com/apple-touch-icon.png (logos_hd/site/WMT__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "MU": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.878,
+  "src": "https://www.micron.com/content/dam/micron/global/favicon/apple-icon-180x180.png; icon as is",
+  "text": false,
+  "min": 14
+ },
+ "JPM": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.jpmorganchase.com/etc.clientlibs/cws/clientlibs/clientlib-base/resources/jpmc/images/jpmc-favicon-152.png (logos_hd/site/JPM__1.png); whole app icon",
+  "text": false,
+  "min": 22
+ },
+ "AMD": {
+  "on": "white",
+  "mono": true,
+  "ratio": 4.167,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/AMD__logo0.png); wordmark kept",
+  "text": false,
+  "min": 20
+ },
+ "XOM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.112,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/XOM__0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "JNJ": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.292,
+  "src": "https://www.jnj.com/favicon.ico; wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "CSCO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.894,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CSCO__logo0.png); wordmark kept",
+  "text": false,
+  "min": 28
+ },
+ "ABBV": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.418,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ABBV__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PLTR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.792,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/PLTR__small20.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "COST": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.038,
+  "src": "https://www.costco.com/apple-touch-icon.png (logos_hd/site/COST__0.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "CVX": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.129,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CVX__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PANW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.396,
+  "src": "https://www.paloaltonetworks.com/etc/clientlibs/pan/img/favicons2020/favicon-194x194.png (logos_hd/site/PANW__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "PG": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://us.pg.com/assets/favicons/apple-touch-icon.png (logos_hd/site/PG__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 20,
+  "recut": true
+ },
+ "KO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 3.188,
+  "src": "https://www.coca-colacompany.com/content/dam/corporate/us/en/header-footer/Header%20Icon.svg; wordmark kept",
+  "text": false,
+  "min": 32
+ },
+ "GE": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GE__logo0.png); symbol cut from the logo; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "ORCL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.554,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ORCL__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "MRK": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.merck.com/wp-content/themes/cex-wpvip-mhh-mhh2-mcc-theme/images/apple-touch-icon.png (logos_hd/site/MRK__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "HD": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 0.998,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/HD__logo0.png); whole app icon",
+  "text": false,
+  "min": 28
+ },
+ "BAC": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.829,
+  "src": "https://www.bankofamerica.com/homepage/spa-assets/images/assets-images-global-favicon-android-chrome-192x192-CSXafb7d716.png (logos_hd/site/BAC__0.png); flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "UNH": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.465,
+  "src": "inline SVG in https://www.unitedhealthgroup.com/; wordmark kept",
+  "text": false,
+  "min": 18
+ },
+ "INTC": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.371,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/INTC__logo0.png); wordmark kept",
+  "text": false,
+  "min": 18
+ },
+ "ANET": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.367,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ANET__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.831,
+  "src": "https://www.pmi.com/etc.clientlibs/pmicom/clientlibs/clientlib-site/resources/icons/favicon-512x512.png (logos_hd/site/PM__0.png); the PM oval cut from the crest",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "RTX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx-balck-favicon.png (logos_hd/site/RTX__0.png); icon as is",
+  "text": false,
+  "min": 18
+ },
+ "TMO": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.845,
+  "src": "inline SVG in https://www.thermofisher.com/it/en/home.html; symbol cut from the logo; flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "TXN": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.039,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/TXN__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "IBM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.501,
+  "src": "https://www.ibm.com/adobe/dynamicmedia/deliver/dm-aid--5a0aa6e7-5e11-4fdb-8cd4-e42d2f0e80fb/ibm-logo-2x1.png; wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "CAT": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.476,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CAT__small0.png); flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "CRWD": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.975,
+  "src": "https://www.crowdstrike.com/etc.clientlibs/crowdstrike/clientlibs/crowdstrike-common/resources/favicon.ico (logos_hd/site/CRWD__0.png); icon as is",
+  "text": false,
+  "min": 16
+ },
+ "MS": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.morganstanley.com/etc.clientlibs/msdotcomr5/clientlibs/components/site/resources/img/favicon-196x196.png; whole app icon",
+  "text": false,
+  "min": 28
+ },
+ "NFLX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.551,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/NFLX__icon0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "AMGN": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.869,
+  "src": "https://www.amgen.com/-/media/Themes/Global/Global/Global/images/migration/Common/amgen-blue.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "AMAT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/AMAT__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 18
+ },
+ "WFC": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.383,
+  "src": "https://www17.wellsfargomedia.com/assets/images/icons/icon-hires_192x192.png (logos_hd/site/WFC__0.png); the letters alone, red ground and yellow bar removed",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "GS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.381,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GS__logo0.png); wordmark kept",
+  "text": false,
+  "min": 28
+ },
+ "LIN": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.452,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/LIN__logo21.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "LRCX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.128,
+  "src": "DuckDuckGo icon of lamresearch.com; icon as is",
+  "text": false,
+  "min": 14
+ },
+ "DIS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.27,
+  "src": "https://lumiere-a.akamaihd.net/v1/images/favicon-94e3862e7fb9_2bdfd7d9_1_c28c194a.png (logos_hd/site/DIS__1.png); icon as is",
+  "text": false,
+  "min": 16
+ },
+ "DELL": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.776,
+  "src": "https://www.dell.com/apple-touch-icon.png (logos_hd/site/DELL__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "GEV": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GEV__logo0.png); symbol cut from the logo; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "VZ": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.101,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/VZ__small0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "V": {
+  "on": "white",
+  "mono": true,
+  "ratio": 3.086,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/V__logo0.png); wordmark kept",
+  "text": false,
+  "min": 18
+ },
+ "AXP": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.americanexpress.com/apple-touch-icon.png (logos_hd/site/AXP__0.png); whole app icon",
+  "text": false,
+  "min": 20
+ },
+ "GILD": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.757,
+  "src": "https://www.gilead.com/-/media/gileadcorpredesign/images/favicon_180.png (logos_hd/site/GILD__0.png); icon as is",
+  "text": false,
+  "min": 16
+ },
+ "MCD": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.145,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MCD__small0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "C": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.739,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/C__logo0.png); wordmark kept",
+  "text": false,
+  "min": 16
+ },
+ "APH": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.959,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/APH__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PEP": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.84,
+  "src": "https://www.pepsico.com/favicon.svg (logos_hd/site/PEP__0.svg); flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "WELL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.93,
+  "src": "https://welltower.com/wp-content/uploads/2024/08/Favicon.png (logos_hd/site/WELL__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "ABT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.255,
+  "src": "https://www.abbott.com/etc.clientlibs/corp/abbott-core/clientlibs/favicons/clientlib-favicon-abbottcore/resources/apple-touch-icon-180x180.png (logos_hd/site/ABT__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "KLAC": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.009,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/KLAC__logo0.png); symbol cut from the logo; ground outside the mark removed",
+  "text": false,
+  "min": 14
+ },
+ "TMUS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.84,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/TMUS__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "BLK": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.821,
+  "src": "https://www.blackrock.com/uk-retail-c-assets/cache-1542298123000/images/media-bin/web/global/wordmark/blackrock-logo-sitemap.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "QCOM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.87,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/QCOM__logo20.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "NEE": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.213,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/NEE__logo0.png); the blue disc cut from the logo",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "ADI": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.886,
+  "src": "DuckDuckGo icon of analog.com; the triangle alone, blue ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "DE": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.125,
+  "src": "DuckDuckGo icon of shop.deere.com; the yellow deer and frame alone, green ground removed",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "UNP": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.885,
+  "src": "https://www.up.com/etc.clientlibs/upcom/clientlibs/clientlib-site/resources/favicon/android-icon-192x192.png (logos_hd/site/UNP__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "DHR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.711,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/DHR__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "APP": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.111,
+  "src": "https://www.applovin.com/icon.svg (logos_hd/site/APP__0.svg); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "SCHW": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.schwab.com/themes/custom/sch_beacon_retail/favicons/apple-icon.png; whole app icon",
+  "text": false,
+  "min": 22
+ },
+ "T": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/T__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "COP": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.044,
+  "src": "https://www.conocophillips.com/frontend/static-html/favicons/android-chrome-512x512.png (logos_hd/site/COP__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "TJX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.605,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/TJX__logo0.png); wordmark kept",
+  "text": false,
+  "min": 16
+ },
+ "PFE": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/PFE__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "ISRG": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.333,
+  "src": "DuckDuckGo icon of intuitive.com; symbol alone, blue ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "FTNT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.397,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/FTNT__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "MRVL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "DuckDuckGo icon of marvell.com; icon as is",
+  "text": false,
+  "min": 16
+ },
+ "ACN": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.accenture.com/favicon.ico; icon as is",
+  "text": false,
+  "min": 14
+ },
+ "LMT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.276,
+  "src": "https://www.lockheedmartin.com/apple-touch-icon.png (logos_hd/site/LMT__0.png); the star alone, frame and white ground removed",
+  "text": false,
+  "min": 24,
+  "recut": true
+ },
+ "CB": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.365,
+  "src": "https://www.chubb.com/content/dam/chubbredesignnext/chubb-logo-white.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "STX": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.124,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/STX__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "SPGI": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.547,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/SPGI__logo0.png); S&P cut from the wordmark",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "WDC": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.627,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/WDC__small0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "PGR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.069,
+  "src": "https://images.contentstack.io/v3/assets/blt62d40591b3650da3/blt4a6e0a9548045e84/favicon.svg (logos_hd/site/PGR__0.svg); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "VRTX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.235,
+  "src": "DuckDuckGo icon of vrtx.com; flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "ETN": {
+  "on": "white",
+  "mono": true,
+  "ratio": 3.644,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ETN__logo0.png); wordmark kept",
+  "text": false,
+  "min": 22
+ },
+ "BA": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.191,
+  "src": "https://www.boeing.com/content/experience-fragments/theboeingcompany/us/en/site/header/redesign-header/_jcr_content/root/container_copy_copy/container/image_copy_copy.coreimg.svg/1759858572842/boeing-logo-white.svg; symbol cut from the logo",
+  "text": false,
+  "min": 18
+ },
+ "MO": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.altria.com/apple-touch-icon.png (logos_hd/site/MO__0.png); flat ground removed",
+  "text": true,
+  "min": 999
+ },
+ "UBER": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.896,
+  "src": "https://www.uber.com/_static/de0e97ed977ad313.png (logos_hd/site/UBER__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 20
+ },
+ "ADP": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.189,
+  "src": "https://www.adp.com/-/media/adp2022/ui/touch-icons/android_adplogo_192x192_en.png (logos_hd/site/ADP__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "MCK": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.76,
+  "src": "https://www.mckesson.com/siteassets/images/z-mckesson-logosicons/mck_logo_blue.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "CRM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.43,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CRM__logo0.png); icon as is; white inside opened",
+  "text": false,
+  "min": 22,
+  "recut": true
+ },
+ "LOW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.173,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/LOW__logo0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 22,
+  "recut": true
+ },
+ "PLD": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.02,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/PLD__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PH": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 4.804,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/PH__logo0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 28
+ },
+ "SBUX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.starbucks.com/pwa-icon.png (logos_hd/site/SBUX__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 22,
+  "recut": true
+ },
+ "BMY": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.665,
+  "src": "https://www.bms.com/assets/bmsredesign/us/en_us/icons/BMS-Logo-updated.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "MDT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.medtronic.com/favicon.ico; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "BKNG": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.049,
+  "src": "DuckDuckGo icon of www.booking.com; Booking.com icon (the group's own mark is a grid of dots that does not read small); the B. alone, flat ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "SYK": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.006,
+  "src": "https://www.stryker.com/content/dam/stryker/global/icons/apple-touch-icon.png (logos_hd/site/SYK__0.png); the letters alone, yellow ground removed",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "NEM": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.975,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/NEM__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "ABNB": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.938,
+  "src": "https://a0.muscache.com/airbnb/static/icons/android-icon-192x192-c0465f9f0380893768972a31a614b670.png (logos_hd/site/ABNB__1.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "HCA": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.992,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/HCA__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "SO": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.131,
+  "src": "https://www.southerncompany.com/etc.clientlibs/global/clientlibs/clientlib-site/resources/icon-192x192.png (logos_hd/site/SO__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "EQIX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.529,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/EQIX__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "MAR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.32,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Marriott_International.svg; the M cut from the wordmark",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "COF": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.capitalone.com/assets/shell/apple-touch-icon.png (logos_hd/site/COF__0.png); whole app icon",
+  "text": false,
+  "min": 14
+ },
+ "GD": {
+  "on": "white",
+  "mono": true,
+  "ratio": 3.109,
+  "src": "https://www.gd.com/icon6.png (logos_hd/site/GD__0.png); wordmark kept",
+  "text": false,
+  "min": 16
+ },
+ "VLO": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.866,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/VLO__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "CVS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.215,
+  "src": "https://www.cvshealth.com/content/dam/enterprise/cvs-enterprise/logos/CVS_Health_logo.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "MRNA": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.104,
+  "src": "https://www.modernatx.com/favicons/apple-touch-icon.png; flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "ICE": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.002,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ICE__logo0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 20
+ },
+ "CEG": {
+  "on": "white",
+  "mono": false,
+  "ratio": 2.0,
+  "src": "https://www.constellationenergy.com/apple-touch-icon.png (logos_hd/site/CEG__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "MRSH": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.988,
+  "src": "https://www.marsh.com/favicon.ico; flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "PWR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.27,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/PWR__0.png); symbol cut from the logo; white inside opened",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "MPC": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.242,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MPC__logo0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 20,
+  "recut": true
+ },
+ "DUK": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.961,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/DUK__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PSX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.009,
+  "src": "https://www.phillips66.com/wp-content/uploads/sites/2/2022/08/cropped-icon-512.png (logos_hd/site/PSX__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 22,
+  "recut": true
+ },
+ "HWM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.198,
+  "src": "https://www.howmet.com/wp-content/uploads/sites/3/2023/05/fav-icon.png (logos_hd/site/HWM__0.png); white H opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "REGN": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "DuckDuckGo icon of regeneron.com; icon as is; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "MMM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.908,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MMM__small0.png); wordmark kept",
+  "text": false,
+  "min": 14
+ },
+ "BNY": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.289,
+  "src": "https://www.bny.com/content/dam/bnymellon/web/favicons/favicon-152.png (logos_hd/site/BNY__0.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "WM": {
+  "on": "white",
+  "mono": false,
+  "ratio": 3.46,
+  "src": "https://www.wm.com/apple-touch-icon.png (logos_hd/site/WM__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "MSI": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MSI__logo0.png); symbol cut from the logo; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "AMT": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.373,
+  "src": "DuckDuckGo icon of americantower.com; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "GLW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 6.757,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GLW__logo0.png); wordmark kept",
+  "text": true,
+  "min": 42
+ },
+ "WMB": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.894,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/WMB__logo0.png); wordmark kept",
+  "text": true,
+  "min": 36
+ },
+ "CSX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.551,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CSX__logo0.png); wordmark kept",
+  "text": false,
+  "min": 16
+ },
+ "CTAS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.947,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CTAS__logo0.png); wordmark kept",
+  "text": false,
+  "min": 24
+ },
+ "EMR": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.679,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/EMR__0.png); symbol cut from the logo",
+  "text": false,
+  "min": 22
+ },
+ "MNST": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.694,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/MNST__0.png); symbol cut from the logo",
+  "text": false,
+  "min": 18
+ },
+ "TT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.13,
+  "src": "https://www.tranetechnologies.com/content/dam/cs-corporate/images/logos/favicon.png (logos_hd/site/TT__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "BX": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.871,
+  "src": "https://www.blackstone.com/wp-content/themes/blackstone-v2/dist/images/icon-512.png (logos_hd/site/BX__0.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "ECL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.ecolab.com/favicon.ico (logos_hd/site/ECL__2.ico); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "JCI": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.johnsoncontrols.com/-/media/project/jci-global/johnson-controls/us-region/united-states-johnson-controls/favicon/jci-logo-128x128.png (logos_hd/site/JCI__0.png); flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "MCO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.412,
+  "src": "https://www.moodys.com/favicon.ico; icon as is",
+  "text": false,
+  "min": 14
+ },
+ "RCL": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.906,
+  "src": "https://www.royalcaribbean.com/favicon.ico (logos_hd/site/RCL__3.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "KKR": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 4.154,
+  "src": "https://www.kkr.com/etc.clientlibs/kkr/clientlibs/clientlib-site/resources/apple-touch-icon.png (logos_hd/site/KKR__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 22
+ },
+ "SHW": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.544,
+  "src": "https://www.sherwin-williams.com/apple-touch-icon.png (logos_hd/site/SHW__0.png); icon as is",
+  "text": true,
+  "min": 48
+ },
+ "USB": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.202,
+  "src": "https://www.usbank.com/etc.clientlibs/ecm-global/clientlibs/clientlib-resources/resources/images/svg/logo-personal.svg; symbol cut from the logo; ground outside the mark removed",
+  "text": false,
+  "min": 14
+ },
+ "ELV": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.527,
+  "src": "https://www.elevancehealth.com/content/dam/elevance-health-non-index/logos/Elevance_Health_Avatar_1200x1200.png (logos_hd/site/ELV__0.png); icon as is",
+  "text": false,
+  "min": 18
+ },
+ "MA": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.618,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MA__small0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "NOC": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.northropgrumman.com/favicon.ico; flat ground removed",
+  "text": true,
+  "min": 14
+ },
+ "NOW": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.127,
+  "src": "DuckDuckGo icon of developer.servicenow.com; the green ring alone, ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "UPS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.88,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/6/6b/United_Parcel_Service_logo_2014.svg; the brown shield, with the gold letters and band opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "SNPS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.584,
+  "src": "inline SVG in https://www.synopsys.com/; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "ADBE": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.adobe.com/apple-touch-icon.png (logos_hd/site/ADBE__0.png); whole app icon",
+  "text": false,
+  "min": 14
+ },
+ "MDLZ": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.029,
+  "src": "https://www.mondelezinternational.com/icons/icon-512x512.png (logos_hd/site/MDLZ__0.png); globe, continents opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "PNC": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.pnc.com/etc.clientlibs/pnc-aem-base/clientlibs/clientlib-site/resources/favicon-512x512.png (logos_hd/site/PNC__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "TRV": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.134,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/TRV__0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "ITW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.891,
+  "src": "https://www.itw.com/icons/android-icon-192x192.png (logos_hd/site/ITW__0.png); wordmark kept",
+  "text": false,
+  "min": 22
+ },
+ "HLT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 4.039,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/HLT__logo0.png); the name without its frame",
+  "text": false,
+  "min": 28,
+  "recut": true
+ },
+ "DASH": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.793,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/DASH__sym2.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "CDNS": {
+  "on": "white",
+  "mono": true,
+  "ratio": 5.021,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CDNS__logo0.png); wordmark kept",
+  "text": true,
+  "min": 36
+ },
+ "EOG": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.586,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/EOG__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "CL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.467,
+  "src": "https://www.colgatepalmolive.it/content/dam/cp-sites-aem/corporate/corporate/favicon/dark/safari-pinned-tab.svg (logos_hd/site/CL__2.svg); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "GM": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/GM__small0.png); icon as is",
+  "text": false,
+  "min": 18
+ },
+ "RSG": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.024,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/RSG__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "KMI": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.372,
+  "src": "https://www.kindermorgan.com/metadata/android-chrome-384x384.png (logos_hd/site/KMI__0.png); icon as is; white inside opened",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "INTU": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.intuit.com/oidam/intuit/ic/en_us/images/01-g/Intuit_FavIcon_192x192.png (logos_hd/site/INTU__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "FCX": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.361,
+  "src": "https://www.fcx.com/themes/fcx/images/footer-logo.svg; FM symbol cut from the white version of the logo",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "NSC": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.0,
+  "src": "https://www.norfolksouthern.com/etc.clientlibs/nscorp/clientlibs/clientlib-site/resources/images/favicons/favicon.png (logos_hd/site/NSC__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "TGT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://assets.targetimg1.com/static/images/favicon-96x96.png (logos_hd/site/TGT__3.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "HON": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.928,
+  "src": "https://www.honeywell.com/content/dam/honcorp/us-en/common-assets/logos/hon-honeywell-technologies-logo-full-horizontal.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "AJG": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.178,
+  "src": "local logo (logos_hd/wp/AJG__sym.png); the dark G alone, globe removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "FDX": {
+  "on": "white",
+  "mono": false,
+  "ratio": 3.242,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/FDX__logo0.png); wordmark kept",
+  "text": false,
+  "min": 22
+ },
+ "ORLY": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.028,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ORLY__logo0.png); the O with the shamrock and its apostrophe, cut from the logo",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "VRT": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.061,
+  "src": "https://www.vertiv.com/Content/images/phase3/about/timeline/Vertiv-Logo.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "TDG": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.7,
+  "src": "https://www.transdigm.com/wp-content/uploads/2018/07/cropped-cropped-transdigm-favicon-192x192.png (logos_hd/site/TDG__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "MPWR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.384,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/MPWR__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "CI": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.727,
+  "src": "inline SVG in https://www.thecignagroup.com/; symbol cut from the logo",
+  "text": false,
+  "min": 18
+ },
+ "COR": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.924,
+  "src": "https://www.cencora.com/-/media/assets/corporate/icons/icons/cencora_favicon.png (logos_hd/site/COR__0.png); the C alone, colored ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "URI": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.487,
+  "src": "https://www.unitedrentals.com/themes/custom/urone/favicons/icon.svg (logos_hd/site/URI__3.svg); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "AON": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.aon.com/lib/icons/favicon.png (logos_hd/site/AON__0.png); whole app icon",
+  "text": false,
+  "min": 14
+ },
+ "SLB": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.656,
+  "src": "https://www.slb.com/-/media/images/favicons/favicon-192x192.ashx (logos_hd/site/SLB__0.png); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "AEP": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.984,
+  "src": "https://www.aep.com/logos/aep-logo-red-gray.svg; wordmark kept",
+  "text": true,
+  "min": 42
+ },
+ "APO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.02,
+  "src": "https://www.apollo.com/etc.clientlibs/apolloaem/clientlibs/clientlib-site/resources/icons/apollo.ico (logos_hd/site/APO__1.ico); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "NXPI": {
+  "on": "white",
+  "mono": false,
+  "ratio": 2.762,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/NXPI__small0.png); wordmark kept",
+  "text": false,
+  "min": 18
+ },
+ "TRGP": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.024,
+  "src": "local logo (logos_hd/wp/TRGP__sym.png); the inner TR disc alone",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "BSX": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.275,
+  "src": "https://www.bostonscientific.com/etc.clientlibs/ewp/clientlibs/clientlib-corporate/resources/images/favicon.svg (logos_hd/site/BSX__0.svg); wordmark kept; flat ground removed",
+  "text": false,
+  "min": 18
+ },
+ "GWW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.grainger.com/favicon.ico; icon as is; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "APD": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.283,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/APD__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "ALL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.299,
+  "src": "inline SVG in https://www.allstate.com/; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 24,
+  "recut": true
+ },
+ "HPE": {
+  "on": "white",
+  "mono": true,
+  "ratio": 3.2,
+  "src": "DuckDuckGo icon of hpe.com; the three letters, white ground removed",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "CAH": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "DuckDuckGo icon of www.cardinalhealth.com; the white wings alone, red ground removed",
+  "text": false,
+  "min": 20,
+  "recut": true
+ },
+ "NDAQ": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.177,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/NDAQ__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "SPG": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.468,
+  "src": "https://www.simon.com/apple-touch-icon.png (logos_hd/site/SPG__0.png); flat ground removed",
+  "text": false,
+  "min": 14
+ },
+ "ROST": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.757,
+  "src": "https://www.rossstores.com/wp-content/uploads/2026/10/cropped-cropped-R_Logo_Ross_2026_MidnightHarbor-1-192x192.png (logos_hd/site/ROST__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "TEL": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 1.811,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/b/b1/TE_Connectivity_logo.svg; TE alone, as on the te.com icon; flat ground removed",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "BE": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.404,
+  "src": "https://www.bloomenergy.com/wp-content/uploads/be-abbrev-footer-dark.svg (logos_hd/site/BE__0.svg); wordmark kept",
+  "text": false,
+  "min": 16
+ },
+ "EW": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/EW__logo0.png); symbol cut from the logo; white lines and letter opened",
+  "text": false,
+  "min": 20,
+  "recut": true
+ },
+ "NUE": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.524,
+  "src": "https://nucor.com/wp-content/uploads/cropped-favicon-1-192x192.png (logos_hd/site/NUE__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "PSA": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://images.publicstorage.com/Branding/svg/ps-favicon-150x150.svg (logos_hd/site/PSA__0.svg); whole app icon",
+  "text": false,
+  "min": 14
+ },
+ "CMI": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.991,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CMI__logo0.png); icon as is; white inside opened",
+  "text": false,
+  "min": 24,
+  "recut": true
+ },
+ "DLR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/DLR__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "CVNA": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 0.982,
+  "src": "local logo (logos_hd/wp/CVNA__sym.png); the car and its halo alone, blue disc removed",
+  "text": false,
+  "min": 16,
+  "recut": true
+ },
+ "FAST": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "DuckDuckGo icon of www.fastenal.com; the nut, light parts opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "D": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.861,
+  "src": "https://cdn-dominionenergy-prd-001.azureedge.net/-/media/project/dominionenergy/header/mobile-level2-logo.svg; symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "LITE": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.661,
+  "src": "https://www.lumentum.com/images/favicon/Favicon-32.svg (logos_hd/site/LITE__0.svg); icon as is",
+  "text": false,
+  "min": 16
+ },
+ "COHR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.coherent.com/static/version1797348027/frontend/Coherent/theme/en_US/images/logo.svg; symbol cut from the logo; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "IDXX": {
+  "on": "dark",
+  "mono": true,
+  "ratio": 2.477,
+  "src": "https://www.idexx.com/static/favicon/idexxcom/favicon.c445fa83e583.svg (logos_hd/site/IDXX__0.svg); flat ground removed",
+  "text": false,
+  "min": 16
+ },
+ "CMCSA": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.726,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/CMCSA__icon0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "PCAR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 4.804,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/PCAR__logo0.png); wordmark kept",
+  "text": false,
+  "min": 28
+ },
+ "HONA": {
+  "on": "white",
+  "mono": true,
+  "ratio": 2.213,
+  "src": "https://www.honeywellaerospace.com/content/dam/aero/icons/Aerospace-logo.svg (logos_hd/site/HONA__0.svg); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "XEL": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/XEL__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 16
+ },
+ "FANG": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.058,
+  "src": "Wikipedia/Commons logo (logos_hd/wp/FANG__0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "BKR": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.988,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/BKR__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "PYPL": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.834,
+  "src": "https://www.paypalobjects.com/marketing/web/icons/monogram/pp258.png (logos_hd/site/PYPL__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "ADSK": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.469,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ADSK__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "ROP": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.872,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/ROP__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "KDP": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.931,
+  "src": "https://www.keurigdrpepper.com/wp-content/themes/keurigdrpepper/img/favicons/android-icon-192x192.png (logos_hd/site/KDP__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "EXC": {
+  "on": "white",
+  "mono": false,
+  "ratio": 2.0,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/EXC__logo0.png); symbol cut from the logo",
+  "text": false,
+  "min": 14
+ },
+ "TTWO": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.305,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/TTWO__logo0.png); wordmark kept",
+  "text": false,
+  "min": 14
+ },
+ "PAYX": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.987,
+  "src": "https://www.paychex.com/themes/custom/paychex2/favicon/paychex-favicon-196x196.png (logos_hd/site/PAYX__0.png); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "WDAY": {
+  "on": "white",
+  "mono": false,
+  "ratio": 0.781,
+  "src": "https://www.workday.com/favicon.ico; icon as is",
+  "text": false,
+  "min": 14
+ },
+ "GEHC": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.0,
+  "src": "https://www.gehealthcare.com/etc.clientlibs/gehealthcare/clientlibs/clientlib-site/resources/favicons/favicon-512x512.png (logos_hd/site/GEHC__0.png); ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 18,
+  "recut": true
+ },
+ "TER": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.teradyne.com/favicon.ico; whole app icon",
+  "text": false,
+  "min": 18
+ },
+ "AXON": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.12,
+  "src": "https://www.axon.com/favicon/favicon.svg (logos_hd/site/AXON__0.svg); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "KMB": {
+  "on": "white",
+  "mono": true,
+  "ratio": 1.153,
+  "src": "Wikipedia/Commons logo (logos_hd/wiki/KMB__logo0.png); symbol cut from the logo; ground outside the mark removed; white inside opened",
+  "text": false,
+  "min": 14,
+  "recut": true
+ },
+ "CPRT": {
+  "on": "white",
+  "mono": false,
+  "ratio": 1.067,
+  "src": "DuckDuckGo icon of copart.com (logos_hd/dd/CPRT__0.ico); icon as is",
+  "text": false,
+  "min": 14
+ },
+ "DDOG": {
+  "on": "white",
+  "mono": true,
+  "ratio": 0.935,
+  "src": "https://corp.dd-static.net/img/favicons/apple-touch-icon.png (logos_hd/site/DDOG__0.png); flat ground removed",
+  "text": false,
+  "min": 22
+ },
+ "SNDK": {
+  "on": "dark",
+  "mono": false,
+  "ratio": 1.0,
+  "src": "https://www.sandisk.com/content/dam/sandisk/en-us/portal-assets/logos/favicon.ico; whole app icon",
+  "text": false,
+  "min": 14
+ }
+}

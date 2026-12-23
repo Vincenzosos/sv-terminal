@@ -966,26 +966,6 @@ body:is([data-page="news"], [data-page="markets"]) .nw-snav button:focus-visible
   
 }
 
-/* ================================================================ Market Maps (#/markets, markets.js, 29 Nov 2026)
-   The Page's ground: a compact masthead (the name, the session), the map across the page with its tabs, the biggest
-   moves, the close; the legal line. */
-
-.mk-hero .nw-l-top { padding-bottom: 0; border-bottom: 0; }
-.mk-ed { margin-top: 12px; }
-
-.mk-map { height: clamp(460px, 72vh, 780px); }
-.mk-lit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin: -4px 0 16px; }
-.mk-lit[hidden] { display: none; }
-.mk-lit-l { margin: 0; font: 400 14px / 1.45 var(--cp-font); color: var(--cp-text-2); }
-.mk-lit-l b { font-weight: 600; color: var(--cp-text); letter-spacing: 0.01em; }
-.mk-lit .nw-mv-chips { margin: 0; }
-
-@media (max-width: 699px) {
-  .mk-map { height: 520px; }
-  .mk-ed-s { display: none; }
-  
-}
-
 /* ================================================================ preferences */
 @media (prefers-reduced-motion: reduce) {
   .nw-dlg[open], .nw-dlg.is-closing, .nw-dlg[open]::backdrop, .nw-dlg.is-closing::backdrop { animation: none !important; }

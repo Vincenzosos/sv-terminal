@@ -65,6 +65,9 @@
   const gapPts = (a, b) => (ok(a) && ok(b) ? (a - b) * 100 : null);
   const ptsTxt = (d, f = fmt.n2) => (ok(d) ? `${sign(d, f)} pts` : "—");
   const sp1 = (x) => sp(x, fmt.p1);
+  /* dates the American way on this page (23 Dec 2026): "Oct 19", "Oct 19, 2026", "Thu Oct 29" */
+  const dayShort = (s) => { const [, m, d] = s.slice(0, 10).split("-"); return `${MONTHS[+m - 1]} ${+d}`; };
+  const day = (s) => (s ? `${dayShort(s)}, ${s.slice(0, 4)}` : "");
   const wdOf = (s) => WD[new Date(`${s.slice(0, 10)}T12:00:00Z`).getUTCDay()];
   const wday = (s) => (s ? `${wdOf(s)} ${dayShort(s)}` : "—");
   const BERLIN_DAY = new Intl.DateTimeFormat("en-CA", {
@@ -73,16 +76,22 @@
   const BERLIN_PARTS = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Berlin", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
-  const berlinDate = (iso) => {
-    try { return BERLIN_DAY.format(new Date(iso)); } catch (_) { return null; }
-  };
   const todayBerlin = () => BERLIN_DAY.format(new Date());
-  /* "28 Oct 00:20 Berlin" (with the year on request), the time zone every other time on the page uses */
+  /* a decision's own date and time are New York's, everywhere on the page (23 Dec 2026: the evening runs end after midnight in
+     Berlin, so the same decision had two dates): "2026-12-16", "Dec 16, 6:00 PM New York time" */
+  const NY_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  const NY_TIME = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  const nyDate = (iso) => {
+    try { return iso ? NY_DAY.format(new Date(iso)) : null; } catch (_) { return null; }
+  };
+  const decidedOn = (u) => nyDate(u.decided_at) || u.date;
+  const nyStamp = (iso) => { const d = nyDate(iso); return d ? `${dayShort(d)}, ${NY_TIME.format(new Date(iso))} New York time` : null; };
+  /* "Oct 28, 00:20 Berlin" (with the year on request), the time zone every other time on the page uses */
   function berlinStamp(iso, year = false) {
     const d = new Date(iso);
     if (isNaN(d)) return null;
     const p = Object.fromEntries(BERLIN_PARTS.formatToParts(d).map((x) => [x.type, x.value]));
-    return `${+p.day} ${MONTHS[+p.month - 1]}${year ? ` ${p.year}` : ""} ${p.hour}:${p.minute} Berlin`;
+    return `${MONTHS[+p.month - 1]} ${+p.day},${year ? ` ${p.year},` : ""} ${p.hour}:${p.minute} Berlin`;
   }
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   /* the next Monday to Friday after the date d: a Wednesday decision trades Thursday, Friday's closes trade Monday
@@ -98,10 +107,14 @@
     && !(u.resized || []).length);
   /* a pending decision whose orders are due: every "orders scheduled" wording asks this */
   const scheduled = (u) => !!(u && u.pending && !quiet(u));
-  /* the next decision as words: "today, evening" on a decision day before it runs, else "Sat 31 Oct" */
+  /* the next decision as words: "this evening" on a decision day before it runs, "Saturday morning" in the week, else "Sat Oct 31" */
   const isWed = (d) => new Date(`${d}T12:00:00Z`).getUTCDay() === 3;
   const partOfDay = (d) => (isWed(d) ? "evening" : "morning");
-  const nextWhen = (d) => (!d ? "—" : d === todayBerlin() ? `today, ${partOfDay(d)}` : wday(d));
+  const nextWhen = (d) => {
+    if (!d) return "—";
+    const now = todayBerlin(), days = Math.round((new Date(`${d}T12:00:00Z`) - new Date(`${now}T12:00:00Z`)) / 864e5);
+    return days === 0 ? `this ${partOfDay(d)}` : days > 0 && days < 7 ? `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(`${d}T12:00:00Z`).getUTCDay()]} ${partOfDay(d)}` : wday(d);
+  };
   function limitsOf(s) {
     if (s && s.limits) return s.limits;
     const m = /(\d+) to (\d+)/.exec((s && s.rules && s.rules[1]) || "");
@@ -255,7 +268,7 @@
     const el = $("cp-by");
     if (!el) return;
     const who = author();
-    el.replaceChildren(...(who.name ? ["built by ",
+    el.replaceChildren(...(who.name ? [h("span", { class: "is-long" }, "An experiment built by "), h("span", { class: "is-short", "aria-hidden": "true" }, "Built by "),
       who.url ? h("a", { href: who.url, rel: "author noopener", target: "_blank" }, who.name, newTab()) : who.name] : []));
   }
   /* 21 Nov 2026: no key-number pills in the top bar any more (#cp-pills stays empty and hidden): the scoreboard under the
@@ -320,11 +333,12 @@
   function answer(D) {
     const el = $("cp-ans"), s = D.s;
     if (!el) return;
-    const g = s && s.state === "live" ? gapPts(s.return, s.bench_return) : null;
+    /* from the two figures as they are printed, so that it is their difference to the last digit (cp_story.js gapOf) */
+    const g = s && s.state === "live" && ok(s.return) && ok(s.bench_return) ? (Math.round(s.return * 1e4) - Math.round(s.bench_return * 1e4)) / 100 : null;
     const n = D.cv && D.cv.stats && D.cv.stats.sessions, after = n ? `After ${plural(n, "session")}` : "So far";
     const by = ok(g) ? `${fmt.n2.format(Math.abs(g))} percentage points` : "";
-    el.textContent = !ok(g) ? "" : Math.abs(g) < 0.005 ? `Level so far. ${after} Claude and an S&P 500 ETF stand even.`
-      : g < 0 ? `Not so far. ${after} Claude trails an S&P 500 ETF by ${by}.` : `So far, yes. ${after} Claude leads an S&P 500 ETF by ${by}.`;
+    el.textContent = !ok(g) ? "" : Math.abs(g) < 0.005 ? `${after} it is level with an S&P\u00a0500\u00a0ETF.`
+      : g < 0 ? `${after} it is ${by} behind an S&P\u00a0500\u00a0ETF.` : `${after} it is ${by} ahead of an S&P\u00a0500\u00a0ETF.`;
   }
   function portPanel(D) {
     const s = D.s;
@@ -376,7 +390,7 @@
       kv("Cash", "100%", ok(lim.cash_max) ? `limit ${p0(lim.cash_max)}` : null),
       s.pending ? kv("Picks", String(s.pending.names), range) : kv("Positions", "0", range),
       kv("First orders", td ? wday(td) : "—", td ? "20:15 Berlin, market-on-close" : null),
-      kv("Next decision", nextWhen(s.next_decision), s.next_decision ? partOfDay(s.next_decision) : null),
+      kv("Next decision", cap1(nextWhen(s.next_decision)), null),
     ];
     return panel("port", { label: "Claude Portfolio · paper money", dot: "wait", title },
       h("div", { class: "cp-pb" }, h("div", { class: "cp-port-top" }, h("p", { class: "cp-big" }, m$(s.capital).replace(/\.00$/, "")),
@@ -422,7 +436,7 @@
       /* the edges are not fixed: drawChart leaves half a session of room at each end, so the first and last markers
          are not cut by the plot's edge (the reader cannot scroll or zoom: handleScroll, handleScale) */
       timeScale: { borderVisible: false, fixLeftEdge: false, fixRightEdge: false, allowBoldLabels: false,
-        tickMarkFormatter: (t) => dayShort(timeKey(t)) },    /* every tick a day ("1 Nov"), never a bold month name */
+        tickMarkFormatter: (t) => dayShort(timeKey(t)) },    /* every tick a day ("Nov 1"), never a bold month name */
       crosshair: {
         mode: 1, horzLine: { visible: false, labelVisible: false },
         vertLine: { color: css("--cp-line-2"), width: 1, style: 0, labelVisible: false },
@@ -738,7 +752,7 @@
     const cap = (cv && cv.capital) || (s && s.capital);
     const amount = ok(cap) ? usd0.format(cap) : "same amount";
     const title = "Performance";
-    const label = `Claude vs S&P 500 ETF · same ${amount}, same days`;
+    const label = `Claude vs S&P 500 ETF, same ${amount}, same days`;
     CH = null;
     if (!cv) return panel("perf", { label, dot: "bad", title }, failed(D.err.cv));
     if (!live || n < 2) {
@@ -854,7 +868,7 @@
       live ? h("span", { class: `g ${toneAt(r.gain_pct, fmt.p1)}`.trim() }, h("span", { class: "sr-only" }, ", gain since bought "),
         sp(r.gain_pct, fmt.p1)) : null,
       live ? h("span", { class: "vs" }, ok(aheadPts(r)) ? [h("span", { class: "sr-only" }, ", against the S&P 500 ETF since bought "), ptsTxt(aheadPts(r), fmt.n1)] : "") : null];
-    const title = [r.name || r.ticker, r.sector].filter(Boolean).join(" · ");
+    const title = [r.name || r.ticker, r.sector].filter(Boolean).join(", ");
     if (!can) return h("li", {}, h("div", { class: "cp-hrow", title }, kids));
     const btn = h("button", { class: "cp-hrow", type: "button", "aria-expanded": "false", "aria-controls": id, title }, kids, chev());
     const meta = live ? [`${fmt.n4.format(r.shares)} shares`, `paid ${m$(r.paid)}`, `last price ${m$(r.price)}`,
@@ -1026,7 +1040,7 @@
         h("span", {}, x.sector), h("b", {}, ptsTxt(x.diff * 100, fmt.n1)), h("span", { class: "sr-only" }, `, ${both(x)}`))))) : null;
     const view = ups.find((u) => u.portfolio_risk);
     const said = view ? h("figure", { class: "cp-quote cp-rq" }, h("blockquote", {}, `“${prose(view.portfolio_risk)}”`),
-      h("figcaption", {}, `Claude on the portfolio's risk, ${wday((view.decided_at && berlinDate(view.decided_at)) || view.date)}. `,
+      h("figcaption", {}, `Claude on the portfolio's risk, ${wday(decidedOn(view))}. `,
         h("button", { class: "cp-link", type: "button", onclick: () => openDecision(view.date) }, "Read the full note"))) : null;
     const more = said ? [said] : betList ? [betList] : [];
     return panel("risk", { label, dot: toGo ? "wait" : "ok", title }, tbl, h("p", { class: "cp-caveat" }, caveat),
@@ -1059,7 +1073,7 @@
     const rule = ok(mc) ? `Weight changes under ${fmt.n0.format(mc * 100)} percentage point${mc === 0.01 ? "" : "s"} are not traded (rule)`
       : "Weight changes under the minimum are not traded (rule)";
     const shown = meant.filter((x) => wp(x.from) !== wp(x.to)).slice(0, 3)
-      .map((x) => `${names[x.ticker] ? `${names[x.ticker]} (${x.ticker})` : x.ticker} ${wp(x.from)} → ${wp(x.to)}`);
+      .map((x) => `${names[x.ticker] ? `${names[x.ticker]} (${x.ticker})` : x.ticker} from ${wp(x.from)} to ${wp(x.to)}`);
     const placed = u.pending ? "places" : "placed";
     return h("p", { class: "cp-dd-x" }, shown.length ? `Not traded: ${shown.join(", ")}. ${rule}, so this decision ${placed} no orders.`
       : `${rule}; every change in this decision was smaller, so it ${placed} no orders.`);
@@ -1070,7 +1084,7 @@
     const out = [];
     (u.new || []).forEach((x) => out.push(["new", `+${x.ticker}`, `${x.ticker}: new position, ${wp(x.to)}`]));
     (u.closed || []).forEach((x) => out.push(["out", `${MINUS}${x.ticker}`, `${x.ticker}: sold, was ${wp(x.from)}`]));
-    (u.resized || []).forEach((x) => out.push(["rs", `${x.ticker} ${x.to < x.from ? "trim" : "add"}`, `${x.ticker}: ${wp(x.from)} → ${wp(x.to)}`]));
+    (u.resized || []).forEach((x) => out.push(["rs", `${x.ticker} ${x.to < x.from ? "trim" : "add"}`, `${x.ticker}: from ${wp(x.from)} to ${wp(x.to)}`]));
     const named = new Set([...(u.new || []), ...(u.closed || []), ...(u.resized || [])].map((x) => x.ticker));
     for (const f of u.fills || []) {
       if (named.has(f.ticker)) continue;
@@ -1150,7 +1164,7 @@
       : `Made under an earlier rule set (${fp}); figures in Claude's note refer to those rules.`;
   }
   function decDetail(u, k, s, names) {
-    const when = wday((u.decided_at && berlinDate(u.decided_at)) || u.date);
+    const when = wday(decidedOn(u));
     const box = h("div", { class: "cp-dd" });
     /* a decision made with the richer brief and answer of 17 Nov 2026 carries "method 2", one made with the brief of
        24 Nov 2026 (the largest companies, the biggest moves, Claude's lessons) "method 3": a link to How it works,
@@ -1158,7 +1172,7 @@
     const method = ok(u.method) && u.method >= 2 ? h("a", { class: "cp-tag", href: HOW_HREF, "aria-haspopup": "dialog",
       title: "What changed with this method: How it works, Method changes" }, `method ${u.method}`) : null;
     box.append(h("p", { class: "cp-dd-h" }, `Decision ${k}, on the ${dayShort(u.date)} closes`,
-      u.decided_at && berlinStamp(u.decided_at) ? `, decided ${berlinStamp(u.decided_at)}` : "", ok(u.searches) ? `, web searches: ${u.searches}` : "",
+      u.decided_at && nyStamp(u.decided_at) ? `, decided ${nyStamp(u.decided_at)}` : "", ok(u.searches) ? `, web searches: ${u.searches}` : "",
       method ? [", ", method] : null));
     if (u.rules_hash && s && s.rules_hash && u.rules_hash !== s.rules_hash) box.append(h("p", { class: "cp-callout" }, earlierRules(u, s)));
     box.append(u.alert ? h("blockquote", { class: "cp-note" }, `“${prose(u.alert)}”`)
@@ -1168,7 +1182,7 @@
     (u.new || []).forEach((x) => lines.push(h("li", {}, h("b", {}, `+${x.ticker}`), ` new, ${wp(x.to)}`,
       CONV[x.conviction] ? `, ${x.conviction} conviction` : "", x.thesis ? `. ${prose(x.thesis)}` : "")));
     (u.closed || []).forEach((x) => lines.push(h("li", {}, h("b", {}, `${MINUS}${x.ticker}`), ` sold, was ${wp(x.from)}`)));
-    (u.resized || []).forEach((x) => lines.push(h("li", {}, h("b", {}, x.ticker), ` ${wp(x.from)} → ${wp(x.to)}`)));
+    (u.resized || []).forEach((x) => lines.push(h("li", {}, h("b", {}, names[x.ticker] || x.ticker), ` from ${wp(x.from)} to ${wp(x.to)}`)));
     if (lines.length) box.append(h("ul", { class: "cp-dd-chg", "aria-label": "Changes" }, lines));
     const skip = skippedNote(u, s, names);
     if (skip) box.append(skip);
@@ -1212,7 +1226,7 @@
   /* a chart marker or the quote's link: that decision's row, open, in view. focus: its row's button takes the focus (a
      link or a button that opened it, the keyboard's way); a click or a tap on the chart leaves the focus where it was */
   function openDecision(date, focus = true) {
-    const rec = document.querySelector(".st-rec");      // the record is folded under the story (23 Dec 2026)
+    const rec = document.querySelector(".st-rec");      // the record is folded under the story (Dec 23, 2026)
     if (rec) rec.open = true;
     const r = DEC && DEC.rows.get(date);
     if (!r) return;
@@ -1238,7 +1252,7 @@
      full note" follows it, and the clamp stays as a safety net. Measured where it is drawn: again when its width
      changes (ResizeObserver, wire()) and when the web font has arrived */
   function fitQuote(bq, force = false) {
-    if (!bq || !bq.isConnected || !bq._full) return;
+    if (!bq || !bq.isConnected || !bq._full || bq.closest("details:not([open])")) return;          // folded away: measured when the record opens (its size changes then)
     const w = bq.clientWidth;
     if (!w || (w === bq._w && !force)) return;   // hidden (its row is open), or the same width as last time
     bq._w = w;
@@ -1253,6 +1267,7 @@
   /* the company names the page knows, by ticker: the holdings', then the first picks' */
   function namesOf(D) {
     const s = D.s || {}, names = {};
+    Object.assign(names, D.names || {});                                          // every member of the index (logos/wall.json): sold companies too
     ((D.hd && D.hd.rows) || []).forEach((r) => { if (r.name) names[r.ticker] = r.name; });
     ((s.pending && s.pending.targets) || []).forEach((r) => { if (r.name && !names[r.ticker]) names[r.ticker] = r.name; });
     return names;
@@ -1278,7 +1293,7 @@
     const top = ups.find((u) => u.alert);
     ups.forEach((u, i) => {
       const k = ups.length - i;
-      const when = wday((u.decided_at && berlinDate(u.decided_at)) || u.date);
+      const when = wday(decidedOn(u));
       const id = `dec-${u.date}`;
       const btn = h("button", { class: "cp-dbtn", type: "button", "aria-expanded": "false", "aria-controls": id },
         chev(), h("span", {}, when), h("span", { class: "sr-only" }, `: decision ${k}, Claude's note`));
@@ -1330,7 +1345,7 @@
     const bq = top ? h("blockquote", {}, `“${prose(top.alert)}”`) : null;
     if (bq) { bq._full = prose(top.alert); DEC.quote = bq; }      // fitQuote() ends it on a whole sentence
     const quote = top ? h("figure", { class: "cp-quote" }, bq,
-      h("figcaption", {}, `Claude, ${wday((top.decided_at && berlinDate(top.decided_at)) || top.date)}. `,
+      h("figcaption", {}, `Claude, ${wday(decidedOn(top))}. `,
         h("button", { class: "cp-link", type: "button", onclick: () => openDecision(top.date) }, "Read the full note"))) : null;
     /* where the orders were filled, counted (22 Dec 2026): the broker's name once, here ("Broker" in the table), and how many
        fills are simulated */
@@ -1467,11 +1482,11 @@
      then the dated changes of method; the rules never change without a new version) */
   /* [ISO date, the owner's words, verbatim] newest first */
   const METHOD_CHANGES = [
-    ["2026-11-24", "24 Nov 2026: from the decision of 25 Nov, Claude also sees the 40 largest S&P 500 companies, the biggest " +
+    ["2026-11-24", "Nov 24, 2026: from the decision of Nov 25, Claude also sees the 40 largest S&P 500 companies, the biggest " +
       "moves of the week and the month among the 200 largest, a market regime summary and its own lessons. It may buy any of " +
       "those companies as well as its candidates, and judges sharp drops in large, profitable companies on their cause. The " +
       "rules (v3) are unchanged."],
-    ["2026-11-17", "17 Nov 2026: from the decision of 18 Nov, Claude's brief adds company results and valuations from SEC filings, " +
+    ["2026-11-17", "Nov 17, 2026: from the decision of Nov 18, Claude's brief adds company results and valuations from SEC filings, " +
       "the S&P 500's sector weights, each holding's thesis and its result since purchase, Claude's own record, and a group of " +
       "candidates chosen on company figures (growing, profitable companies with high free cash flow for their price) besides " +
       "those chosen on price trends. Claude also states, for each holding, what would make it sell, and names the candidates it " +
@@ -1482,14 +1497,14 @@
     const v = s.rules_version || 3;
     const searches = ok(lim.web_searches_max) ? `up to ${lim.web_searches_max} web searches` : "a few web searches";
     const STEPS = [
-      ["Brief", "S&P 500 prices, trends and sector moves condensed into candidates; from 18 Nov also company results filed with " +
-        "the US Securities and Exchange Commission (SEC), from 25 Nov the 40 largest companies and the biggest moves of the " +
+      ["Brief", "The program picks candidates from S&P 500 prices, trends and sector moves. Since Nov 18 the brief also has company results filed with " +
+        "the US Securities and Exchange Commission (SEC), and since Nov 25 the 40 largest companies and the biggest moves of the " +
         "week and the month.",
         "In Python, from Lang & Schwarz prices and SEC filings"],
-      ["Claude decides", `Target weights, with a thesis and the risks for each stock; ${searches}.`, "Claude Code, Wednesday evening and Saturday morning"],
-      ["Rules check", `Rules v${v} enforced: fixed or rejected, then fingerprinted before any order exists.`, "By the program"],
-      ["Orders at Interactive Brokers (demo)", "Market-on-close, filled at the US closing auction.", "Thursday or Monday, 20:15 Berlin"],
-      ["Booked and published", "Fills booked at the broker's prices; each decision published with its SHA-256 fingerprint.",
+      ["Claude decides", `It sets the weight of each stock and writes down its reasons and the risks. It may run ${searches}.`, "Claude Code, Wednesday evening and Saturday morning"],
+      ["Rules check", `A decision that breaks Rules v${v} is corrected or rejected. It gets its fingerprint before any order exists.`, "By the program"],
+      ["Orders at Interactive Brokers (demo)", "Market-on-close orders, filled at the US closing auction.", "Thursday or Monday, 20:15 Berlin"],
+      ["Booked and published", "The site records the broker's prices and publishes each decision with its SHA-256 fingerprint.",
         "Fills at 22:20, valued at about 23:00 Berlin"],
     ];
     /* role=list: Safari drops the list semantics of an unstyled list; the step's number is in its position. */
@@ -1647,7 +1662,7 @@
         "S&P 500 ETF over the same days and the effect in points"),
       h("thead", {}, h("tr", {}, cols.map(([t, cls, title]) => h("th", { scope: "col", class: cls || null, title: title || null }, t)))),
       groups.map(({ u, rows }) => {
-        const when = wday((u.decided_at && berlinDate(u.decided_at)) || u.date);
+        const when = wday(decidedOn(u));
         return h("tbody", {}, h("tr", { class: "g" }, h("th", { colspan: cols.length, scope: "rowgroup" },
           h("button", { class: "cp-link", type: "button", title: "Close this and open the decision in the Decisions panel",
             onclick: () => toDecision(u.date) }, `Decision of ${when}`, h("span", { class: "sr-only" }, ", open it in the Decisions panel")),
@@ -1773,6 +1788,7 @@
     }
     if (typeof d.showModal === "function") d.showModal();
     else d.setAttribute("open", "");
+    if (window.CPStory) CPStory.sheetIn(d);
     const b = d.querySelector(".cp-dlg-b");
     if (b) { b.scrollTop = 0; b.focus({ preventScroll: true }); }
   }
@@ -1808,6 +1824,7 @@
      loader is on screen (html[data-loader]) the opening waits for it to lift (the "sv:loader-done" event on window).
      Nothing moves under prefers-reduced-motion */
   let ENTERED = false;
+  try { ENTERED = sessionStorage.getItem("sv-cp-in") === "1"; } catch (_) { /* no storage: it opens again */ }
   function entrance(dash) {
     if (ENTERED || still()) return;
     ENTERED = true;
@@ -1917,13 +1934,14 @@
       const who = author();
       document.title = who.name ? `Claude Portfolio · by ${who.name}` : "Claude Portfolio";
       byline();
+      if (window.CPStory) CPStory.enter(!ENTERED);            // the question rises as the brand loader lifts; the story when its data is here
       el.replaceChildren(...[band(), window.CPStory ? h("div", { class: "cp", "aria-busy": "true" }, h("p", { class: "sr-only", role: "status" }, "Loading the portfolio…"), h("div", { class: "st-wait" })) : loading()].filter(Boolean));
       const keys = ["s", "hd", "up", "cv"];
-      const [got, lg] = await Promise.all([Promise.allSettled(["/api/cp/summary", "/api/cp/holdings", "/api/cp/updates", "/api/cp/curve"].map((p) => api(p))),
-        fetch("logos/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
+      const [got, lg, wl] = await Promise.all([Promise.allSettled(["/api/cp/summary", "/api/cp/holdings", "/api/cp/updates", "/api/cp/curve"].map((p) => api(p))),
+        fetch("logos/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []), fetch("logos/wall.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
       LOGOS = new Set(Array.isArray(lg) ? lg : []);
       if (!el.isConnected || Router.current !== "cp") return;
-      const D = { err: {} };
+      const D = { err: {}, names: wl && wl.t ? Object.fromEntries(wl.t.map((t, i) => [t, wl.n[i].replace(/ \(Class [A-Z]\)$/, "")])) : {} };
       got.forEach((r, i) => {
         D[keys[i]] = r.status === "fulfilled" ? r.value : null;
         if (r.status !== "fulfilled") D.err[keys[i]] = r.reason;
@@ -1933,8 +1951,8 @@
       /* 23 Dec 2026, the owner: the page for a recruiter. First the story, how it decides and what it owns (cp_story.js);
          everything else on the page is one click away, folded */
       const CS = window.CPStory, live = D.s && D.s.state === "live";
-      const K = { logo: logoTile, prose, author: who.name || "the owner", note: (d) => openDecision(d), clean: (x) => String(x || "").replace(/,?\s+(?:Inc\.?|Corporation|Corp\.?|Company|Platforms|Technologies|Group|& Co\.?)$/i, "").trim(),
-        holding: (t) => { const r = ((D.hd && D.hd.rows) || []).find((x) => x.ticker === t); if (r) CS.holding(r, K); } };
+      const K = { logo: logoTile, prose, author: who.name || "the owner", note: (d) => openDecision(d), date: nyDate, names: D.names, clean: (x) => String(x || "").replace(/,?\s+(?:Inc\.?|Corporation|Corp\.?|Company|Platforms|Technologies|Group|& Co\.?)$/i, "").trim(),
+        holding: (t, from, date) => { const r = ((D.hd && D.hd.rows) || []).find((x) => x.ticker === t); if (r) CS.holding(r, K, from, D); else CS.past(t, K, from, D, date); } };
       const tale = CS && live ? CS.story(D, K) : null, how = tale ? CS.how(D, K) : null, own = tale ? CS.owns(D, K) : null;
       /* 21 Nov 2026: the hero (the scoreboard, the chart), then Holdings and Decisions on the left and the right column of
          Risk, Allocation and Recent fills (one column on phones, in this order). Under the story the hero is left out: the
@@ -1942,15 +1960,27 @@
       const dash = h("div", { class: "cp-dash" }, tale ? null : portPanel(D), tale ? null : perfPanel(D), holdPanel(D), decPanel(D),
         h("div", { class: "cp-side" }, riskPanel(D), allocPanel(D), fillsPanel(D)));
       const rec = tale ? h("details", { class: "st-rec" }, h("summary", {}, h("b", {}, "The full record"), h("span", {}, "Every decision and order, the risk measures, the sector weights")), dash, h("p", { class: "st-src" }, "Valued every evening at Lang & Schwarz indicative prices, in US dollars, costs included.")) : null;
-      el.replaceChildren(...[band(), h("div", { class: "cp" }, tale, how, own, rec || dash, h("p", { class: "sr-only", id: "cp-announce", "aria-live": "polite" }))]
+      /* what the head leaves out where it is short (skin.css): the next decision, and the disclaimer where the footer does not have it */
+      const end = tale && D.s.next_decision ? h("p", { class: "st-end" }, h("span", { class: "is-next" }, "Next decision: ", h("b", {}, nextWhen(D.s.next_decision)), "."), $("foot-disc") ? null : h("span", { class: "is-disc" }, ` ${DISCLAIMER}`)) : null;
+      el.replaceChildren(...[band(), h("div", { class: "cp" }, tale, how, own, rec || dash, end, h("p", { class: "sr-only", id: "cp-announce", "aria-live": "polite" }))]
         .filter(Boolean));
       dialogs(D);
       wire();
+      if (!tale) document.documentElement.removeAttribute("data-cp-in");
       if (tale) {
-        const go = () => { if (tale.isConnected) CS.start(!ENTERED); ENTERED = true; };
+        /* the story's opening, once a visit: as the brand loader lifts (or 5s later, its own failsafe) */
+        let begun = false;
+        const go = () => {
+          if (begun) return;
+          begun = true;
+          if (tale.isConnected) CS.start(!ENTERED);
+          ENTERED = true;
+          try { sessionStorage.setItem("sv-cp-in", "1"); } catch (_) { /* no storage */ }
+        };
         if (ENTERED || !document.documentElement.hasAttribute("data-loader")) go();
-        else { CS.start(false); addEventListener("sv:loader-done", go, { once: true }); }
-        const io = CS.reveal([how, own]);
+        else { CS.start("wait"); addEventListener("sv:loader-done", go, { once: true }); setTimeout(go, 5000); }
+        CS.record(rec);
+        const io = CS.reveal([how, own, rec]);
         if (io) W.obs.push(io);
       } else { drawChart(); entrance(dash); }
       window.dispatchEvent(new Event("sv:ready"));            // the data is on screen: the brand loader may lift (index.html)

@@ -34,12 +34,12 @@ Nothing here runs a server, places orders or holds credentials.
 ## Market Themes and Market Maps
 
 Since December 23, 2026, `#/news` follows six themes that last for months instead of a daily briefing: oil, inflation,
-interest rates, the US economy, AI and deals. One line links them through the year, cause to effect.
+interest rates, the US economy, AI and deals. One line links them through the year in the order they happened.
 
-- **Each theme:** one question and where it stands, its own gauge with the turning points, how it reaches share prices,
+- **Each theme:** where it stands, its own gauge with the turning points, how it reaches share prices,
   which S&P 500 companies gained and lost on the days it moved, what comes next, and the news filed under it.
 - **Words:** by Claude, from the linked sources. The first history was researched and checked on December 23, 2026; each
-  weekday night Claude updates only what the day's checked news changed.
+  weekday night Claude updates only what the day's checked news changed. A fixed filter removes stock phrases.
 - **Numbers:** official series from FRED (Federal Reserve Bank of St. Louis) and Lang & Schwarz closes. Who gains and who
   loses is arithmetic: each company's average move on those days minus the average company's.
 - **Sources, primary first:** central banks, statistics offices, company releases and filings with the Securities and

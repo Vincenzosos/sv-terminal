@@ -7,79 +7,55 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0c0e">
 <script>
-/* The brand loader (21 Nov 2026, the owner: "a loading before it opens, then an opening with an effect"): the first load
-   in a tab only, never for a deep link (#/...?...) and never under reduced motion. While html[data-loader] is set the
-   pages hold their own openings until "sv:loader-done" (cp.js entrance(), news.js entrance()). */
+/* The brand loader (21 Nov 2026, the owner: "a loading before it opens, then an opening with an effect"; 23 Dec 2026: in
+   white and Claude's orange, shorter, and it hands itself over to the page): the first load in a tab only, never for a deep
+   link (#/...?...) and never under reduced motion. While html[data-loader] is set the pages hold their own openings until
+   "sv:loader-done" (cp.js, news.js). html[data-cp-in]: the Claude Portfolio's question waits for its opening, once a visit
+   (cp_story.js enter(); skin.css hides it), set before the first paint so that it never shows and then moves. */
 try {
-  if (!sessionStorage.getItem("sv-loader") && location.hash.indexOf("?") < 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.setAttribute("data-loader", "on");
-    document.documentElement.classList.add("svld-on");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!sessionStorage.getItem("sv-loader") && location.hash.indexOf("?") < 0) {
+      document.documentElement.setAttribute("data-loader", "on");
+      document.documentElement.classList.add("svld-on");
+    }
+    if (!sessionStorage.getItem("sv-cp-in") && /^(#\/?|#\/cp)?$/.test(location.hash)) {
+      document.documentElement.setAttribute("data-cp-in", "on");
+      setTimeout(function () { document.documentElement.removeAttribute("data-cp-in"); }, 8000);
+    }
   }
 } catch (e) {}
 </script>
 <style>
-/* The loader: the night of Markets Briefing, the SV mark drawing itself (the frame, then the S, then the V), lighting up in
-   the SV azure, the name and a hairline of progress. Its lift: the mark flies through and the night opens from the middle
-   as an iris; the page's own opening plays through it. Without the script it leaves by itself
-   after 5s. Colours: the page's rgb(11, 12, 14), the SV azure rgb(108, 180, 255). */
-@property --svld-r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* The loader: the header's own mark and name, three times as large, on the page's own ground: the mark draws itself in
+   white, the name rises from its mask, an orange line runs under them with the load. Then they travel to their place in the
+   header while the ground clears, and on the Claude Portfolio the line opens out into the rule over the story. The script
+   below times it; without it the loader leaves by itself after 5s. */
 #sv-loader { display: none; }
 html.svld-on #sv-loader {
   display: block; position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; touch-action: none;
   overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
   animation: svld-safety 400ms ease 5s forwards;
 }
-.svld-bg {
-  position: absolute; inset: 0;
-  background: rgb(11, 12, 14);
-}
-.svld-ring { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.svld-c {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center;
-}
-.svld-mark {
-  display: block; width: 72px; height: 72px; overflow: visible; color: rgb(236, 237, 239);
-  animation: svld-lit 600ms ease-out 980ms forwards;
-}
-.svld-mark path { fill: none; stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); animation: svld-draw var(--d) cubic-bezier(0.65, 0, 0.35, 1) var(--w) forwards; }
-.svld-p1 { --l: 70; --d: 660ms; --w: 60ms; }
-.svld-p2 { --l: 25.5; --d: 430ms; --w: 440ms; }
-.svld-p3 { --l: 19.6; --d: 360ms; --w: 660ms; }
-.svld-name {
-  margin: 24px 0 0; white-space: nowrap; font: 600 15px/1 "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.01em; color: rgb(236, 237, 239);
-  opacity: 0; animation: svld-name 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 540ms forwards;
-}
-.svld-bar {
-  position: relative; display: block; width: 136px; height: 1px; margin-top: 20px; overflow: hidden;
-  background: rgba(255, 255, 255, 0.1); opacity: 0; animation: svld-in 400ms ease 300ms forwards;
-}
-.svld-bar i {
-  position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0);
-  background: rgb(108, 180, 255); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+html.svld-on .site-home { visibility: hidden; }
+.svld-bg { position: absolute; inset: 0; background: rgb(11, 12, 14); }
+.svld-x { position: absolute; left: 50%; top: 50%; width: max-content; margin-top: -48px; }
+.svld-y { position: relative; left: -50%; }
+.svld-c { display: flex; align-items: center; gap: 30px; transform-origin: 0 0; will-change: transform; }
+.svld-mark { display: block; flex: none; width: 72px; height: 72px; overflow: visible; color: rgb(236, 237, 239); transition: color 260ms linear; }
+.svld-mark path { fill: none; stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); }
+.svld-p1 { --l: 70; }
+.svld-p2 { --l: 25.5; }
+.svld-p3 { --l: 19.6; }
+.svld-name { margin: 0; overflow: hidden; white-space: nowrap; font: 700 condensed 63px / 72px "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.01em; color: rgb(236, 237, 239); }
+.svld-name span { display: block; visibility: hidden; }
+.svld-bar { position: absolute; left: 50%; top: 50%; width: 358px; height: 3px; margin: 56px 0 0 -179px; }
+.svld-bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: rgb(217, 119, 87); }
 #sv-loader.is-out { pointer-events: none; animation: none; }
-#sv-loader.is-out .svld-bar i { transition-duration: 200ms; }
-#sv-loader.is-out .svld-c { animation: svld-fly 560ms cubic-bezier(0.4, 0, 0.2, 1) 90ms both; }
-#sv-loader.is-out .svld-bg {
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--svld-r), rgb(0, 0, 0) calc(var(--svld-r) + 9%));
-  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--svld-r), rgb(0, 0, 0) calc(var(--svld-r) + 9%));
-  animation: svld-iris 900ms cubic-bezier(0.6, 0, 0.2, 1) 140ms both;
-}
-#sv-loader.is-out .svld-ring {
-  background: radial-gradient(circle at 50% 50%, rgba(108, 180, 255, 0) calc(var(--svld-r) - 5%), rgba(255, 255, 255, 0.05) calc(var(--svld-r) + 3%), rgba(108, 180, 255, 0) calc(var(--svld-r) + 10%));
-  animation: svld-ring 900ms cubic-bezier(0.6, 0, 0.2, 1) 140ms both;
-}
-@keyframes svld-draw { to { stroke-dashoffset: 0; } }
-@keyframes svld-lit { to { color: rgb(108, 180, 255); } }
-@keyframes svld-name { from { opacity: 0; } to { opacity: 1; } }
-@keyframes svld-in { to { opacity: 1; } }
-@keyframes svld-fly { to { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } }
-@keyframes svld-iris { from { --svld-r: -10%; } 78% { opacity: 1; } to { --svld-r: 101%; opacity: 0; } }
-@keyframes svld-ring { from { --svld-r: -10%; opacity: 1; } 70% { opacity: 0.85; } to { --svld-r: 101%; opacity: 0; } }
+#sv-loader.is-out .svld-bg { opacity: 0; transition: opacity 240ms linear; }
+#sv-loader.is-late .svld-bg { transition-delay: 170ms; }      /* a page whose headline is already there: the mark goes by first */
+#sv-loader.is-out .svld-mark { color: rgb(217, 119, 87); }
 @keyframes svld-safety { to { opacity: 0; visibility: hidden; } }
-@media (max-width: 699px) { .svld-mark { width: 60px; height: 60px; } .svld-name { margin-top: 20px; } }
+@media (max-width: 699px) { .svld-name { display: none; } .svld-bar { width: 120px; margin-left: -60px; } }
 @media (prefers-reduced-motion: reduce) { html.svld-on #sv-loader { display: none; } }
 </style>
 <title>Claude Portfolio · by Vincenzo Silvestri</title>
@@ -94,15 +70,15 @@ html.svld-on #sv-loader {
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="Claude Portfolio: US stocks picked by Claude twice a week, measured against the S&amp;P 500. Paper money.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg?v=20261223123316" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=20261223154237" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261223123316">
-<link rel="stylesheet" href="css/static.css?v=20261223123316">
-<link rel="stylesheet" href="css/cp.css?v=20261223123316">
-<!-- site-pages --><link rel="stylesheet" href="css/site.css?v=20261223123316"><link rel="stylesheet" href="css/themes.css?v=20261223123316"><!-- /site-pages -->
-<link rel="stylesheet" href="css/skin.css?v=20261223123316">
+<link rel="stylesheet" href="app.css?v=20261223154237">
+<link rel="stylesheet" href="css/static.css?v=20261223154237">
+<link rel="stylesheet" href="css/cp.css?v=20261223154237">
+<!-- site-pages --><link rel="stylesheet" href="css/site.css?v=20261223154237"><link rel="stylesheet" href="css/themes.css?v=20261223154237"><!-- /site-pages -->
+<link rel="stylesheet" href="css/skin.css?v=20261223154237">
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" integrity="sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK" crossorigin="anonymous" defer></script>
 <meta name="author" content="Vincenzo Silvestri">
 <link rel="author" href="https://www.linkedin.com/in/vincenzopiosilvestri">
@@ -110,42 +86,73 @@ html.svld-on #sv-loader {
 <body data-ws="paper" data-page="cp">
 <div id="sv-loader" aria-hidden="true">
   <div class="svld-bg"></div>
-  <div class="svld-ring"></div>
-  <div class="svld-c">
+  <div class="svld-x"><div class="svld-y"><div class="svld-c">
     <svg class="svld-mark" viewBox="2.4 2.4 19.2 19.2" width="72" height="72" fill="none" stroke="currentColor" focusable="false"><path class="svld-p1" d="M4.5 3.2H19.5A1.3 1.3 0 0 1 20.8 4.5V19.5A1.3 1.3 0 0 1 19.5 20.8H4.5A1.3 1.3 0 0 1 3.2 19.5V4.5A1.3 1.3 0 0 1 4.5 3.2Z" stroke-width="1.3"/><path class="svld-p2" d="M10.6 9.2V7.4H6.6v4.6h4v4.6h-4v-1.8" stroke-width="1.55"/><path class="svld-p3" d="M12.9 7.4l2.55 9.2 2.55-9.2" stroke-width="1.55" stroke-linejoin="bevel"/></svg>
-    <p class="svld-name">SV Terminal</p>
-    <span class="svld-bar"><i></i></span>
-  </div>
+    <p class="svld-name"><span>SV Terminal</span></p>
+  </div></div></div>
+  <span class="svld-bar"><i></i></span>
 </div>
 <script>
-/* The loader's timing: at least 1.3s (the mark draws itself), at most 2.3s; sooner on a click, a tap, a key or the wheel.
-   Ready: a page's "sv:ready" (its first data on screen), else 0.7s after the window's load. The pages' openings start as
-   the night opens ("sv:loader-done"). Once a tab session (sessionStorage). */
+/* The loader's timing: at least 0.62s (the mark draws itself), at most 1.9s; sooner on a click, a tap, a key or the wheel.
+   Ready: a page's "sv:ready" (its first data on screen), else 0.5s after the window's load. The pages' openings start as
+   the mark leaves for the header ("sv:loader-done"). Once a tab session (sessionStorage). */
 (function () {
   var d = document.documentElement, el = document.getElementById("sv-loader");
   if (!el) return;
   if (!d.classList.contains("svld-on")) { el.remove(); return; }
-  var t0 = Date.now(), MIN = 1300, MAX = 2300, done = false, ready = false, bar = el.querySelector(".svld-bar i");
-  function prog(p) { if (bar && !done) bar.style.transform = "scaleX(" + p + ")"; }
+  var t0 = Date.now(), MIN = 620, MAX = 1900, done = false, ready = false, OUT = "cubic-bezier(.16, 1, .3, 1)";
+  var q = function (s) { return el.querySelector(s); }, line = q(".svld-bar i"), lock = q(".svld-c"), name = q(".svld-name span"), named = false, load = null, at = 0;
+  function go(n, f, o) { try { return n.animate(f, o); } catch (e) { return null; } }
+  [[0, 460, 70], [150, 330, 25.5], [300, 280, 19.6]].forEach(function (p, i) {
+    var n = q(".svld-p" + (i + 1));
+    if (!go(n, [{ strokeDashoffset: p[2] }, { strokeDashoffset: 0 }], { duration: p[1], delay: p[0], easing: "cubic-bezier(.65, 0, .35, 1)", fill: "both" })) n.style.strokeDashoffset = 0;
+  });
+  /* the name only in its own face: never first in another one */
+  function say() { if (named || done) return; named = true; name.style.visibility = "visible"; go(name, [{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 620, easing: OUT }); }
+  try { document.fonts.load('700 condensed 63px "Instrument Sans"', "SV Terminal").then(function (l) { if (l.length) setTimeout(say, Math.max(0, 120 - (Date.now() - t0))); }, function () {}); } catch (e) {}
+  function prog(p) {
+    if (done) return;
+    if (load) { try { at = new DOMMatrix(getComputedStyle(line).transform).a; } catch (e) {} load.cancel(); }
+    line.style.transform = "scaleX(" + p + ")";
+    load = go(line, [{ transform: "scaleX(" + at + ")" }, { transform: "scaleX(" + p + ")" }], { duration: 480, easing: OUT });
+    at = p;
+  }
+  /* the hand over: the mark (and the name beside it) to the header's, the line to the rule over the story */
+  function leave() {
+    var home = document.querySelector(".site-home"), mark = home && home.querySelector(".site-mark"), b = mark && mark.getBoundingClientRect(), a = q(".svld-mark").getBoundingClientRect();
+    if (b && b.width) {
+      var k = b.width / a.width, o = { duration: 700, easing: OUT, fill: "both" };
+      go(q(".svld-x"), [{ transform: "none" }, { transform: "translateX(" + (b.left - a.left) + "px)" }], o);
+      go(q(".svld-y"), [{ transform: "none" }, { transform: "translateY(" + (b.top - a.top) + "px)" }], { duration: 700, easing: "cubic-bezier(.12, .95, .3, 1)", fill: "both" });
+      go(lock, [{ transform: "none" }, { transform: "scale(" + k + ")" }], o);
+      if (!named) say = function () {};
+    } else go(q(".svld-x"), [{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "both" });
+    var rule = document.body.dataset.page === "cp" ? document.querySelector(".cp > .st") : null, r = rule && rule.getBoundingClientRect(), l = line.parentNode.getBoundingClientRect();
+    if (r && r.width && r.top < innerHeight) go(line, [{ transform: "scaleX(1)" }, { transform: "translate(" + (r.left - l.left) + "px," + (r.top - l.top) + "px) scaleX(" + r.width / l.width + ")" }], { duration: 700, easing: OUT, fill: "both" });
+    else { line.style.transformOrigin = "100% 50%"; go(line, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: 420, easing: OUT, fill: "both" }); }
+  }
   function lift() {
     if (done) return;
     prog(1);
     done = true;
     window.removeEventListener("keydown", lift);
     try { sessionStorage.setItem("sv-loader", "1"); } catch (e) {}
+    leave();
+    var late = document.body.dataset.page !== "cp";
     el.classList.add("is-out");
+    if (late) el.classList.add("is-late");
     setTimeout(function () {
       d.removeAttribute("data-loader");
       window.dispatchEvent(new Event("sv:loader-done"));
-    }, 180);
-    setTimeout(function () { d.classList.remove("svld-on"); el.remove(); }, 1200);
+    }, late ? 200 : 60);
+    setTimeout(function () { d.classList.remove("svld-on"); el.remove(); }, 720);
   }
   function check() { if (ready && Date.now() - t0 >= MIN) lift(); }
-  function isReady() { if (!ready) { prog(0.96); ready = true; check(); } }
-  prog(0.16);
-  document.addEventListener("DOMContentLoaded", function () { prog(0.48); });
-  window.addEventListener("load", function () { prog(0.8); setTimeout(isReady, 700); });
-  window.addEventListener("sv:ready", function () { setTimeout(isReady, 60); });
+  function isReady() { if (!ready) { prog(0.94); ready = true; check(); } }
+  prog(0.3);
+  document.addEventListener("DOMContentLoaded", function () { prog(0.6); });
+  window.addEventListener("load", function () { if (!ready) prog(0.8); setTimeout(isReady, 500); });
+  window.addEventListener("sv:ready", isReady);
   setTimeout(check, MIN);
   setTimeout(lift, MAX);
   el.addEventListener("pointerdown", lift);
@@ -171,7 +178,7 @@ html.svld-on #sv-loader {
       <div class="cp-brand-t">
         <h1 class="cp-h1">Claude Portfolio</h1>
         <nav class="cp-links" aria-label="About the portfolio"><a href="#/cp?open=how" aria-haspopup="dialog">How it works</a><a href="#/cp?open=verify" aria-haspopup="dialog">Verify</a><a href="#/cp?open=track" aria-haspopup="dialog">Track record</a></nav>
-        <p class="cp-tagline"><span class="cp-q">Can Claude beat the S&amp;P 500?</span><span class="cp-ans" id="cp-ans"></span><span class="cp-what">Twice a week Claude picks 10 to 15 stocks with paper money and writes down why. An experiment <span class="cp-by" id="cp-by"></span></span></p>
+        <p class="cp-tagline"><span class="cp-q">Claude picks stocks against the S&amp;P 500</span><span class="cp-ans" id="cp-ans"></span><span class="cp-what">Twice a week it chooses 10 to 15 companies with paper money<span class="is-long"> and puts its reasons in writing</span>. <span class="cp-by" id="cp-by"></span></span></p>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Pages" hidden>
@@ -214,13 +221,13 @@ html.svld-on #sv-loader {
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="js/static.js?v=20261223123316" defer></script>
-<script src="js/core.js?v=20261223123316" defer></script>
-<script src="js/charts.js?v=20261223123316" defer></script>
-<script src="js/pages/cp_story.js?v=20261223123316" defer></script>
-<script src="js/pages/cp.js?v=20261223123316" defer></script>
-<!-- site-pages --><script src="js/pages/news.js?v=20261223123316" defer></script><script src="js/pages/markets.js?v=20261223123316" defer></script><script src="js/pages/themes.js?v=20261223123316" defer></script><script src="js/site.js?v=20261223123316" defer></script><!-- /site-pages -->
-<script src="js/lock.js?v=20261223123316" defer></script>
-<script src="js/main.js?v=20261223123316" defer></script>
+<script src="js/static.js?v=20261223154237" defer></script>
+<script src="js/core.js?v=20261223154237" defer></script>
+<script src="js/charts.js?v=20261223154237" defer></script>
+<script src="js/pages/cp_story.js?v=20261223154237" defer></script>
+<script src="js/pages/cp.js?v=20261223154237" defer></script>
+<!-- site-pages --><script src="js/pages/news.js?v=20261223154237" defer></script><script src="js/pages/markets.js?v=20261223154237" defer></script><script src="js/pages/themes.js?v=20261223154237" defer></script><script src="js/site.js?v=20261223154237" defer></script><!-- /site-pages -->
+<script src="js/lock.js?v=20261223154237" defer></script>
+<script src="js/main.js?v=20261223154237" defer></script>
 </body>
 </html>
