@@ -95,10 +95,12 @@
   }
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   /* the next Monday to Friday after the date d: a Wednesday decision trades Thursday, Friday's closes trade Monday
-     (the broker job runs on those days; exchange holidays are not modelled, hence "scheduled") */
+     (the broker job runs on those days). Skipped: the weekdays without a Lang & Schwarz session, where nothing can fill
+     (24 Dec 2026: the page promised orders on Christmas Eve). Easter moves: add each new year's Friday and Monday. */
   function tradeDay(d) {
-    const t = new Date(`${d.slice(0, 10)}T12:00:00Z`);
-    do t.setUTCDate(t.getUTCDate() + 1); while (t.getUTCDay() === 0 || t.getUTCDay() === 6);
+    const t = new Date(`${d.slice(0, 10)}T12:00:00Z`), iso = () => t.toISOString().slice(0, 10);
+    const shut = () => ["01-01", "05-01", "12-24", "12-25", "12-26", "12-31"].includes(iso().slice(5)) || ["2027-03-26", "2027-03-29"].includes(iso());
+    do t.setUTCDate(t.getUTCDate() + 1); while (t.getUTCDay() === 0 || t.getUTCDay() === 6 || shut());
     return t.toISOString().slice(0, 10);
   }
   /* a pending decision that changes nothing (no new or closed names, every weight change under the minimum change):
@@ -234,7 +236,7 @@
   }
   /* ---------------------------------------------------------------- top bar: byline, status */
   /* the status's words, in the key figures' pattern (21 Nov 2026): k, a small caps label ("Next orders", "Next decision",
-     "First decision"), over v, its value ("Mon 23 Nov, 20:15 Berlin"), so the weekday stays with its date; the full
+     "First decision"), over v, its value ("Mon Nov 23"), so the weekday stays with its date; the full
      sentence ("Orders scheduled · Mon 23 Nov, 20:15 Berlin") is the label and the tooltip */
   const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   function pillWords(s) {
@@ -242,7 +244,7 @@
     const noOrders = s.state === "live" && s.pending && s.pending.changes === 0;
     if ((s.pending || s.state === "decided") && !noOrders) {
       const td = s.pending ? tradeDay(s.pending.decided_on) : null;
-      return { kind: "steady", k: s.state === "live" ? "Next orders" : "First orders", v: td ? `${wday(td)}, 20:15 Berlin` : "Scheduled",
+      return { kind: "steady", k: s.state === "live" ? "Next orders" : "First orders", v: td ? wday(td) : "Scheduled",
         full: td ? `Orders scheduled ${wday(td)}, 20:15 Berlin` : "Orders scheduled" };
     }
     const when = nextWhen(s.next_decision);

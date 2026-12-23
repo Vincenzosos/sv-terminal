@@ -1165,7 +1165,10 @@ html body[data-page="cp"] .cp-dialog h2 .ln { display: block; overflow: hidden; 
   .st-rise:not(.is-seen) li::after, .st-rise:not(.is-seen) .wb { transform: scaleX(0); }
 }
 html.svld-on .st::before { visibility: hidden; transition: none; }      /* the loader's line is on its way to it (index.html) */
-@media (min-width: 1024px) { .st-held { grid-template-columns: repeat(var(--n, 14), 44px); column-gap: 4px; } }
+@media (min-width: 1024px) {
+  .st-held { grid-template-columns: repeat(var(--n, 14), minmax(0, 44px)); column-gap: 6px; }      /* 15 companies and cash: the tiles give way, the row never passes the chart */
+  .st-held :is(button, .is-cash i) { width: 100%; } .st-held .is-cash i { height: auto; aspect-ratio: 1; } .st-held .cp-logo { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+}
 @media (min-width: 1200px) and (max-width: 1399px) { :is(.st, .st-hw) { grid-template-columns: minmax(0, 1fr) 384px; gap: 0 56px; } .st-hw { row-gap: 16px; } .st-figs { gap: 0 32px; } }
 @media (min-width: 1200px) and (max-height: 959px) { .st-card section { margin-top: 16px; } .st-card .st-more { margin-top: 16px !important; } }
 /* a low screen, a laptop's: the head in three lines, the ways in and the next decision on the question's own line, so that the
