@@ -72,7 +72,7 @@
       const months = pts.map((p, i) => [p[0], i]).filter(([d], j) => j === 0 || d.slice(5, 7) !== pts[j - 1][0].slice(5, 7)).filter(([, i], j, a) => j === 0 || X(i) - X(a[j - 1][1]) > 60);
       const clip = s("rect", { x: 0, y: 0, width: W, height: H });
       const cur = s("line", { class: "st-cur", y1: T - 8, y2: H - B });
-      const dots = dec.map((d) => s("circle", { class: `st-dot${d.traded ? " is-trade" : ""}`, r: (d.traded ? 4 : 3) - (phone ? 0.8 : 0), cx: X(d.x), cy: Y(c[d.x]) }));
+      const dots = dec.map((d) => s("circle", { class: "st-dot", r: 6, cx: X(d.x), cy: Y(c[d.x]) }));   // only the decision on show is drawn
       const hc = s("circle", { class: "st-hc", r: 6 }), he = s("circle", { class: "st-he", r: 4 });
       const tc = s("text", { class: "st-tc", dy: "0.35em" }), te = s("text", { class: "st-te", dy: "0.35em" });
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -100,10 +100,11 @@
       const near = Math.round(S.pos), g = (vc - ve) * 100;
       fc.textContent = pct(vc); fe.textContent = pct(ve);
       fg.textContent = Math.abs(g) < 0.005 ? "level" : `${Math.abs(g).toFixed(2)} points ${g > 0 ? "ahead" : "behind"}`;
+      bar.style.setProperty("--k", String(S.k / Math.max(1, dec.length - 1)));
+      num.textContent = `${S.k + 1} of ${dec.length}`;
       fg.className = `st-g ${Math.abs(g) < 0.005 ? "" : g > 0 ? "up" : "down"}`;
       fd.textContent = long(pts[near][0]);
       if (document.activeElement !== range || S.playing) range.value = String(S.k);
-      bar.style.setProperty("--p", String(S.pos / (n - 1)));
     }
     /* ---------------------------------------------------------------- the figures over the chart */
     const fc = h("b", {}), fe = h("b", {}), fg = h("span", { class: "st-g" }), fd = h("span", { class: "st-day" });
@@ -112,6 +113,7 @@
 
     /* ---------------------------------------------------------------- the decision beside it, in key points */
     const card = h("div", { class: "st-card is-in", "aria-live": "polite" });
+    /* two reasons, one line of thinking, one condition: the rest is in the full note, a click away (the owner: key points) */
     const list = (title, l) => (l && l.length ? h("section", {}, h("h3", {}, title), h("ul", {}, l.map((x) => h("li", {}, x)))) : null);
     let shown = -1;
     function tell(k) {
@@ -135,15 +137,15 @@
     function face(k) {
       const d = dec[k], p = d.p;
       const logos = [...(d.u.new || []).map((x) => [x.ticker, "in"]), ...(d.u.closed || []).map((x) => [x.ticker, "out"]), ...(d.u.resized || []).map((x) => [x.ticker, "rs"])].slice(0, 6);
-      return [h("p", { class: "st-when" }, `Decision ${k + 1} of ${dec.length}, ${long(d.day)}`),
-        h("h2", {}, p.did), logos.length && (d.u.new || []).length < 7 ? h("p", { class: "st-lg" }, logos.map(([t, w]) => h("span", { class: `is-${w}`, title: name(t) }, K.logo(t, 32)))) : null,
-        list("Why", p.why), list("How it reasoned", p.how), p.flip ? list("What would change its mind", [p.flip]) : null,
+      return [h("p", { class: "st-when" }, `Claude's decision, ${long(d.day)}`),
+        h("h2", {}, p.did), logos.length && (d.u.new || []).length < 7 ? h("p", { class: "st-lg" }, logos.map(([t, w]) => h("span", { class: `is-${w}`, title: name(t) }, K.logo(t, 44)))) : null,
+        list("Why", (p.why || []).slice(0, 2)), list("How it reasoned", (p.how || []).slice(0, 1)), p.flip ? list("What would change its mind", [p.flip]) : null,
         h("p", { class: "st-more" }, p.by === "condensed" ? "Condensed from Claude's own note. " : null, h("button", { type: "button", class: "nw-act", onclick: () => K.note(d.u.date) }, p.by === "condensed" ? "Read it in full" : "Read Claude's full note"))].filter(Boolean);
     }
 
     /* ---------------------------------------------------------------- the portfolio's logos: they enter, leave and resize */
     const strip = h("ul", { class: "st-held" }), cap2 = h("p", { class: "st-cap" });
-    const tiles = new Map(), money = h("li", { class: "is-cash" }, h("i", {}), h("span", {}));
+    const tiles = new Map(), money = h("li", { class: "is-cash" }, h("i", {}, "Cash"), h("span", {}));
     function hold(k) {
       const held = dec[k].held;
       strip.parentNode.hidden = !held;
@@ -153,17 +155,15 @@
       tiles.forEach((el, t) => { if (!now.has(t)) { tiles.delete(t); el.remove(); } });
       held.forEach((x) => {
         let el = tiles.get(x.ticker);
-        if (!el) { el = h("li", { title: name(x.ticker) }, h("button", { type: "button", onclick: () => K.holding(x.ticker) }, K.logo(x.ticker, 64), h("span", {}))); el._new = true; tiles.set(x.ticker, el); }
-        el.style.setProperty("--w", (x.weight * 100).toFixed(2));
+        if (!el) { el = h("li", { title: name(x.ticker) }, h("button", { type: "button", onclick: () => K.holding(x.ticker) }, K.logo(x.ticker, 44), h("span", {}))); el._new = true; tiles.set(x.ticker, el); }
         el.querySelector("button").setAttribute("aria-label", `${name(x.ticker)}, ${pct(x.weight, 1).slice(1)} of the portfolio`);
         el.querySelector("button > span:last-child").textContent = `${(x.weight * 100).toFixed(0)}%`;
         strip.append(el);
       });
       const cash = Math.max(0, 1 - held.reduce((a, x) => a + x.weight, 0));
-      money.style.setProperty("--w", (cash * 100).toFixed(2));
-      money.lastChild.textContent = `${(cash * 100).toFixed(0)}% cash`;
+      money.lastChild.textContent = `${(cash * 100).toFixed(0)}%`;
       if (cash > 0.02) strip.append(money); else money.remove();
-      cap2.textContent = `What it held after this decision: ${held.length} companies, each tile as wide as its weight`;
+      cap2.textContent = `Its portfolio after this decision, ${held.length} companies and their weights`;
       if (!quick) {
         tiles.forEach((el, t) => {
           const a = was.get(t), b = el.getBoundingClientRect();
@@ -219,8 +219,8 @@
     const prev = h("button", { type: "button", class: "st-step", "aria-label": "The decision before", onclick: () => pick(Math.max(0, S.k - 1)) }, arrow("M10 3L5 8l5 5"));
     const next = h("button", { type: "button", class: "st-step", "aria-label": "The next decision", onclick: () => pick(Math.min(dec.length - 1, S.k + 1)) }, arrow("M6 3l5 5-5 5"));
     const range = h("input", { type: "range", min: 0, max: dec.length - 1, step: 1, value: dec.length - 1, "aria-label": "Step through Claude's decisions", oninput: () => pick(+range.value, 260) });
-    const bar = h("div", { class: "st-bar" }, range, h("span", { class: "st-tk", "aria-hidden": "true" }, dec.map((d) => h("i", { class: d.traded ? "is-trade" : null }))));
-    const ctl = h("div", { class: "st-ctl" }, play, prev, bar, next);
+    const bar = h("div", { class: "st-bar" }, range, h("i", { "aria-hidden": "true" }));
+    const num = h("span", { class: "st-n" }), ctl = h("div", { class: "st-ctl" }, play, bar, num, h("div", { class: "st-ar" }, prev, next));
 
     const posOf = (ev) => { const r = plot.getBoundingClientRect(); return G ? clamp(((ev.clientX - r.left - G.L) / (G.W - G.L - G.R)) * (n - 1), 0, n - 1) : 0; };
     plot.addEventListener("pointerdown", (ev) => { if (ev.button) return; pause(); S.drag = true; plot.setPointerCapture(ev.pointerId); set(posOf(ev)); });
@@ -230,7 +230,7 @@
     plot.addEventListener("pointercancel", drop);
 
     const el = h("section", { class: "st", "aria-label": "The portfolio's story, decision by decision" },
-      h("div", { class: "st-l" }, figs, plot, ctl, h("div", { class: "st-port" }, cap2, strip), h("p", { class: "st-src" }, "Valued every evening at Lang & Schwarz indicative prices, in US dollars, costs included.")), card);
+      h("div", { class: "st-l" }, figs, plot, ctl, h("div", { class: "st-port" }, cap2, strip)), card);
     const ro = window.ResizeObserver ? new ResizeObserver(() => { fit(); draw(); }) : null;
     ST = { el, stop() { pause(); if (ro) ro.disconnect(); ST = null; },
       start(animated) {
@@ -253,13 +253,13 @@
     const f = u.funnel, set = (l) => new Set((l || []).map((x) => x.ticker || x)), traded = [...(u.new || []), ...(u.closed || []), ...(u.resized || [])];
     const no = new Map((u.considered || []).map((x) => [x.ticker, x.why_not])), held = new Map((u.held || []).map((x) => [x.ticker, x.weight])), cand = set(f.tickers);
     const steps = [
-      { n: f.read, w: "companies read", t: "Prices, trends and SEC filings, collected by code before Claude sees anything", on: null },
-      { n: f.shown || f.candidates, w: "put in front of Claude", t: "Chosen by fixed screens: trend, quality, value, the largest companies, the sharpest moves", on: cand },
-      no.size ? { n: no.size, w: "weighed and turned down", t: `${ok(f.searches) && f.searches > 0 ? `Claude checks facts on the web (${f.searches} searches), then` : "Claude"} writes why not`, on: set(u.considered) } : null,
-      { n: f.names, w: "held", t: "Each with a weight, a reason and an exit condition", on: new Set(held.keys()) },
-      { n: u.orders || 0, w: (u.orders || 0) === 1 ? "order sent" : "orders sent", t: "Only after a rules check: 3% to 10% a company, 3 changes at most, no leverage", on: set(traded) }].filter((x) => x && ok(x.n) && (x.on === null || x.on.size || x.n === 0));
+      { n: f.read, w: "companies read", t: "Prices, trends and SEC filings", on: null },
+      { n: f.shown || f.candidates, w: "put in front of Claude", t: "Picked by fixed screens", on: cand },
+      no.size ? { n: no.size, w: "turned down in writing", t: ok(f.searches) && f.searches > 0 ? `After ${f.searches} searches on the web` : "Each with the reason", on: set(u.considered) } : null,
+      { n: f.names, w: "held", t: "Each with a reason and an exit rule", on: new Set(held.keys()) },
+      { n: u.orders || 0, w: (u.orders || 0) === 1 ? "order sent" : "orders sent", t: "Checked against the rules first", on: set(traded) }].filter((x) => x && ok(x.n) && (x.on === null || x.on.size || x.n === 0));
     const cv = h("canvas", { class: "st-wall", role: "img", "aria-label": `The logos of the S&P 500 companies: ${f.read} read, ${f.shown || f.candidates} put in front of Claude, ${f.names} held` });
-    const REST = "Every tile is an S&P 500 company, the largest first. Pick one to see what became of it.";
+    const REST = "Every tile is an S&P 500 company, the largest first. Pick one to see what happened to it.";
     const cap = h("p", { class: "st-wcap" }, REST);
     let W = null, img = null, step = 0, raf = 0, timer = 0, g = null, t0 = 0;
     const A = [];                                             // a cell: its light now, from, to, its delay
@@ -320,12 +320,11 @@
     cv.addEventListener("pointerleave", () => { cap.textContent = REST; });
     cv.addEventListener("click", (ev) => { const i = hit(ev); if (i >= 0 && held.has(W.t[i])) K.holding(W.t[i]); });
     const el = h("section", { class: "st-how", "aria-labelledby": "st-how-h" }, h("div", { class: "st-hd" }, h("h2", { id: "st-how-h" }, "How it decides"),
-      h("p", {}, `Twice a week, on its own. This is the decision of ${long((u.decided_at || u.date).slice(0, 10))}, from the whole index to the order.`)),
-    h("div", { class: "st-hw" }, h("div", { class: "st-wl" }, cv, cap), h("ol", {}, btn)),
-    h("p", { class: "st-fp" }, "Every decision goes public with a SHA-256 fingerprint before its orders exist, so nobody can rewrite it later. ", h("a", { href: "#/cp?open=verify", "aria-haspopup": "dialog" }, "Check it yourself")));
+      h("p", {}, `The decision of ${long((u.decided_at || u.date).slice(0, 10))}, from the whole index to the order`)),
+    h("div", { class: "st-hw" }, cv, h("ol", {}, btn), cap, h("p", { class: "st-fp" }, "Each decision is published with a fingerprint before its orders, so it can't be rewritten. ", h("a", { href: "#/cp?open=verify", "aria-haspopup": "dialog" }, "Check it"))));
     /* the sheet loads when the section comes near; the walk starts when it is in view */
     let ready = null, ro = null;
-    el._near = () => { if (!ready) ready = fetch("logos/wall.json").then((r) => r.json()).then((j) => new Promise((yes, no2) => { const im = new Image(); im.onload = () => { W = j; W.no = new Set(j.blank || []); img = im; W.t.forEach(() => A.push({ v: 0, a: 0, b: 0, d: 0 })); size(); ro = window.ResizeObserver ? new ResizeObserver(() => { if (cv.clientWidth && Math.abs(cv.clientWidth - g.c * g.cols) > 1) { size(); paint(); } }) : null; if (ro) ro.observe(cv); yes(); }; im.onerror = no2; im.src = "logos/wall.webp"; })).catch(() => { cv.parentNode.hidden = true; }); return ready; };
+    el._near = () => { if (!ready) ready = fetch("logos/wall.json").then((r) => r.json()).then((j) => new Promise((yes, no2) => { const im = new Image(); im.onload = () => { W = j; W.no = new Set(j.blank || []); img = im; W.t.forEach(() => A.push({ v: 0, a: 0, b: 0, d: 0 })); size(); ro = window.ResizeObserver ? new ResizeObserver(() => { if (cv.clientWidth && Math.abs(cv.clientWidth - g.c * g.cols) > 1) { size(); paint(); } }) : null; if (ro) ro.observe(cv); yes(); }; im.onerror = no2; im.src = "logos/wall.webp"; })).catch(() => { cv.hidden = cap.hidden = true; }); return ready; };
     el._seen = () => el._near().then(() => {
       if (!W) { light(0); return; }
       const last = steps.findIndex((x) => x.w === "held");
@@ -343,11 +342,13 @@
   function owns(D, K) {
     const rows = (D.hd && D.hd.rows) || [], s = D.s || {};
     if (!rows.length || s.state !== "live") return null;
+    const cash = ok(s.cash_weight) && s.cash_weight > 0.005, all = rows.length + (cash ? 1 : 0);
     return h("section", { class: "st-own", "aria-labelledby": "st-own-h" }, h("div", { class: "st-hd" }, h("h2", { id: "st-own-h" }, "What it owns, and why"),
-      h("p", {}, `${rows.length} companies and ${pct(s.cash_weight, 1).slice(1)} in cash. Open one for Claude's case.`)),
-    h("ul", {}, rows.map((r) => h("li", {}, h("button", { type: "button", "aria-haspopup": "dialog", onclick: () => K.holding(r.ticker) }, K.logo(r.ticker, 44),
-      h("span", { class: "nm" }, h("b", {}, K.clean(r.name || r.ticker)), h("small", {}, `${pct(r.weight, 1).slice(1)} of the portfolio`)),
-      h("span", { class: `g ${r.gain_pct > 0.0005 ? "up" : r.gain_pct < -0.0005 ? "down" : ""}` }, pct(r.gain_pct, 1)), h("span", { class: "y" }, r.why_short || brief(r.thesis)))))));
+      h("p", {}, "Weight today and return since bought. Pick one for Claude's full case.")),
+    h("ul", { style: `--rows:${Math.ceil(all / 2)}` }, rows.map((r) => h("li", {}, h("button", { type: "button", "aria-haspopup": "dialog", onclick: () => K.holding(r.ticker) }, K.logo(r.ticker, 44),
+      h("span", { class: "nm" }, h("b", {}, K.clean(r.name || r.ticker)), h("span", { class: "y" }, r.why_short || brief(r.thesis))), h("span", { class: "wt" }, pct(r.weight, 1).slice(1)),
+      h("span", { class: `g ${r.gain_pct > 0.0005 ? "up" : r.gain_pct < -0.0005 ? "down" : ""}` }, pct(r.gain_pct, 1))))),
+    cash ? h("li", {}, h("div", { class: "is-cash" }, h("span", { class: "ca", "aria-hidden": "true" }, "$"), h("span", { class: "nm" }, h("b", {}, "Cash"), h("span", { class: "y" }, "Kept aside, at most 20% by the rules")), h("span", { class: "wt" }, pct(s.cash_weight, 1).slice(1)), h("span", { class: "g" }))) : null));
   }
 
   /* the parts below the story: their figures count up and their lines rise in the first time they are in view */

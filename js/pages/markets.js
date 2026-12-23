@@ -529,7 +529,7 @@
     return h("div", { class: "bf mk-page" },
       h("header", { class: "bf-mast bf-w" }, h("h1", { id: "nw-h1", tabindex: "-1" }, "Market Maps"), h("p", { class: "bf-ed" }, closeLine(mp))),
       h("div", { class: "bf-w" }, mapSec, h("div", { class: "mm-two" }, moves, board.length ? closeStrip(board) : null),
-        h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " The day's news is in ", h("a", { href: "#/news" }, "Markets Briefing"), "."))));
+        h("footer", { class: "bf-foot" }, h("p", {}, LEGAL, " What drives these moves is in ", h("a", { href: "#/news" }, "Market Themes"), "."))));
   }
   /* the map of `k`, lit (the Claude Portfolio's holdings, the biggest moves) or whole */
   function pick(k, lit = null) {

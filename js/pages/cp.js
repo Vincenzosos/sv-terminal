@@ -1941,7 +1941,7 @@
          story has the same figures and the same two lines */
       const dash = h("div", { class: "cp-dash" }, tale ? null : portPanel(D), tale ? null : perfPanel(D), holdPanel(D), decPanel(D),
         h("div", { class: "cp-side" }, riskPanel(D), allocPanel(D), fillsPanel(D)));
-      const rec = tale ? h("details", { class: "st-rec" }, h("summary", {}, h("b", {}, "The full record"), h("span", {}, "Every decision with Claude's note, every order, the risk measures and the sector weights")), dash) : null;
+      const rec = tale ? h("details", { class: "st-rec" }, h("summary", {}, h("b", {}, "The full record"), h("span", {}, "Every decision and order, the risk measures, the sector weights")), dash, h("p", { class: "st-src" }, "Valued every evening at Lang & Schwarz indicative prices, in US dollars, costs included.")) : null;
       el.replaceChildren(...[band(), h("div", { class: "cp" }, tale, how, own, rec || dash, h("p", { class: "sr-only", id: "cp-announce", "aria-live": "polite" }))]
         .filter(Boolean));
       dialogs(D);
