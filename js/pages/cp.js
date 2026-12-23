@@ -255,7 +255,7 @@
     const el = $("cp-by");
     if (!el) return;
     const who = author();
-    el.replaceChildren(...(who.name ? ["by ",
+    el.replaceChildren(...(who.name ? ["built by ",
       who.url ? h("a", { href: who.url, rel: "author noopener", target: "_blank" }, who.name, newTab()) : who.name] : []));
   }
   /* 21 Nov 2026: no key-number pills in the top bar any more (#cp-pills stays empty and hidden): the scoreboard under the
@@ -1212,6 +1212,8 @@
   /* a chart marker or the quote's link: that decision's row, open, in view. focus: its row's button takes the focus (a
      link or a button that opened it, the keyboard's way); a click or a tap on the chart leaves the focus where it was */
   function openDecision(date, focus = true) {
+    const rec = document.querySelector(".st-rec");      // the record is folded under the story (23 Dec 2026)
+    if (rec) rec.open = true;
     const r = DEC && DEC.rows.get(date);
     if (!r) return;
     if (r.tr.hidden) revealDecisions();
@@ -1915,7 +1917,7 @@
       const who = author();
       document.title = who.name ? `Claude Portfolio · by ${who.name}` : "Claude Portfolio";
       byline();
-      el.replaceChildren(...[band(), loading()].filter(Boolean));
+      el.replaceChildren(...[band(), window.CPStory ? h("div", { class: "cp", "aria-busy": "true" }, h("p", { class: "sr-only", role: "status" }, "Loading the portfolio…"), h("div", { class: "st-wait" })) : loading()].filter(Boolean));
       const keys = ["s", "hd", "up", "cv"];
       const [got, lg] = await Promise.all([Promise.allSettled(["/api/cp/summary", "/api/cp/holdings", "/api/cp/updates", "/api/cp/curve"].map((p) => api(p))),
         fetch("logos/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
@@ -1928,16 +1930,29 @@
       });
       statusPill(D.s);
       answer(D);
+      /* 23 Dec 2026, the owner: the page for a recruiter. First the story, how it decides and what it owns (cp_story.js);
+         everything else on the page is one click away, folded */
+      const CS = window.CPStory, live = D.s && D.s.state === "live";
+      const K = { logo: logoTile, prose, author: who.name || "the owner", note: (d) => openDecision(d), clean: (x) => String(x || "").replace(/,?\s+(?:Inc\.?|Corporation|Corp\.?|Company|Platforms|Technologies|Group|& Co\.?)$/i, "").trim(),
+        holding: (t) => { const r = ((D.hd && D.hd.rows) || []).find((x) => x.ticker === t); if (r) CS.holding(r, K); } };
+      const tale = CS && live ? CS.story(D, K) : null, how = tale ? CS.how(D, K) : null, own = tale ? CS.owns(D, K) : null;
       /* 21 Nov 2026: the hero (the scoreboard, the chart), then Holdings and Decisions on the left and the right column of
-         Risk, Allocation and Recent fills (one column on phones, in this order) */
-      const dash = h("div", { class: "cp-dash" }, portPanel(D), perfPanel(D), holdPanel(D), decPanel(D),
+         Risk, Allocation and Recent fills (one column on phones, in this order). Under the story the hero is left out: the
+         story has the same figures and the same two lines */
+      const dash = h("div", { class: "cp-dash" }, tale ? null : portPanel(D), tale ? null : perfPanel(D), holdPanel(D), decPanel(D),
         h("div", { class: "cp-side" }, riskPanel(D), allocPanel(D), fillsPanel(D)));
-      el.replaceChildren(...[band(), h("div", { class: "cp" }, dash, h("p", { class: "sr-only", id: "cp-announce", "aria-live": "polite" }))]
+      const rec = tale ? h("details", { class: "st-rec" }, h("summary", {}, h("b", {}, "The full record"), h("span", {}, "Every decision with Claude's note, every order, the risk measures and the sector weights")), dash) : null;
+      el.replaceChildren(...[band(), h("div", { class: "cp" }, tale, how, own, rec || dash, h("p", { class: "sr-only", id: "cp-announce", "aria-live": "polite" }))]
         .filter(Boolean));
       dialogs(D);
       wire();
-      drawChart();
-      entrance(dash);
+      if (tale) {
+        const go = () => { if (tale.isConnected) CS.start(!ENTERED); ENTERED = true; };
+        if (ENTERED || !document.documentElement.hasAttribute("data-loader")) go();
+        else { CS.start(false); addEventListener("sv:loader-done", go, { once: true }); }
+        const io = CS.reveal([how, own]);
+        if (io) W.obs.push(io);
+      } else { drawChart(); entrance(dash); }
       window.dispatchEvent(new Event("sv:ready"));            // the data is on screen: the brand loader may lift (index.html)
       READY = true;
       cleanUrl();
@@ -1973,6 +1988,7 @@
       W.obs = [];
       W.off = [];
       dropDialogs();
+      if (window.CPStory) CPStory.stop();
       if (CH && CH.chart) dropChart(CH.chart);
       CH = null;
       DEC = null;
