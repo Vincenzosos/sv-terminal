@@ -256,7 +256,7 @@
   function year(M) {
     const { N, last, rows, st, loop, also } = M, n = st.length;
     const cv = h("canvas", { class: "tm-cv", "aria-hidden": "true" }), cx = cv.getContext("2d");
-    const when = (s) => s.when || (T0(D.at) - T0(s.date) < 6 * DAY ? "This week" : FM.format(T0(s.date)));
+    const when = (s) => s.when || (T0(D.at) - T0(s.date) < 40 * DAY ? FD : FM).format(T0(s.date));
     rows.forEach((r, i) => {
       const q = (theme(r.id) || {}).question, link = (cls, ...kids) => h(q ? "a" : "div", { class: cls, href: q ? `#/news?theme=${r.id}` : null, draggable: "false", title: q || null }, kids);
       r.i = i; r.el = link("tm-nm", h("b", {}, r.g.name), r.d = h("span"));                    // on the wall, at the right: the whole cell is the link
